@@ -1,47 +1,56 @@
-import express from 'express';
 import request from 'supertest';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { apiRouter } from '../../server/routes/api.ts';
+import type TestAgent from 'supertest/lib/agent';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { scriptGenerationOutputSchema } from '../../server/contracts/scriptGeneration.ts';
 import { SCRIPT_FIXTURE_INPUTS } from '../fixtures/scripting/inputs.ts';
+import { createTestApp, setUpOwner, type TestContext } from '../helpers/testApp.ts';
 
 /**
  * Characterisation tests: they record how the prototype API behaves today so
  * M1-M3 changes cannot break the existing screens unnoticed. Tests marked
  * "KNOWN GAP" document behaviour the roadmap will change on purpose.
+ * Requests run as the signed-in Owner.
  */
-
-const app = express();
-app.use(express.json({ limit: '1mb' }));
-app.use('/api', apiRouter);
 
 const DEMO_PROJECT_ID = 'proj-movie-01';
 
+let ctx: TestContext;
+let owner: TestAgent;
+
+beforeAll(async () => {
+  ctx = await createTestApp();
+  owner = await setUpOwner(ctx);
+});
+
+afterAll(async () => {
+  await ctx.close();
+});
+
 async function generateDemoScript(vertical = 'movie') {
   const input = SCRIPT_FIXTURE_INPUTS.find((i) => i.vertical === vertical)!;
-  return request(app)
+  return owner
     .post('/api/production/scripts/generate')
     .send({ ...input, projectId: DEMO_PROJECT_ID, providerId: 'demo', lengthCategory: 'medium', durationSeconds: 600 });
 }
 
 beforeEach(async () => {
   vi.stubEnv('GEMINI_API_KEY', '');
-  await request(app).post('/api/workspace/reset');
+  await owner.post('/api/workspace/reset');
 });
 
 describe('health and workspace', () => {
   it('reports demo mode and Gemini configuration', async () => {
-    const res = await request(app).get('/api/health');
+    const res = await request(ctx.app).get('/api/health');
 
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ ok: true, mode: 'DEMO_PROTOTYPE', geminiServerConfigured: false });
   });
 
-  it('KNOWN GAP (M1): returns every project to an anonymous caller', async () => {
-    const res = await request(app).get('/api/workspace');
+  it('returns every project to the Owner', async () => {
+    const res = await owner.get('/api/workspace');
 
     expect(res.status).toBe(200);
-    expect(res.body.projects.length).toBeGreaterThan(1);
+    expect(res.body.projects).toHaveLength(8);
   });
 });
 
@@ -56,7 +65,7 @@ describe('script generation (demo engine)', () => {
   });
 
   it('copies generated scenes into the project script lines', async () => {
-    const before = (await request(app).get('/api/workspace')).body.scripts.length;
+    const before = (await owner.get('/api/workspace')).body.scripts.length;
 
     const res = await generateDemoScript('movie');
 
@@ -71,14 +80,14 @@ describe('script generation (demo engine)', () => {
   ])('rejects invalid input %o', async (override, message) => {
     const input = { ...SCRIPT_FIXTURE_INPUTS[0], projectId: DEMO_PROJECT_ID, providerId: 'demo', ...override };
 
-    const res = await request(app).post('/api/production/scripts/generate').send(input);
+    const res = await owner.post('/api/production/scripts/generate').send(input);
 
     expect(res.status).toBe(400);
     expect(res.body.error).toMatch(message);
   });
 
   it('refuses Gemini generation when the server key is not configured', async () => {
-    const res = await request(app)
+    const res = await owner
       .post('/api/production/scripts/generate')
       .send({ ...SCRIPT_FIXTURE_INPUTS[0], projectId: DEMO_PROJECT_ID, providerId: 'gemini' });
 
@@ -87,7 +96,7 @@ describe('script generation (demo engine)', () => {
   });
 
   it('returns 404 for an unknown project', async () => {
-    const res = await request(app)
+    const res = await owner
       .post('/api/production/scripts/generate')
       .send({ ...SCRIPT_FIXTURE_INPUTS[0], projectId: 'proj-does-not-exist', providerId: 'demo' });
 
@@ -99,13 +108,13 @@ describe('Script Kitchen review flow', () => {
   it('scores, fine-tunes, costs and hands over a script', async () => {
     const created = (await generateDemoScript('movie')).body.scriptPackage;
 
-    const evaluated = await request(app).post(`/api/production/scripts/${created.id}/evaluate`);
+    const evaluated = await owner.post(`/api/production/scripts/${created.id}/evaluate`);
     const suggestionIds = evaluated.body.scriptPackage.viralCheck.suggestions.map((s: { id: string }) => s.id);
-    const tuned = await request(app)
+    const tuned = await owner
       .post(`/api/production/scripts/${created.id}/fine-tune`)
       .send({ acceptedSuggestionIds: suggestionIds.slice(0, 2), customNote: '' });
-    const costed = await request(app).post(`/api/production/scripts/${created.id}/estimate-cost`);
-    const takeover = await request(app).post(`/api/production/scripts/${created.id}/director-takeover`);
+    const costed = await owner.post(`/api/production/scripts/${created.id}/estimate-cost`);
+    const takeover = await owner.post(`/api/production/scripts/${created.id}/director-takeover`);
 
     expect(evaluated.status).toBe(200);
     expect(suggestionIds.length).toBeGreaterThan(0);
@@ -117,9 +126,9 @@ describe('Script Kitchen review flow', () => {
 
   it('KNOWN GAP (ADR 0005): fine-tune overwrites the previous version', async () => {
     const created = (await generateDemoScript('movie')).body.scriptPackage;
-    await request(app).post(`/api/production/scripts/${created.id}/evaluate`);
+    await owner.post(`/api/production/scripts/${created.id}/evaluate`);
 
-    const tuned = await request(app)
+    const tuned = await owner
       .post(`/api/production/scripts/${created.id}/fine-tune`)
       .send({ acceptedSuggestionIds: [`sug-${created.id}-1`], customNote: '' });
 
@@ -131,7 +140,7 @@ describe('Script Kitchen review flow', () => {
   it('KNOWN GAP (ADR 0005): Director Takeover auto-approves an unreviewed script', async () => {
     const created = (await generateDemoScript('movie')).body.scriptPackage;
 
-    const takeover = await request(app).post(`/api/production/scripts/${created.id}/director-takeover`);
+    const takeover = await owner.post(`/api/production/scripts/${created.id}/director-takeover`);
 
     expect(takeover.status).toBe(200);
     expect(takeover.body.scriptPackage.costEstimate.costApprovalStatus).toBe('approved_for_director');

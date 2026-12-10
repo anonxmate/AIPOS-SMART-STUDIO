@@ -6,15 +6,17 @@ Baseline: tag `prototype-baseline-v0` (commit `93a9e46`). Evidence: `docs/audit/
 
 | Area | Feature | Status | Evidence / test |
 |---|---|---|---|
-| Platform | Persistence | Planned | In-memory only (`server/store.ts`) |
-| Platform | Authentication, sessions, MFA | Planned | ADR 0002 |
-| Platform | RBAC and project isolation | Planned | Isolation is visual only today |
-| Platform | Audit log with real actor | Partially Implemented | Actor hard-coded |
+| Platform | Persistence | Partially Implemented | Users, sessions, workspace, project registry, memberships and audit in PostgreSQL/PGlite (`server/db/`). Production content still in memory (`server/store.ts`). |
+| Platform | Authentication and sessions | Tested | Better Auth email/password, HTTP-only cookies, no public sign-up, first-run Owner setup. `npm test` → `tests/api/auth-and-isolation.test.ts` |
+| Platform | MFA for Owner | Planned | ADR 0002; next M1 step |
+| Platform | Invite users / manage roles in the UI | Planned | Accounts can only be created in code today (`server/auth/accounts.ts`) |
+| Platform | RBAC and project isolation | Tested | Server-side policy table with default deny (`server/access/policy.ts`); per-user snapshot scoping. `tests/api/auth-and-isolation.test.ts` |
+| Platform | Audit log with real actor | Tested | Signed-in user recorded; append-only `audit_event` table (trigger blocks update/delete) |
 | Platform | Durable jobs, workers, scheduler | Planned | — |
 | Platform | Uploads, object storage, media pipeline | Planned | — |
 | Platform | Cost ledger (reserve/settle/release) | Partially Implemented (Demo) | Reserve only, formula estimates |
-| Scripting | AI script package generation (Gemini/Anthropic/OpenAI/custom) | Implemented | No tests yet |
-| Scripting | Demo story engine (offline) | Implemented | No tests yet |
+| Scripting | AI script package generation (Gemini/Anthropic/OpenAI/custom) | Tested (Gemini path, mocked) | `tests/scripting/golden-fixtures.test.ts`; Anthropic/OpenAI paths untested |
+| Scripting | Demo story engine (offline) | Tested | Golden fixtures for all five verticals |
 | Scripting | Viral readiness check | Implemented (Demo) — heuristic | ADR 0005 |
 | Scripting | Fine-tune | Implemented (Demo) — string edits, overwrites | ADR 0005 |
 | Scripting | Version history, compare, export, screenplay editor, character bible | Planned | — |

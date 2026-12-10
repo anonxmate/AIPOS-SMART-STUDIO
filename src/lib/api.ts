@@ -16,6 +16,7 @@ import type {
   TrailerSpoilerCeiling,
   WorkspaceSnapshot,
 } from '../types/aipos';
+import { SESSION_EXPIRED_EVENT } from './authClient';
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -26,6 +27,9 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
   });
 
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401) {
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+  }
   if (!res.ok) {
     throw new Error((data && data.error) || `Request failed with status ${res.status}`);
   }

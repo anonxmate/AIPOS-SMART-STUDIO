@@ -1,0 +1,106 @@
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { Loader2 } from 'lucide-react';
+import {
+  createOwnerAccount,
+  fetchCurrentUser,
+  fetchSetupStatus,
+  SESSION_EXPIRED_EVENT,
+  signInWithPassword,
+  signOut,
+  type CurrentUser,
+} from '../../lib/authClient';
+import { SignInScreen } from './SignInScreen';
+
+interface SessionValue {
+  user: CurrentUser;
+  signOut: () => Promise<void>;
+}
+
+const SessionContext = createContext<SessionValue | null>(null);
+
+/** The signed-in user. Only valid inside <AuthGate>. */
+export function useSession(): SessionValue {
+  const value = useContext(SessionContext);
+  if (!value) throw new Error('useSession must be used inside <AuthGate>');
+  return value;
+}
+
+type GateState =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'owner-setup' }
+  | { status: 'sign-in' }
+  | { status: 'signed-in'; user: CurrentUser };
+
+/** Shows owner setup or sign-in until there is a session, then renders the app. */
+export function AuthGate({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<GateState>({ status: 'loading' });
+
+  const refresh = useCallback(async () => {
+    try {
+      const user = await fetchCurrentUser();
+      if (user) {
+        setState({ status: 'signed-in', user });
+        return;
+      }
+      const { needsOwner } = await fetchSetupStatus();
+      setState({ status: needsOwner ? 'owner-setup' : 'sign-in' });
+    } catch (err) {
+      setState({ status: 'error', message: err instanceof Error ? err.message : 'Could not reach the server.' });
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+    const onExpired = () => setState({ status: 'sign-in' });
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+  }, [refresh]);
+
+  const handleSignIn = async (email: string, password: string) => {
+    await signInWithPassword(email, password);
+    await refresh();
+  };
+
+  const handleCreateOwner = async (name: string, email: string, password: string) => {
+    await createOwnerAccount({ name, email, password });
+    await handleSignIn(email, password);
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+    setState({ status: 'sign-in' });
+  };
+
+  switch (state.status) {
+    case 'loading':
+      return (
+        <div className="flex min-h-screen items-center justify-center bg-[var(--studio-canvas)] text-[var(--studio-ink-muted)]">
+          <Loader2 className="h-5 w-5 animate-spin" aria-label="Checking your session" />
+        </div>
+      );
+    case 'error':
+      return (
+        <div className="flex min-h-screen items-center justify-center bg-[var(--studio-canvas)] p-6">
+          <div role="alert" className="max-w-sm text-center text-sm text-[var(--studio-ink)]">
+            <p className="font-semibold">Can’t reach the AIPOS server.</p>
+            <p className="mt-1 text-[var(--studio-ink-muted)]">{state.message}</p>
+            <button
+              type="button"
+              onClick={() => void refresh()}
+              className="mt-4 rounded-md border border-[var(--studio-border)] px-3 py-1.5 text-sm hover:bg-[var(--studio-surface-elevated)]"
+            >
+              Try again
+            </button>
+          </div>
+        </div>
+      );
+    case 'owner-setup':
+    case 'sign-in':
+      return <SignInScreen mode={state.status} onSignIn={handleSignIn} onCreateOwner={handleCreateOwner} />;
+    case 'signed-in':
+      return (
+        <SessionContext.Provider value={{ user: state.user, signOut: handleSignOut }}>{children}</SessionContext.Provider>
+      );
+  }
+}

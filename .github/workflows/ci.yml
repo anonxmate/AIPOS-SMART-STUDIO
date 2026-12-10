@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -32,3 +32,30 @@ jobs:
         run: npm run build
       - name: Dependency audit (production)
         run: npm audit --omit=dev --audit-level=high
+
+  postgres-migrations:
+    # Tests use in-process PGlite; this job proves the same migrations apply to a real PostgreSQL server.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aipos
+          POSTGRES_PASSWORD: aipos-ci-only
+          POSTGRES_DB: aipos
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U aipos" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Apply migrations twice (must be idempotent) and check the audit trigger
+        env:
+          DATABASE_URL: postgresql://aipos:aipos-ci-only@localhost:5432/aipos
+        run: npm run db:check && npm run db:check

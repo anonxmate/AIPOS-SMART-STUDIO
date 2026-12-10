@@ -2,22 +2,29 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { apiRouter } from './server/routes/api.ts';
+import { createApp } from './server/app.ts';
+import { loadServerConfig } from './server/config.ts';
+import { openDatabase } from './server/db/client.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const PORT = Number(process.env.PORT) || 3000;
-const isProduction = process.env.NODE_ENV === 'production';
-
 async function startServer() {
-  const app = express();
+  const config = loadServerConfig();
+  const database = await openDatabase(config.databaseLocation);
+  console.log(`AIPOS database ready (${database.kind}).`);
 
-  app.use(express.json({ limit: '1mb' }));
+  const { app } = await createApp({
+    db: database.db,
+    isProduction: config.isProduction,
+    authSecret: config.authSecret,
+    baseURL: config.baseURL,
+    trustedOrigins: config.trustedOrigins,
+    setupToken: config.setupToken,
+    trustProxyHops: config.trustProxyHops,
+  });
 
-  app.use('/api', apiRouter);
-
-  if (isProduction) {
+  if (config.isProduction) {
     const distPath = path.resolve(__dirname, 'dist');
     app.use(express.static(distPath));
     app.get('*', (_req, res) => {
@@ -32,9 +39,17 @@ async function startServer() {
     app.use(vite.middlewares);
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`AIPOS STUDIOS server listening on http://0.0.0.0:${PORT}`);
+  const server = app.listen(config.port, '0.0.0.0', () => {
+    console.log(`AIPOS STUDIOS server listening on http://0.0.0.0:${config.port}`);
   });
+
+  const shutdown = () => {
+    server.close(() => {
+      database.close().finally(() => process.exit(0));
+    });
+  };
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
 }
 
 startServer().catch((err) => {

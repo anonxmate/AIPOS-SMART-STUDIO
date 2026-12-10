@@ -34,9 +34,11 @@ import {
   Tv,
   Users,
   Video,
+  LogOut,
   Wand2,
   X,
 } from 'lucide-react';
+import { useSession } from '../auth/AuthGate';
 import type {
   ProductionVertical,
   ProjectDivision,
@@ -176,6 +178,7 @@ export function AppShell({
   }) => Promise<void>;
   children: React.ReactNode;
 }) {
+  const session = useSession();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'approvals' | 'notifications' | null>(null);
   const [newProjectOpen, setNewProjectOpen] = useState(false);
@@ -367,8 +370,21 @@ export function AppShell({
       </nav>
 
       <div className="border-t border-[#E2E5EA] px-4 py-3 text-xs text-[#4B5563] dark:border-[#1F2A3C] dark:text-[#9CA3AF]">
-        <div className="font-medium text-[#111827] dark:text-[#F3F4F6]">Adaeze Okonkwo</div>
-        <div>Owner / Super Admin · DEMO Mode</div>
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="truncate font-medium text-[#111827] dark:text-[#F3F4F6]">{session.user.name}</div>
+            <div className="truncate">{session.user.roleLabel} · DEMO data</div>
+          </div>
+          <button
+            type="button"
+            onClick={() => void session.signOut()}
+            title="Sign out"
+            aria-label="Sign out"
+            className="shrink-0 rounded-md p-1.5 text-[#4B5563] transition-colors hover:bg-[#F4F5F7] hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E40AF] dark:text-[#9CA3AF] dark:hover:bg-[#172030] dark:hover:text-[#F3F4F6]"
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </div>
   );

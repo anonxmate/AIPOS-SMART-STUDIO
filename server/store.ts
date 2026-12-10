@@ -36,9 +36,32 @@ import {
   type ClipAnalysisOutput,
   type ScriptGenerationOutput,
 } from './services/geminiService.ts';
+import { currentPrincipal } from './access/requestContext.ts';
+
+/** Kinds of stored record that belong to a project, for access checks. */
+export type ProjectScopedKind =
+  | 'scriptPackage'
+  | 'clipCandidate'
+  | 'task'
+  | 'rightsRecord'
+  | 'trailerCut'
+  | 'campaignItem'
+  | 'facelessTopic';
+
+export interface AuditSinkEvent extends AuditEvent {
+  actorUserId: string | null;
+}
+
+export type AuditSink = (event: AuditSinkEvent) => void;
+
+/** Name recorded on actions: the signed-in user, or an explicit system label. */
+function actorName(): string {
+  return currentPrincipal()?.name ?? 'System (no signed-in user)';
+}
 
 class AiposStore {
   private state: WorkspaceSnapshot;
+  private auditSink: AuditSink | null = null;
 
   constructor() {
     this.state = createInitialSeedData(isGeminiConfigured(), getConfiguredAiProviders());
@@ -59,8 +82,37 @@ class AiposStore {
 
   public resetDemoState(): WorkspaceSnapshot {
     this.state = createInitialSeedData(isGeminiConfigured(), getConfiguredAiProviders());
-    this.logAudit('Adaeze Okonkwo (Owner)', 'Owner / Super Admin', 'DEMO_WORKSPACE_RESET', 'global://workspace', 'allowed', 'Reset workspace to clean DEMO baseline.');
+    this.logAudit(actorName(), 'Owner / Super Admin', 'DEMO_WORKSPACE_RESET', 'global://workspace', 'allowed', 'Reset workspace to clean DEMO baseline.');
     return this.state;
+  }
+
+  /** Receives every audit event, e.g. to persist it. Pass null to detach. */
+  public setAuditSink(sink: AuditSink | null) {
+    this.auditSink = sink;
+  }
+
+  /** Project that owns a stored record, or undefined if the record does not exist. */
+  public projectIdOf(kind: ProjectScopedKind, id: string): string | undefined {
+    const collections: Record<ProjectScopedKind, readonly { id: string; projectId: string }[]> = {
+      scriptPackage: this.state.scriptPackages,
+      clipCandidate: this.state.clipCandidates,
+      task: this.state.tasks,
+      rightsRecord: this.state.rightsRecords,
+      trailerCut: this.state.trailerCuts,
+      campaignItem: this.state.campaignItems,
+      facelessTopic: this.state.facelessTopics,
+    };
+    return collections[kind].find((item) => item.id === id)?.projectId;
+  }
+
+  /** Undo a just-created project when persisting its access record failed. */
+  public discardCreatedProject(projectId: string) {
+    this.state.projects = this.state.projects.filter((p) => p.id !== projectId);
+    this.state.planSteps = this.state.planSteps.filter((s) => s.projectId !== projectId);
+  }
+
+  public hasProject(projectId: string): boolean {
+    return this.state.projects.some((p) => p.id === projectId);
   }
 
   public getScopedProjectData(projectId: string) {
@@ -108,7 +160,10 @@ class AiposStore {
               : input.vertical === 'faceless'
                 ? 'PRD-FAC'
                 : 'PRD-RED';
-    const num = String(this.state.projects.length + 1).padStart(3, '0');
+    const usedCodes = new Set(this.state.projects.map((p) => p.code));
+    let seq = this.state.projects.length + 1;
+    while (usedCodes.has(`${prefix}-${String(seq).padStart(3, '0')}`)) seq += 1;
+    const num = String(seq).padStart(3, '0');
     const slug = input.title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
@@ -130,10 +185,11 @@ class AiposStore {
       budgetCapUsd: Math.max(50, Math.min(50000, input.budgetCapUsd)),
       reservedUsd: 0,
       spentUsd: 0,
-      owner: 'Adaeze Okonkwo (Owner)',
+      owner: actorName(),
       manager: input.division === 'clipping' ? 'Ngozi Nwosu (Clipping Manager)' : 'Tunde Balogun (Production Manager)',
       updatedAt: new Date().toISOString(),
-      isolationNamespace: `iso://${input.division}/${slug || id}`,
+      // The id suffix keeps namespaces unique even when titles repeat (access filtering relies on it).
+      isolationNamespace: `iso://${input.division}/${slug ? `${slug}-` : ''}${id.slice('proj-'.length)}`,
       rightsState: 'Green',
       activeTasksCount: 1,
       summary: input.summary,
@@ -155,7 +211,7 @@ class AiposStore {
     });
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'PROJECT_CREATED',
       newProject.isolationNamespace,
@@ -182,7 +238,7 @@ class AiposStore {
     project.updatedAt = new Date().toISOString();
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'PROJECT_CONTROL_UPDATED',
       project.isolationNamespace,
@@ -224,7 +280,7 @@ class AiposStore {
       title: input.title,
       inputType: input.inputType,
       rawReference: input.rawReference,
-      submittedBy: 'Adaeze Okonkwo (Owner)',
+      submittedBy: actorName(),
       submittedAt: now,
       extractionLimitations: input.extracted.extractionLimitations,
       promptInjectionScan: (input.extracted.promptInjectionDetected ? 'flagged_sanitized' : 'clean') as
@@ -292,7 +348,7 @@ class AiposStore {
     });
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'BRAIN_FEED_SUBMITTED',
       `brain://proposals/${proposalId}`,
@@ -328,7 +384,7 @@ class AiposStore {
         targetEngines: [...proposal.targetEngines],
         sourceProvenance: proposal.sourceProvenance,
         confidence: proposal.extractedClaims[0]?.confidence ?? 85,
-        approvedBy: 'Adaeze Okonkwo (Owner)',
+        approvedBy: actorName(),
         approvedAt: new Date().toISOString(),
         usageCount: 0,
       };
@@ -349,7 +405,7 @@ class AiposStore {
     }
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       `KNOWLEDGE_PROPOSAL_${decision.toUpperCase()}`,
       `brain://proposals/${proposalId}`,
@@ -386,7 +442,7 @@ class AiposStore {
     if (!proposal && !libItem) return null;
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'KNOWLEDGE_DISTRIBUTION_UPDATED',
       `brain://distribution/${knowledgeOrProposalId}`,
@@ -412,7 +468,7 @@ class AiposStore {
     }
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       `KNOWLEDGE_VERSION_${status.toUpperCase()}`,
       `brain://library/${id}`,
@@ -521,7 +577,7 @@ class AiposStore {
     };
     this.state.skillPlans.unshift(plan);
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'SKILL_PLAN_CREATED',
       `brain://skills/${plan.id}`,
@@ -589,7 +645,7 @@ class AiposStore {
     }
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       `APPROVAL_GATE_${decision.toUpperCase()}`,
       `gate://${approvalId}`,
@@ -605,7 +661,7 @@ class AiposStore {
     if (!provider) return null;
     provider.ownerApprovalEnabled = enabled;
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'PROVIDER_APPROVAL_TOGGLED',
       `provider://${providerId}`,
@@ -735,7 +791,7 @@ class AiposStore {
 
     task.updatedAt = new Date().toISOString();
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       `TASK_${action.toUpperCase()}`,
       `task://${taskId}`,
@@ -757,7 +813,7 @@ class AiposStore {
     rec.publicationHeld = publicationHeld;
     rec.humanReviewRequired = riskState !== 'Green';
     if (notes.trim()) rec.notes = notes.trim();
-    rec.reviewerName = 'Adaeze Okonkwo (Owner)';
+    rec.reviewerName = actorName();
     rec.reviewedAt = new Date().toISOString();
 
     const project = this.state.projects.find((p) => p.id === rec.projectId);
@@ -777,7 +833,7 @@ class AiposStore {
     }
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       `RIGHTS_HUMAN_REVIEW_${riskState.toUpperCase()}`,
       `rights://${rightsId}`,
@@ -800,7 +856,7 @@ class AiposStore {
     project.adInsertionEnabled = enabled;
     project.updatedAt = new Date().toISOString();
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'PROJECT_AD_POLICY_UPDATED',
       project.isolationNamespace,
@@ -987,7 +1043,7 @@ class AiposStore {
     }
     this.state.scriptPackages[idx] = updated;
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       input.approveAsIs ? 'SCRIPT_APPROVED_AS_IS' : 'SCRIPT_APPROVED_AND_FINETUNED',
       `script://${updated.id}`,
@@ -1029,7 +1085,7 @@ class AiposStore {
 
     pkg.costEstimate = buildCostEstimateForScript(pkg, project, Array.from(currentIds));
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'SCRIPT_COST_SAVING_TOGGLED',
       project.isolationNamespace,
@@ -1149,7 +1205,7 @@ class AiposStore {
     });
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'DIRECTOR_TAKEOVER_EXECUTED',
       project.isolationNamespace,
@@ -1267,7 +1323,7 @@ class AiposStore {
     trailer.updatedAt = new Date().toISOString();
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'TRAILER_SPOILER_CEILING_UPDATED',
       `trailer://${trailer.id}`,
@@ -1302,7 +1358,7 @@ class AiposStore {
 
     trailer.lifecycleState = nextState;
     if (nextState === 'Approved' || nextState === 'Exported' || nextState === 'Delivered to Content Team' || nextState === 'Published') {
-      trailer.approvedBy = 'Adaeze Okonkwo (Owner)';
+      trailer.approvedBy = actorName();
       trailer.contentTeamHandoffReady = nextState === 'Delivered to Content Team' || nextState === 'Exported' || nextState === 'Published';
     } else {
       trailer.contentTeamHandoffReady = false;
@@ -1310,7 +1366,7 @@ class AiposStore {
     trailer.updatedAt = new Date().toISOString();
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'TRAILER_LIFECYCLE_UPDATED',
       `trailer://${trailer.id}`,
@@ -1346,7 +1402,7 @@ class AiposStore {
     if (updates.plannedDate) item.plannedDate = updates.plannedDate;
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'CAMPAIGN_ITEM_UPDATED',
       `campaign://${item.id}`,
@@ -1381,7 +1437,7 @@ class AiposStore {
     };
     this.state.facelessChannels.unshift(channel);
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'FACELESS_CHANNEL_CREATED',
       `faceless://channel/${channel.id}`,
@@ -1523,17 +1579,20 @@ class AiposStore {
     outcome: AuditEvent['outcome'],
     detail: string
   ) {
-    this.state.auditEvents.unshift({
-      id: `aud-${crypto.randomUUID().slice(0, 6)}`,
-      correlationId: `corr-${crypto.randomUUID().slice(0, 6)}`,
+    const principal = currentPrincipal();
+    const event: AuditEvent = {
+      id: `aud-${crypto.randomUUID()}`,
+      correlationId: principal?.correlationId ?? `corr-${crypto.randomUUID()}`,
       timestamp: new Date().toISOString(),
-      actor,
-      role,
+      actor: principal?.name ?? actor,
+      role: principal?.roleLabel ?? role,
       action,
       scope,
       outcome,
       detail,
-    });
+    };
+    this.state.auditEvents.unshift(event);
+    this.auditSink?.({ ...event, actorUserId: principal?.userId ?? null });
   }
 }
 
