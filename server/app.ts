@@ -17,6 +17,7 @@ import { requireSession, requireTrustedOrigin } from './access/session.ts';
 import { aiposStore } from './store.ts';
 import { apiRouter, healthHandler, type ApiServices } from './routes/api.ts';
 import { createAdminRouter } from './routes/admin.ts';
+import { requireValidated, validationRouter } from './access/validation.ts';
 import { createInvitationRouter } from './routes/invitations.ts';
 
 export interface AppOptions {
@@ -156,6 +157,8 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
     requireSession(auth, db),
     policyRouter,
     requireAuthorised,
+    validationRouter,
+    requireValidated,
     apiRouter,
     createAdminRouter(db, options.baseURL)
   );
