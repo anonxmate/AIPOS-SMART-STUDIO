@@ -40,6 +40,8 @@ export type Permission =
   | 'approval:decide'
   | 'rights:decide'
   | 'provider:manage'
+  /** Invite people, change roles and project access, remove members. */
+  | 'members:manage'
   | 'workspace:reset';
 
 const ROLE_PERMISSIONS: Record<WorkspaceRole, readonly Permission[]> = {
@@ -52,6 +54,7 @@ const ROLE_PERMISSIONS: Record<WorkspaceRole, readonly Permission[]> = {
     'approval:decide',
     'rights:decide',
     'provider:manage',
+    'members:manage',
     'workspace:reset',
   ],
   production_manager: ['project:create', 'project:write', 'brain:contribute', 'rights:decide'],
@@ -69,3 +72,11 @@ export function isWorkspaceRole(value: unknown): value is WorkspaceRole {
 export function roleHas(role: WorkspaceRole, permission: Permission): boolean {
   return ROLE_PERMISSIONS[role].includes(permission);
 }
+
+/** Roles that must use two-step sign-in before doing anything else (ADR 0002). */
+export function roleRequiresMfa(role: WorkspaceRole): boolean {
+  return role === 'owner';
+}
+
+/** Roles the Owner may give through invitations or role changes (there is one Owner). */
+export const ASSIGNABLE_ROLES = WORKSPACE_ROLES.filter((r) => r !== 'owner' && r !== 'agent');

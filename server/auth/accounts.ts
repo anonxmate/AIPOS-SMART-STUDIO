@@ -1,4 +1,6 @@
+import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { user } from '../db/schema.ts';
 import type { AiposDatabase } from '../db/client.ts';
 import { setWorkspaceRole } from '../access/directory.ts';
 import type { WorkspaceRole } from '../access/roles.ts';
@@ -42,13 +44,19 @@ export async function createAccount(
     { email: input.email, name: input.name, emailVerified: false },
     { method: 'email-password' }
   );
-  await ctx.internalAdapter.linkAccount({
-    userId: created.id,
-    providerId: 'credential',
-    accountId: created.id,
-    password: hash,
-  });
-  await setWorkspaceRole(db, workspaceId, created.id, role);
+  try {
+    await ctx.internalAdapter.linkAccount({
+      userId: created.id,
+      providerId: 'credential',
+      accountId: created.id,
+      password: hash,
+    });
+    await setWorkspaceRole(db, workspaceId, created.id, role);
+  } catch (err) {
+    // Remove the half-created user so the same email can be used again (rows cascade).
+    await db.delete(user).where(eq(user.id, created.id));
+    throw err;
+  }
 
   return { id: created.id, email: created.email, name: created.name };
 }

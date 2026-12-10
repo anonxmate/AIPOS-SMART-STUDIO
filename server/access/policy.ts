@@ -21,6 +21,8 @@ interface Rule {
   project?: ProjectSource;
   /** Refused when NODE_ENV is production. */
   devOnly?: boolean;
+  /** Allowed while the caller still has to set up two-step sign-in. */
+  allowBeforeMfa?: boolean;
 }
 
 const AUTHORISED = Symbol('aipos.authorised');
@@ -49,6 +51,10 @@ function guard(rule: Rule): RequestHandler {
     const principal = currentPrincipal();
     if (!principal) {
       res.status(401).json({ error: 'Sign in required.' });
+      return;
+    }
+    if (principal.mfaSetupPending && !rule.allowBeforeMfa) {
+      res.status(403).json({ error: 'Set up two-step sign-in to continue.', code: 'MFA_SETUP_REQUIRED' });
       return;
     }
     if (rule.devOnly && process.env.NODE_ENV === 'production') {
@@ -84,7 +90,7 @@ const body: ProjectSource = { from: 'body' };
 
 export const policyRouter = Router();
 
-policyRouter.get('/me', guard(member));
+policyRouter.get('/me', guard({ allowBeforeMfa: true }));
 policyRouter.get('/workspace', guard(member));
 policyRouter.post('/workspace/reset', guard({ permission: 'workspace:reset', devOnly: true }));
 
@@ -127,6 +133,14 @@ policyRouter.post('/production/campaigns/:id/update', guard(write(record('campai
 policyRouter.post('/production/faceless/channels', guard(write()));
 policyRouter.post('/production/faceless/topics', guard(write(body)));
 policyRouter.post('/production/faceless/topics/:id/advance', guard(write(record('facelessTopic'))));
+
+const manageMembers: Rule = { permission: 'members:manage' };
+policyRouter.get('/admin/members', guard(manageMembers));
+policyRouter.patch('/admin/members/:userId', guard(manageMembers));
+policyRouter.post('/admin/members/:userId/remove', guard(manageMembers));
+policyRouter.get('/admin/invitations', guard(manageMembers));
+policyRouter.post('/admin/invitations', guard(manageMembers));
+policyRouter.post('/admin/invitations/:id/revoke', guard(manageMembers));
 
 /** Last line of defence: refuses any request no rule above approved. */
 export function requireAuthorised(req: Request, res: Response, next: NextFunction) {

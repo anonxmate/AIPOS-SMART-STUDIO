@@ -12,6 +12,10 @@ export interface Principal {
   /** Project ids this principal may access; `'all'` for roles with `project:all`. */
   projectIds: ReadonlySet<string> | 'all';
   correlationId: string;
+  /** Has a verified authenticator app. */
+  mfaEnrolled: boolean;
+  /** Role requires two-step sign-in and it is not set up yet: only setup is allowed. */
+  mfaSetupPending: boolean;
 }
 
 const storage = new AsyncLocalStorage<Principal>();

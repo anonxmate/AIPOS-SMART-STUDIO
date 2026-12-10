@@ -6,6 +6,7 @@ import { ClippingStudio } from './components/screens/ClippingStudio';
 import { CommandCentre } from './components/screens/CommandCentre';
 import { FacelessContentStudio } from './components/screens/FacelessContentStudio';
 import { OperationsScreens } from './components/screens/OperationsScreens';
+import { PeopleAccessScreen } from './components/screens/PeopleAccessScreen';
 import { ProductionStudio } from './components/screens/ProductionStudio';
 import { ProjectWorkspace } from './components/screens/ProjectWorkspace';
 import { ScriptProductionEngine } from './components/screens/ScriptProductionEngine';
@@ -726,6 +727,8 @@ export default function App() {
             onDecideRights={handleDecideRights}
           />
         )}
+
+        {activeScreen === 'people-access' && <PeopleAccessScreen projects={workspace.projects} />}
 
         {activeScreen === 'project-workspace' && activeProject && (
           <ProjectWorkspace

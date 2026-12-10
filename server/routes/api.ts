@@ -2,6 +2,7 @@ import { Router, type RequestHandler } from 'express';
 import { aiposStore } from '../store.ts';
 import { scopeSnapshot, scopedSnapshot } from '../access/scopeSnapshot.ts';
 import { currentPrincipal } from '../access/requestContext.ts';
+import { roleHas } from '../access/roles.ts';
 import {
   analyzeClipSourceDemoFallback,
   analyzeClipSourceWithGemini,
@@ -59,6 +60,9 @@ apiRouter.get('/me', (_req, res) => {
     email: principal.email,
     role: principal.role,
     roleLabel: principal.roleLabel,
+    mfaEnrolled: principal.mfaEnrolled,
+    mfaSetupPending: principal.mfaSetupPending,
+    canManageMembers: roleHas(principal.role, 'members:manage'),
   });
 });
 

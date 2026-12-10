@@ -4,11 +4,14 @@ import {
   createOwnerAccount,
   fetchCurrentUser,
   fetchSetupStatus,
+  MFA_REQUIRED_EVENT,
   SESSION_EXPIRED_EVENT,
   signInWithPassword,
   signOut,
   type CurrentUser,
 } from '../../lib/authClient';
+import { InviteScreen, invitationTokenFromPath } from './InviteScreen';
+import { MfaCodeScreen, MfaSetupScreen } from './MfaScreens';
 import { SignInScreen } from './SignInScreen';
 
 interface SessionValue {
@@ -30,9 +33,18 @@ type GateState =
   | { status: 'error'; message: string }
   | { status: 'owner-setup' }
   | { status: 'sign-in' }
+  | { status: 'invite'; token: string }
+  | { status: 'mfa-code' }
+  | { status: 'mfa-setup' }
   | { status: 'signed-in'; user: CurrentUser };
 
-/** Shows owner setup or sign-in until there is a session, then renders the app. */
+function leaveInvitePath() {
+  if (invitationTokenFromPath(window.location.pathname)) {
+    window.history.replaceState(null, '', '/');
+  }
+}
+
+/** Shows owner setup, sign-in, invitations and two-step screens until there is a full session, then renders the app. */
 export function AuthGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<GateState>({ status: 'loading' });
 
@@ -40,7 +52,13 @@ export function AuthGate({ children }: { children: ReactNode }) {
     try {
       const user = await fetchCurrentUser();
       if (user) {
-        setState({ status: 'signed-in', user });
+        leaveInvitePath();
+        setState(user.mfaSetupPending ? { status: 'mfa-setup' } : { status: 'signed-in', user });
+        return;
+      }
+      const token = invitationTokenFromPath(window.location.pathname);
+      if (token) {
+        setState({ status: 'invite', token });
         return;
       }
       const { needsOwner } = await fetchSetupStatus();
@@ -53,12 +71,21 @@ export function AuthGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     void refresh();
     const onExpired = () => setState({ status: 'sign-in' });
+    const onMfaRequired = () => setState({ status: 'mfa-setup' });
     window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
-    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    window.addEventListener(MFA_REQUIRED_EVENT, onMfaRequired);
+    return () => {
+      window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+      window.removeEventListener(MFA_REQUIRED_EVENT, onMfaRequired);
+    };
   }, [refresh]);
 
   const handleSignIn = async (email: string, password: string) => {
-    await signInWithPassword(email, password);
+    const { needsCode } = await signInWithPassword(email, password);
+    if (needsCode) {
+      setState({ status: 'mfa-code' });
+      return;
+    }
     await refresh();
   };
 
@@ -70,6 +97,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const handleSignOut = async () => {
     await signOut();
     setState({ status: 'sign-in' });
+  };
+
+  const backToSignIn = () => {
+    leaveInvitePath();
+    void refresh();
   };
 
   switch (state.status) {
@@ -98,6 +130,12 @@ export function AuthGate({ children }: { children: ReactNode }) {
     case 'owner-setup':
     case 'sign-in':
       return <SignInScreen mode={state.status} onSignIn={handleSignIn} onCreateOwner={handleCreateOwner} />;
+    case 'invite':
+      return <InviteScreen token={state.token} onAccepted={handleSignIn} onLeave={backToSignIn} />;
+    case 'mfa-code':
+      return <MfaCodeScreen onVerified={refresh} onCancel={() => setState({ status: 'sign-in' })} />;
+    case 'mfa-setup':
+      return <MfaSetupScreen onDone={refresh} onSignOut={handleSignOut} />;
     case 'signed-in':
       return (
         <SessionContext.Provider value={{ user: state.user, signOut: handleSignOut }}>{children}</SessionContext.Provider>

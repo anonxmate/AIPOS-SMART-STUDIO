@@ -8,8 +8,8 @@ Baseline: tag `prototype-baseline-v0` (commit `93a9e46`). Evidence: `docs/audit/
 |---|---|---|---|
 | Platform | Persistence | Partially Implemented | Users, sessions, workspace, project registry, memberships and audit in PostgreSQL/PGlite (`server/db/`). Production content still in memory (`server/store.ts`). |
 | Platform | Authentication and sessions | Tested | Better Auth email/password, HTTP-only cookies, no public sign-up, first-run Owner setup. `npm test` → `tests/api/auth-and-isolation.test.ts` |
-| Platform | MFA for Owner | Planned | ADR 0002; next M1 step |
-| Platform | Invite users / manage roles in the UI | Planned | Accounts can only be created in code today (`server/auth/accounts.ts`) |
+| Platform | MFA for Owner | Tested | Authenticator app (TOTP) plus one-time backup codes via the Better Auth two-factor plugin. The Owner can reach nothing but setup until enrolled; MFA cannot be turned off, read back or regenerated over HTTP for the Owner; no remember-this-device. `tests/api/mfa-and-members.test.ts`. Open: no MFA recovery procedure yet; the first-enrolment window is password-only; MFA events are not yet audited |
+| Platform | Invite users / manage roles in the UI | Tested | People & Access screen (Owner only): one-time invitation links (7 days, hash stored), role and project changes, removal ends sessions, removed members restored directly; all audited. No email delivery: the Owner shares the link. `tests/api/mfa-and-members.test.ts` |
 | Platform | RBAC and project isolation | Tested | Server-side policy table with default deny (`server/access/policy.ts`); per-user snapshot scoping. `tests/api/auth-and-isolation.test.ts` |
 | Platform | Audit log with real actor | Tested | Signed-in user recorded; append-only `audit_event` table (trigger blocks update/delete) |
 | Platform | Durable jobs, workers, scheduler | Planned | — |

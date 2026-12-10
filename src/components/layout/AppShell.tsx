@@ -33,6 +33,7 @@ import {
   Sun,
   Tv,
   Users,
+  UserCog,
   Video,
   LogOut,
   Wand2,
@@ -54,6 +55,8 @@ interface NavGroup {
     id: ScreenId;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
+    /** Shown only to people who can manage members. */
+    ownerOnly?: boolean;
   }[];
 }
 
@@ -105,6 +108,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'provider-registry', label: 'Provider Registry', icon: Cpu },
       { id: 'library', label: 'Project & Asset Library', icon: FolderKanban },
       { id: 'team-tasks', label: 'Team & Tasks', icon: Users },
+      { id: 'people-access', label: 'People & Access', icon: UserCog, ownerOnly: true },
       { id: 'quality-rights', label: 'Quality & Rights Centre', icon: CheckSquare },
       { id: 'cost-usage', label: 'Cost & Usage Centre', icon: DollarSign },
       { id: 'settings', label: 'Settings, Roles & Audit', icon: Settings },
@@ -142,6 +146,7 @@ const SCREEN_TITLES: Record<ScreenId, string> = {
   'quality-rights': 'Quality & Rights Centre',
   'cost-usage': 'Cost & Usage Centre',
   settings: 'Settings, Roles & Audit Log',
+  'people-access': 'People & Access',
   'project-workspace': 'Isolated Project Workspace',
 };
 
@@ -179,6 +184,10 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const session = useSession();
+  const navGroups = NAV_GROUPS.map((g) => ({
+    ...g,
+    items: g.items.filter((item) => !item.ownerOnly || session.user.canManageMembers),
+  }));
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<'approvals' | 'notifications' | null>(null);
   const [newProjectOpen, setNewProjectOpen] = useState(false);
@@ -245,7 +254,7 @@ export function AppShell({
     : undefined;
 
   const q = commandQuery.trim().toLowerCase();
-  const paletteScreens = NAV_GROUPS.flatMap((g) => g.items).filter(
+  const paletteScreens = navGroups.flatMap((g) => g.items).filter(
     (item) => !q || item.label.toLowerCase().includes(q) || item.id.toLowerCase().includes(q)
   );
   const paletteProjects = workspace.projects.filter(
@@ -313,7 +322,7 @@ export function AppShell({
             {anyGroupCollapsed ? 'Expand all' : 'Compact'}
           </button>
         </div>
-        {NAV_GROUPS.map((group) => {
+        {navGroups.map((group) => {
           const isCollapsed = Boolean(collapsedGroups[group.label]);
           return (
             <div key={group.label}>

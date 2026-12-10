@@ -1,7 +1,9 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { twoFactor } from 'better-auth/plugins';
 import type { AiposDatabase } from '../db/client.ts';
 import { authSchema } from '../db/schema.ts';
+import { createMfaGuard } from './mfaGuard.ts';
 
 export interface AuthConfig {
   db: AiposDatabase;
@@ -49,6 +51,11 @@ export function createAuth(config: AuthConfig) {
       defaultCookieAttributes: { httpOnly: true, sameSite: 'lax', secure: config.secureCookies },
     },
     telemetry: { enabled: false },
+    hooks: { before: createMfaGuard(config.db) },
+    plugins: [
+      // Authenticator-app codes plus one-time backup codes. Required for the Owner (server/access/session.ts).
+      twoFactor({ issuer: 'AIPOS Studios' }),
+    ],
   });
 }
 

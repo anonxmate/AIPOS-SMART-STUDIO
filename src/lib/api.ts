@@ -16,9 +16,9 @@ import type {
   TrailerSpoilerCeiling,
   WorkspaceSnapshot,
 } from '../types/aipos';
-import { SESSION_EXPIRED_EVENT } from './authClient';
+import { MFA_REQUIRED_EVENT, SESSION_EXPIRED_EVENT } from './authClient';
 
-async function request<T>(url: string, options?: RequestInit): Promise<T> {
+export async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, {
     headers: {
       'Content-Type': 'application/json',
@@ -29,6 +29,9 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) {
     window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+  }
+  if (res.status === 403 && (data as { code?: string }).code === 'MFA_SETUP_REQUIRED') {
+    window.dispatchEvent(new Event(MFA_REQUIRED_EVENT));
   }
   if (!res.ok) {
     throw new Error((data && data.error) || `Request failed with status ${res.status}`);

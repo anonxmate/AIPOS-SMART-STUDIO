@@ -30,6 +30,7 @@ export type ScreenId =
   | 'quality-rights'
   | 'cost-usage'
   | 'settings'
+  | 'people-access'
   | 'project-workspace';
 
 export type ProjectTabId =
@@ -50,6 +51,7 @@ export type ProjectTabId =
   | 'approvals';
 
 export type FeatureStatus =
+  | 'Implemented'
   | 'Implemented (Demo)'
   | 'Partially Implemented'
   | 'Planned'

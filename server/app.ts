@@ -16,6 +16,8 @@ import { policyRouter, requireAuthorised } from './access/policy.ts';
 import { requireSession, requireTrustedOrigin } from './access/session.ts';
 import { aiposStore } from './store.ts';
 import { apiRouter, healthHandler, type ApiServices } from './routes/api.ts';
+import { createAdminRouter } from './routes/admin.ts';
+import { createInvitationRouter } from './routes/invitations.ts';
 
 export interface AppOptions {
   db: AiposDatabase;
@@ -37,6 +39,7 @@ export interface AiposApp {
 
 const API_REQUESTS_PER_MINUTE = 300;
 const OWNER_SETUP_ATTEMPTS_PER_15_MIN = 5;
+const INVITATION_REQUESTS_PER_15_MIN = 30;
 
 /** Registers the workspace and the prototype's seeded projects for access control. */
 export async function bootstrapDirectory(db: AiposDatabase) {
@@ -141,7 +144,21 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
     '/api/setup',
     createSetupRouter(auth, db, { setupToken: options.setupToken, allowLoopbackSetup: !options.isProduction })
   );
-  app.use('/api', requireSession(auth, db), policyRouter, requireAuthorised, apiRouter);
+  if (rateLimitOn) {
+    app.use(
+      '/api/invitations',
+      rateLimit({ windowMs: 15 * 60_000, limit: INVITATION_REQUESTS_PER_15_MIN, standardHeaders: 'draft-8', legacyHeaders: false })
+    );
+  }
+  app.use('/api/invitations', createInvitationRouter(auth, db));
+  app.use(
+    '/api',
+    requireSession(auth, db),
+    policyRouter,
+    requireAuthorised,
+    apiRouter,
+    createAdminRouter(db, options.baseURL)
+  );
 
   const onError: ErrorRequestHandler = (err, _req, res, _next) => {
     console.error('[api] unhandled error:', err);
