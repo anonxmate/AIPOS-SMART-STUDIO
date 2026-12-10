@@ -1,0 +1,86 @@
+{
+  "logline": "A crisp, native-first youtube long-form channel script (Curious and Clear) turning \"Why Lagos Traffic Never Ends\" into an ultra-clear visual story without any on-camera host.",
+  "treatmentSummary": "Crafted in the Faceless Social Content Factory (6 min Video) by Faceless Channel Production Desk, formatted with native vertical/widescreen visual pacing, verified evidence tags, <= 17 CPS caption rhythm, and SEO-ready metadata.",
+  "ideaHooks": [
+    "3-Second Pattern Interrupt: open with a sharp unexpected contrast on screen before stating the core thesis.",
+    "Simple Everyday Analogy: explain complex trends using one clear physical metaphor a 5-year-old can picture.",
+    "Payoff Cliffhanger: tease the verified final metric cleanly at 00:08 so viewers watch through to the reveal."
+  ],
+  "alternateTitles": [
+    "Why Lagos Traffic Never Ends: Explained Simply",
+    "Why Nobody Notices Why Lagos Traffic Never Ends",
+    "Inside Why Lagos Traffic Never Ends (60s Breakdown)",
+    "Why Lagos Traffic Never Ends — What Actually Works",
+    "The Real Story Behind Why Lagos Traffic Never Ends"
+  ],
+  "beatSheet": [
+    {
+      "act": "01 · Scroll-Stopper Hook (0-5s)",
+      "beat": "Show immediate visual proof and pose one unmistakable question.",
+      "directorNote": "High-contrast kinetic subtitle placement above 28% mobile safe-zone."
+    },
+    {
+      "act": "02 · Visual Metaphor Setup",
+      "beat": "Break the idea down with clean motion graphics and narrated beats.",
+      "directorNote": "Keep cut rhythm crisp (every 2.5s–3.5s) across B-roll & 2D cards."
+    },
+    {
+      "act": "03 · Evidence Reveal",
+      "beat": "Deliver the verified case study figure with dated source attribution.",
+      "directorNote": "Stamp source attribution clearly; never invent impressions or virality claims."
+    },
+    {
+      "act": "04 · Memorable Takeaway + CTA",
+      "beat": "Close the curiosity loop cleanly and prompt genuine discussion.",
+      "directorNote": "Render native 16:9 AND 9:16 cuts separately rather than blind center-cropping."
+    }
+  ],
+  "scenes": [
+    {
+      "sceneHeading": "FC SEG 01 · OPENING HOOK CARD [00:00:00]",
+      "visualOrDirectionCue": "Bold atmospheric visual contrast with clean lower-third motion graphic inside 9:16 & 16:9 safe zone.",
+      "videoGenerationPrompt": "Clean editorial motion-graphic visual backdrop showing tactile wooden dominoes and glowing glass light bulbs on dark slate studio table, sharp shallow depth of field, high readability composition",
+      "voiceoverDirection": "Crisp warm conversational narrator cadence (145 WPM), clean emphasis on key noun (Fish Audio profile).",
+      "speakerOrCharacter": "Channel Narrator Voice",
+      "dialogueOrNarration": "Explain the road-network bottlenecks behind Lagos traffic using only public, dated sources. — here is the simple reason most people miss what happens next.",
+      "continuityOrFactNote": "NATIVE CUT RULE: Frame native 9:16 vertical AND 16:9 widescreen independently.",
+      "contextTag": "narration"
+    },
+    {
+      "sceneHeading": "FC SEG 02 · EVIDENCE & VISUAL EXPLAINER [00:00:18]",
+      "visualOrDirectionCue": "Isometric graphic overlay showing dated benchmark comparison.",
+      "videoGenerationPrompt": "Minimalist flat-shaded isometric workflow diagram animating cleanly over deep navy studio canvas, crisp amber highlight trail, zero clutter",
+      "voiceoverDirection": "Calm, confident explanation; pause 0.4s before final takeaway sentence.",
+      "speakerOrCharacter": "Channel Narrator Voice",
+      "dialogueOrNarration": "When you line up the verified numbers side by side, one tiny change cuts wasted effort nearly in half.",
+      "continuityOrFactNote": "CAPTION CHECK: Subtitles verified at <= 17 CPS after final audio mix.",
+      "contextTag": "evidence_quote"
+    }
+  ],
+  "packagingDraft": {
+    "thumbnailConcept": "High-contrast two-panel visual comparison with max 3 bold words anchored in top-left rule-of-thirds.",
+    "descriptionSummary": "Explainer faceless channel episode (6 min Video) packaged with native formats, SEO tags, and verified evidence notes.",
+    "tags": [
+      "FacelessChannel",
+      "Explainer",
+      "VisualExplainer",
+      "Storytelling",
+      "AIPOS"
+    ]
+  },
+  "researchDossier": {
+    "researchInsights": [
+      "Native multi-aspect packaging research: designing distinct 16:9 and 9:16 visual compositions outperforms blind cropping on watch completion.",
+      "Retention clarity rule: keeping narration sentences concise keeps kinetic captions comfortable for fast mobile reading."
+    ],
+    "brainKnowledgeApplied": [
+      "KN-001: Context-Preserving Hook & Retention Design",
+      "KN-004: Final-Audio Subtitle Timing <= 17 CPS"
+    ],
+    "verificationChecklist": [
+      "Confirm every numerical fact cites a verified source in topic evidence.",
+      "Export native YouTube Long-Form, Shorts, TikTok, and IG Reels tracks separately."
+    ]
+  },
+  "guardrailCompliance": "Faceless Channel Evidence Integrity & Native Multi-Format Safeguards Active (Demo)."
+}

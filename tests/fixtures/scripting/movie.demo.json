@@ -1,0 +1,97 @@
+{
+  "logline": "When A night-shift train driver discovers the last carriage is carrying something the city wants buried., an unlikely protagonist in \"Lagos Midnight Express\" must outmanoeuvre escalating stakes before dawn.",
+  "treatmentSummary": "Architected by Head Story & Script Director + Deep Research Team, this Cinematic Suspense Crime Thriller Feature Film (10–15 min Pilot) blends tactile atmospheric cinematography, sharp interpersonal subtext, and relentless Act 2 reversals while keeping 100+ cast identity slots continuity-ready.",
+  "ideaHooks": [
+    "Ticking Clock Cold Open: drop straight into an irreversible operational dilemma in minute one.",
+    "Dual-Meaning Object Motif: introduce an everyday prop in Scene 1 that flips the climax.",
+    "Emotional Counter-Turn: force the protagonist’s closest ally to hold a conflicting truth."
+  ],
+  "alternateTitles": [
+    "Lagos Midnight Express",
+    "Signal at Midnight: Lagos Midnight Express",
+    "Lagos Midnight Express — Before First Light",
+    "The Outer Gate (Lagos Midnight Express)",
+    "Ninety Seconds to Dawn"
+  ],
+  "beatSheet": [
+    {
+      "act": "Act I · Ignition",
+      "beat": "Establish character flaw, high-stakes setting, and an urgent disruption.",
+      "directorNote": "Anamorphic low-angle lighting; tactile practical sound design."
+    },
+    {
+      "act": "Act II-A · Escalation",
+      "beat": "Protagonist commits to a risky plan as external allies fracture.",
+      "directorNote": "Track costume/prop state across rain and night continuity."
+    },
+    {
+      "act": "Act II-B · Dark Turn",
+      "beat": "A hidden revelation flips who controls the objective.",
+      "directorNote": "Hold silent close-up reaction before dialogue lands."
+    },
+    {
+      "act": "Act III · Climax & Aftermath",
+      "beat": "Decisive confrontation resolves the central thematic dilemma.",
+      "directorNote": "Preserve 16:9 cinema frame + 9:16 trailer safe-zones."
+    }
+  ],
+  "scenes": [
+    {
+      "sceneHeading": "SC 01 · EXT. RAIN-SLICKED TRANSIT TERMINAL - NIGHT",
+      "visualOrDirectionCue": "35mm handheld push through amber sodium vapor haze; rain beads on steel glass.",
+      "videoGenerationPrompt": "Cinematic 35mm night exterior at a rain-slicked railway transit terminal, amber sodium vapor streetlights reflecting on wet steel rails, atmospheric fog, protagonist in dark navy coat, anamorphic bokeh",
+      "voiceoverDirection": "Low gravelly dialogue whisper over distant thunder and rain hiss; deliberate beat after line.",
+      "speakerOrCharacter": "PROTAGONIST (ID #001)",
+      "dialogueOrNarration": "Everyone thinks A night-shift train driver discovers the last carriage is carrying something the city wants buried. — they never checked who unlocked the outer gate at midnight.",
+      "continuityOrFactNote": "CONTINUITY ID #001: Navy coat wet on shoulders; watch strapped on right wrist.",
+      "contextTag": "dialogue"
+    },
+    {
+      "sceneHeading": "SC 02 · INT. CONTROL GALLERY - MOMENTS LATER",
+      "visualOrDirectionCue": "Rack focus from blinking wall schematic to Ally standing by locked console.",
+      "videoGenerationPrompt": "Dimly lit vintage signal control gallery with glowing amber schematic board, shallow depth-of-field rack focus onto tension-filled engineer in reflective vest, dramatic chiaroscuro lighting",
+      "voiceoverDirection": "Urgent clipped delivery, rising cadence, crisp diction.",
+      "speakerOrCharacter": "SENIOR ANALYST (ID #002)",
+      "dialogueOrNarration": "You have ninety seconds before the backup log seals. Tell me this was worth burning the route.",
+      "continuityOrFactNote": "DIRECTION CUE: Cut on silent breath before closing beat.",
+      "contextTag": "dialogue"
+    },
+    {
+      "sceneHeading": "SC 03 · INT. CORRIDOR ARCHIVE - PRE-DAWN",
+      "visualOrDirectionCue": "Slow dolly pull-back as dawn light breaks across stacked physical ledgers.",
+      "videoGenerationPrompt": "Cool blue pre-dawn light cutting across stacked paper transit ledgers on a scarred wooden desk, brass key centered in frame, slow meditative dolly pull-back, cinema 2.39:1 aspect",
+      "voiceoverDirection": "No dialogue — ambient foley + low cello sustain fading into morning city hum.",
+      "speakerOrCharacter": "Director Action Cue",
+      "dialogueOrNarration": "The Protagonist slides the brass key onto the desk—choosing truth over an easy escape.",
+      "continuityOrFactNote": "SOUND CUE: Low cello drone fades into ambient morning city hum.",
+      "contextTag": "narration"
+    }
+  ],
+  "packagingDraft": {
+    "thumbnailConcept": "Moody 35mm tight frame of Protagonist beneath amber station lamp in heavy rain; restrained serif title lockup.",
+    "descriptionSummary": "Crime Thriller Feature Film (10–15 min Pilot) produced under AIPOS character continuity and multi-language subtitle standards.",
+    "tags": [
+      "Crime Thriller",
+      "CinemaScript",
+      "Storytelling",
+      "Screenplay",
+      "AIPOS"
+    ]
+  },
+  "researchDossier": {
+    "researchInsights": [
+      "Dramatic architecture research: opening in-media-res with a physical deadline increases Act 1 hook completion without exposition overload.",
+      "Cultural & dialect texture: weave authentic Lagos/West African transit cadence cleanly so dubbed & subtitled exports stay natural.",
+      "Visual continuity mapping: log weather, rain saturation, and hero wardrobe props per scene to prevent multi-day shoot drift."
+    ],
+    "brainKnowledgeApplied": [
+      "KN-001: Context-Preserving Teaser & Hook Engineering",
+      "KN-004: Final-Audio Subtitle Timing <= 17 CPS"
+    ],
+    "verificationChecklist": [
+      "Bind speaking & background cast roles to permanent internal identity IDs (100+ cast scale target).",
+      "Verify ambient music stems and archival signage clearances prior to final picture lock."
+    ]
+  },
+  "guardrailCompliance": "Movie 100+ Character Identity Continuity & Rights-Safe Script Provenance Active (Demo)."
+}

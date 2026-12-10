@@ -1,0 +1,85 @@
+{
+  "logline": "A precision mini-doc (Analytical) examining \"Victoria Island Waterfront Horizon\" through verified spatial corridors, architectural clarity, and dated market intelligence.",
+  "treatmentSummary": "Built by Real Estate Intelligence Unit on top of AIPOS Documentary Factual Integrity (8 min Feature), this script weaves licensed aerial geography, transparent 3D proposed-render overlays, and dated yield benchmarks.",
+  "ideaHooks": [
+    "Corridor Macro-to-Parcel Zoom: connect regional infrastructure upgrades directly to street-level walkability.",
+    "Honest Proposed vs Built Split: show unfinished sites next to clearly stamped Proposed AI Visualisations.",
+    "Yield Reality Check: compare headline marketing yields with dated net operational benchmarks."
+  ],
+  "alternateTitles": [
+    "Victoria Island Waterfront Horizon: Location, Yields & Reality",
+    "Inside Victoria Island Waterfront Horizon — Parcel to Portfolio",
+    "Is Victoria Island Waterfront Horizon Built for 2027 Demand?",
+    "Victoria Island Waterfront Horizon Architectural & Corridor Breakdown",
+    "Verified Ground Report: Victoria Island Waterfront Horizon"
+  ],
+  "beatSheet": [
+    {
+      "act": "01 · Geographic Context",
+      "beat": "Orient viewers with licensed satellite/corridor boundary maps.",
+      "directorNote": "Verify Google Maps/Earth commercial broadcast licence on record."
+    },
+    {
+      "act": "02 · Site & Architecture",
+      "beat": "Walk through current site construction progress vs proposed floor-plan animations.",
+      "directorNote": "Display persistent [PROPOSED RENDER] badge on any concept 3D view."
+    },
+    {
+      "act": "03 · Dated Market Economics",
+      "beat": "Present verified comparables, cap rates, and absorption timelines.",
+      "directorNote": "Stamp source report publisher and Q4 2026 date on screen."
+    },
+    {
+      "act": "04 · Verdict & Risks",
+      "beat": "Outline infrastructure dependencies and licensing disclosures.",
+      "directorNote": "Clearly separate any developer sponsorship from editorial analysis."
+    }
+  ],
+  "scenes": [
+    {
+      "sceneHeading": "RE SEG 01 · AERIAL CORRIDOR SURVEY - GOLDEN HOUR",
+      "visualOrDirectionCue": "Drone orbit anchored to licensed boundary overlay [MAP LICENCE CHECKED].",
+      "videoGenerationPrompt": "Smooth 4K architectural drone orbit over coastal urban waterfront corridor at golden hour, crisp glass and concrete geometry, clean documentary horizon, zero fabricated signage",
+      "voiceoverDirection": "Crisp analytical narrator tone, steady unhurried pacing for architectural metric callouts.",
+      "speakerOrCharacter": "Lead Real Estate Narrator",
+      "dialogueOrNarration": "A proposed waterfront tower: the parcel, the access roads, the flood risk and what buyers should verify. — Before looking at a single brochure render, let us inspect the physical parcel access.",
+      "continuityOrFactNote": "LICENCE NOTE: Confirm commercial broadcast clearance for satellite tiles.",
+      "contextTag": "narration"
+    },
+    {
+      "sceneHeading": "RE SEG 02 · 3D FLOOR-PLAN & YIELD BREAKDOWN",
+      "visualOrDirectionCue": "Animated section cut transitioning from raw concrete slab to [LABEL: PROPOSED 3D RENDER].",
+      "videoGenerationPrompt": "Clean isometric architectural floor-plan cut-away animation transitioning from structural site concrete to proposed daylight glass interior, minimalist HUD callouts",
+      "voiceoverDirection": "Data-focused analyst read; emphasize source publisher and benchmark date cleanly.",
+      "speakerOrCharacter": "Market Analyst VO",
+      "dialogueOrNarration": "Comparable Grade-A occupancy sits at documented seasonal baselines [INSERT DATED SOURCE CITATION].",
+      "continuityOrFactNote": "PROPOSED RENDER GUARDRAIL: Never present proposed towers as completed real assets.",
+      "contextTag": "evidence_quote"
+    }
+  ],
+  "packagingDraft": {
+    "thumbnailConcept": "Split aerial shot comparing active parcel site against clearly badged \"PROPOSED CONCEPT\" architectural elevation.",
+    "descriptionSummary": "Real Estate Documentary profile (8 min Feature) covering corridor access, verified construction milestones, and dated yield citations.",
+    "tags": [
+      "RealEstateDocumentary",
+      "UrbanDevelopment",
+      "Architecture",
+      "VerifiedData"
+    ]
+  },
+  "researchDossier": {
+    "researchInsights": [
+      "Corridor intelligence benchmark: viewers retain architectural walkthroughs 2x longer when spatial distance to transit nodes is explained early.",
+      "Investor trust research: explicitly separating dated net rental yields from developer marketing brochures reduces editorial dispute risk."
+    ],
+    "brainKnowledgeApplied": [
+      "KN-003: Real Estate Documentary Map Licensing & Proposed Render Badges",
+      "KN-001: Context-Preserving Hook Design"
+    ],
+    "verificationChecklist": [
+      "Confirm commercial broadcast licence on all aerial map/satellite layers.",
+      "Stamp any unbuilt 3D elevation renders with persistent [PROPOSED RENDER] overlay."
+    ]
+  },
+  "guardrailCompliance": "Real Estate Map Licensing, Dated Yields & Proposed-Render Labelling Active (Demo)."
+}
