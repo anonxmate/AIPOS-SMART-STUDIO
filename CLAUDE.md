@@ -48,7 +48,7 @@ This repository contains the initial navigable full-stack prototype of **AIPOS S
 
 ## Commands
 
-- Install: `bun install --frozen-lockfile`
+- Install: `npm ci`
 - Dev server: `npm run dev` (port 3000)
 - Type-check: `npm run lint`
 - Tests: `npm test`
