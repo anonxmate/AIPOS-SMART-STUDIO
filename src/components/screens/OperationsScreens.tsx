@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import {
+  ArrowUpRight,
   Cpu,
   DollarSign,
   FolderKanban,
@@ -16,6 +17,7 @@ import type {
   FeatureStatus,
   RightsRecord,
   RightsRiskState,
+  ScreenId,
   TaskStatus,
   WorkspaceSnapshot,
 } from '../../types/aipos';
@@ -65,10 +67,22 @@ const FEATURE_MATURITY_MATRIX: {
     boundaryNote: 'Includes Research Claim Register, Storyboard, Shot List, Subtitles <=17 CPS preview, Ad Safe-Zones, Quality, Rights, Costs & Approvals.',
   },
   {
-    capability: 'Brain Feeding, Discovery Promotion, Conflict & Version Control',
+    capability: 'Content Studio & External Social Distribution Desk',
+    pillar: 'Content Studio',
+    status: 'Implemented (Demo)',
+    boundaryNote: 'Manages external channel packages (Production, Trailers, Clips, Faceless), Rights-held Owner publish gates, and audience requests routed into production.',
+  },
+  {
+    capability: 'SEO & Organic Viral Growth Team Workbench',
+    pillar: 'SEO & Growth',
+    status: 'Implemented (Demo)',
+    boundaryNote: 'Optimizes organic keyword clusters, search-intent titles, hook packaging, chapters, and Brain playbook application without paid ad dependency.',
+  },
+  {
+    capability: 'Autonomous Learning Center (Online Courses, Docs, Self-Practice & Playbook Application)',
     pillar: 'AIPOS Brain Centre',
     status: 'Implemented (Demo)',
-    boundaryNote: 'Server-side Gemini extraction optional; deterministic untrusted-input parser active without API key.',
+    boundaryNote: 'SSRF-guarded URL course/doc ingestion, modular curriculum drilling, before/after self-practice evaluations, autopilot loop, and gated Knowledge Library promotion.',
   },
   {
     capability: 'Clipping Transcript Analyzer, 8-Factor Scoring & Hook Traces',
@@ -233,6 +247,7 @@ export function OperationsScreens({
   screen,
   workspace,
   onOpenProject,
+  onNavigate,
   onToggleProvider,
   onControlTask,
   onDecideRights,
@@ -246,6 +261,7 @@ export function OperationsScreens({
     | 'settings';
   workspace: WorkspaceSnapshot;
   onOpenProject: (projectId: string) => void;
+  onNavigate?: (screen: ScreenId) => void;
   onToggleProvider: (providerId: string, enabled: boolean) => void;
   onControlTask: (taskId: string, action: 'pause' | 'resume' | 'retry' | 'cancel') => void;
   onDecideRights: (
@@ -486,10 +502,68 @@ export function OperationsScreens({
       )}
 
       {screen === 'team-tasks' && (
-        <SectionCard
-          title="Background Orchestration Queue (DEMO)"
-          meta="Idempotent jobs with bounded retries; dead-letter isolation prevents runaway paid execution"
-        >
+        <div className="space-y-6">
+          <SectionCard
+            title={`Studio Teams, Departmental Roles & Pipeline (${workspace.studioTeams.length} Teams)`}
+            meta="Clear division of responsibilities across Production, Trailers, SEO & Organic Growth, Content Studio Social Operations, Clipping, Brain Academy, and Governance."
+          >
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {workspace.studioTeams.map((team) => (
+                <div
+                  key={team.id}
+                  className="flex flex-col justify-between rounded-lg border border-[#E2E5EA] bg-[#F9FAFB]/70 p-4 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] font-semibold uppercase text-blue-700 dark:text-blue-400">
+                        {team.pillar}
+                      </span>
+                      <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                        Lead: {team.leadRole}
+                      </span>
+                    </div>
+                    <h3 className="mt-1 text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                      {team.name}
+                    </h3>
+                    <p className="mt-1.5 text-[11px] leading-relaxed text-[#4B5563] dark:text-[#9CA3AF]">
+                      {team.coreMandate}
+                    </p>
+                    <div className="mt-2 text-[10px] text-slate-500 dark:text-slate-400">
+                      Roles ({team.teamMembersCount}): {team.rolesIncluded.join(' · ')}
+                    </div>
+                    <div className="mt-3 space-y-1 border-t border-[#E2E5EA]/70 pt-2 text-[11px] dark:border-[#1F2A3C]">
+                      <div>
+                        <span className="font-medium text-[#111827] dark:text-slate-200">Receives From:</span>{' '}
+                        <span className="text-slate-500 dark:text-slate-400">{team.receivesFrom}</span>
+                      </div>
+                      <div>
+                        <span className="font-medium text-[#111827] dark:text-slate-200">Hands Off To:</span>{' '}
+                        <span className="text-slate-500 dark:text-slate-400">{team.handsOffTo}</span>
+                      </div>
+                      <div className="text-amber-700 dark:text-amber-400">
+                        Approval Boundary: {team.approvalBoundary}
+                      </div>
+                    </div>
+                  </div>
+                  {onNavigate && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(team.targetScreen)}
+                      className="mt-3 inline-flex items-center justify-between rounded border border-[#E2E5EA] bg-white px-3 py-1.5 text-[11px] font-medium text-[#111827] hover:border-blue-500 dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-slate-200"
+                    >
+                      <span>Open Team Workspace</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </SectionCard>
+
+          <SectionCard
+            title="Background Orchestration Queue (DEMO)"
+            meta="Idempotent jobs with bounded retries; dead-letter isolation prevents runaway paid execution"
+          >
           <div className="mb-4 flex flex-wrap gap-1.5 text-xs">
             {(['all', 'running', 'queued', 'blocked', 'awaiting_approval', 'failed'] as const).map((statusKey) => {
               const count =
@@ -603,7 +677,8 @@ export function OperationsScreens({
               </tbody>
             </table>
           </div>
-        </SectionCard>
+          </SectionCard>
+        </div>
       )}
 
       {screen === 'quality-rights' && (

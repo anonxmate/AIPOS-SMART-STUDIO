@@ -1,11 +1,16 @@
 import type {
   AiScriptProviderId,
+  AutoLearnerConfig,
   CampaignItem,
   ClipCandidateStatus,
+  ContentDistributionPackage,
   DocumentarySourceRecord,
   FacelessTopicItem,
   FacelessWorkflowStep,
   KnowledgeLibraryItem,
+  LearningCourse,
+  LearningCourseSourceType,
+  PracticeRunRecord,
   ProductionVertical,
   ProjectDivision,
   ProjectStatus,
@@ -359,6 +364,70 @@ export const aiposApi = {
       {
         method: 'POST',
         body: JSON.stringify(payload),
+      }
+    ),
+  ingestCourse: (payload: {
+    title: string;
+    sourceType: LearningCourseSourceType;
+    url?: string;
+    content?: string;
+    divisionFocus: 'Production Studio' | 'Clipping Studio' | 'Both Divisions';
+    mode: 'demo' | 'gemini';
+  }) =>
+    request<{ course: LearningCourse; workspace: WorkspaceSnapshot }>('/api/brain/courses/ingest', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  toggleCourseStatus: (courseId: string) =>
+    request<{ course: LearningCourse; workspace: WorkspaceSnapshot }>(
+      `/api/brain/courses/${encodeURIComponent(courseId)}/toggle`,
+      { method: 'POST' }
+    ),
+  applyCourseToBrain: (courseId: string) =>
+    request<{ course: LearningCourse; queuedForHumanReview: boolean; workspace: WorkspaceSnapshot }>(
+      `/api/brain/courses/${encodeURIComponent(courseId)}/apply`,
+      { method: 'POST' }
+    ),
+  runAutonomousLearningCycle: (payload: {
+    courseId?: string;
+    lessonId?: string;
+    mode: 'demo' | 'gemini';
+    completeCourse?: boolean;
+  }) =>
+    request<{ practiceRun?: PracticeRunRecord; workspace: WorkspaceSnapshot }>('/api/brain/learn/cycle', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateAutoLearnerConfig: (payload: Partial<AutoLearnerConfig>) =>
+    request<{ config: AutoLearnerConfig; workspace: WorkspaceSnapshot }>('/api/brain/autolearn/config', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  advanceContentPackageStage: (packageId: string, stage: ContentDistributionPackage['stage']) =>
+    request<{ pkg: unknown; workspace: WorkspaceSnapshot }>(
+      `/api/content/packages/${encodeURIComponent(packageId)}/stage`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ stage }),
+      }
+    ),
+  respondAudienceInteraction: (
+    interactionId: string,
+    payload: { action: 'reply' | 'route_to_production'; replyText?: string }
+  ) =>
+    request<{ interaction: unknown; workspace: WorkspaceSnapshot }>(
+      `/api/content/interactions/${encodeURIComponent(interactionId)}/respond`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    ),
+  optimizeSeoBrief: (briefId: string, customKeyword?: string) =>
+    request<{ brief: unknown; workspace: WorkspaceSnapshot }>(
+      `/api/seo/briefs/${encodeURIComponent(briefId)}/optimize`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ customKeyword }),
       }
     ),
 };

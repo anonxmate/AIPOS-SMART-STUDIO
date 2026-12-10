@@ -5,15 +5,20 @@ import {
   analyzeClipSourceWithGemini,
   extractKnowledgeDemoFallback,
   extractKnowledgeWithGemini,
+  fetchPublicCourseOrDocUrl,
   generateInstantScriptSuggestions,
   generateProductionScriptDemoFallback,
   generateProductionScriptWithExternalProvider,
   generateProductionScriptWithGemini,
   isGeminiConfigured,
+  parseCourseCurriculumDemoFallback,
+  parseCourseCurriculumWithGemini,
 } from '../services/geminiService.ts';
 import type {
   AiScriptProviderId,
   ClipCandidateStatus,
+  ContentDistributionPackage,
+  LearningCourseSourceType,
   ProductionVertical,
   ProjectDivision,
   ProjectStatus,
@@ -197,6 +202,8 @@ apiRouter.post('/production/scripts/generate', async (req, res) => {
       ? 'gemini'
       : 'demo';
 
+  const learnedRules = aiposStore.getApplicableBrainKnowledge('production', false);
+
   if (selectedProvider === 'gemini') {
     if (!isGeminiConfigured()) {
       res.status(400).json({
@@ -214,6 +221,7 @@ apiRouter.post('/production/scripts/generate', async (req, res) => {
         targetLength: `${cleanLength} (${cleanLenCat}, ~${cleanDuration}s, Flavours: ${cleanFlavours.join(', ') || 'Standard'})`,
         sparkPrompt: sparkPrompt.trim(),
         leadAgentTeam: cleanTeam,
+        learnedPlaybookRules: learnedRules,
       });
       const pkg = aiposStore.generateScriptPackage({
         projectId: cleanProjectId,
@@ -259,6 +267,7 @@ apiRouter.post('/production/scripts/generate', async (req, res) => {
         flavoursApplied: cleanFlavours,
         sparkPrompt: sparkPrompt.trim(),
         leadAgentTeam: cleanTeam,
+        learnedPlaybookRules: learnedRules,
       });
       const pkg = aiposStore.generateScriptPackage({
         projectId: cleanProjectId,
@@ -298,6 +307,7 @@ apiRouter.post('/production/scripts/generate', async (req, res) => {
     targetLength: cleanLength,
     sparkPrompt: `${sparkPrompt.trim()}${cleanFlavours.length ? ` [Flavours: ${cleanFlavours.join(', ')}]` : ''}`,
     leadAgentTeam: cleanTeam,
+    learnedPlaybookRules: learnedRules,
   });
   const pkg = aiposStore.generateScriptPackage({
     projectId: cleanProjectId,
@@ -585,6 +595,8 @@ apiRouter.post('/clipping/analyze', async (req, res) => {
   const cleanCategory = String(category || 'Podcasts').trim().slice(0, 60);
   const requestedMode = mode === 'gemini' ? 'gemini' : 'demo';
 
+  const learnedClipRules = aiposStore.getApplicableBrainKnowledge('clipping', false);
+
   if (requestedMode === 'gemini') {
     if (!isGeminiConfigured()) {
       res.status(400).json({
@@ -597,6 +609,7 @@ apiRouter.post('/clipping/analyze', async (req, res) => {
         title: title.trim().slice(0, 120),
         category: cleanCategory,
         transcriptText: transcriptText.trim(),
+        learnedPlaybookRules: learnedClipRules,
       });
       const candidate = aiposStore.addAnalyzedClipCandidate({
         projectId: cleanProjectId,
@@ -621,6 +634,7 @@ apiRouter.post('/clipping/analyze', async (req, res) => {
     title: title.trim().slice(0, 120),
     category: cleanCategory,
     transcriptText: transcriptText.trim(),
+    learnedPlaybookRules: learnedClipRules,
   });
   const candidate = aiposStore.addAnalyzedClipCandidate({
     projectId: cleanProjectId,
@@ -890,4 +904,239 @@ apiRouter.post('/projects/:id/sources', (req, res) => {
   }
   res.status(201).json({ record, workspace: aiposStore.getSnapshot() });
 });
+
+// ─── Autonomous Learning Center Endpoints (Online Courses, Docs, Self-Practice & Playbooks) ───
+
+apiRouter.post('/brain/courses/ingest', async (req, res) => {
+  const { title, sourceType, url, content, divisionFocus, mode } = req.body ?? {};
+  const validSourceTypes: LearningCourseSourceType[] = [
+    'online_course_url',
+    'documentation_url',
+    'uploaded_doc',
+    'manual_curriculum',
+  ];
+  const cleanSourceType: LearningCourseSourceType = validSourceTypes.includes(sourceType)
+    ? sourceType
+    : 'manual_curriculum';
+
+  const cleanDivision: 'Production Studio' | 'Clipping Studio' | 'Both Divisions' =
+    divisionFocus === 'Production Studio' || divisionFocus === 'Clipping Studio'
+      ? divisionFocus
+      : 'Both Divisions';
+
+  let cleanTitle = typeof title === 'string' ? title.trim().slice(0, 140) : '';
+  let rawText = typeof content === 'string' ? content.trim() : '';
+  let sourceUrlOrRef = typeof url === 'string' && url.trim() ? url.trim().slice(0, 320) : 'Direct Course Notes';
+  let fetchMethodNote =
+    cleanSourceType === 'uploaded_doc'
+      ? 'Uploaded Documentation File'
+      : 'Manual Course / Syllabus Notes';
+
+  // Safe remote course / doc fetch when an online URL is given without full pasted content
+  if ((cleanSourceType === 'online_course_url' || cleanSourceType === 'documentation_url') && rawText.length < 40) {
+    if (typeof url !== 'string' || !url.trim()) {
+      res.status(400).json({ error: 'Please provide an online course or documentation URL (starting with https://) or paste the lesson content.' });
+      return;
+    }
+    try {
+      const fetched = await fetchPublicCourseOrDocUrl(url.trim());
+      rawText = fetched.plainText;
+      sourceUrlOrRef = fetched.finalUrl;
+      if (!cleanTitle && fetched.extractedTitle) {
+        cleanTitle = fetched.extractedTitle;
+      }
+      fetchMethodNote = fetched.promptInjectionDetected
+        ? 'Live Public URL Fetch (Sanitized Filter Triggered)'
+        : 'Live Public URL Fetch (Verified Clean)';
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Unable to fetch public course/documentation URL safely.',
+      });
+      return;
+    }
+  }
+
+  if (rawText.length < 15) {
+    res.status(400).json({ error: 'Please provide course notes, a syllabus, or a valid public course/documentation URL (minimum 15 characters).' });
+    return;
+  }
+
+  if (!cleanTitle) {
+    cleanTitle = sourceUrlOrRef.startsWith('http')
+      ? new URL(sourceUrlOrRef).hostname.replace(/^www\./, '') + ' Curriculum'
+      : 'Custom Studio Course';
+  }
+
+  const useGemini = mode === 'gemini';
+  if (useGemini && !isGeminiConfigured()) {
+    res.status(400).json({
+      error: 'Server GEMINI_API_KEY is not configured. Switch to Demo Autonomous Trainer or configure GEMINI_API_KEY in platform secrets.',
+    });
+    return;
+  }
+
+  try {
+    const parsed = useGemini
+      ? await parseCourseCurriculumWithGemini({
+          title: cleanTitle,
+          sourceType: cleanSourceType,
+          sourceUrlOrRef,
+          rawContent: rawText,
+          divisionFocus: cleanDivision,
+        })
+      : parseCourseCurriculumDemoFallback({
+          title: cleanTitle,
+          sourceType: cleanSourceType,
+          sourceUrlOrRef,
+          rawContent: rawText,
+          divisionFocus: cleanDivision,
+        });
+
+    const course = aiposStore.ingestLearningCourse({
+      sourceType: cleanSourceType,
+      sourceUrlOrRef,
+      fetchMethodNote,
+      parsed,
+    });
+    res.status(201).json({ course, workspace: aiposStore.getSnapshot() });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Curriculum parsing failed.';
+    res.status(502).json({ error: `Course parsing error: ${message}` });
+  }
+});
+
+apiRouter.post('/brain/courses/:id/toggle', (req, res) => {
+  const course = aiposStore.toggleCourseStatus(String(req.params.id || '').trim());
+  if (!course) {
+    res.status(404).json({ error: 'Course not found.' });
+    return;
+  }
+  res.json({ course, workspace: aiposStore.getSnapshot() });
+});
+
+apiRouter.post('/brain/courses/:id/apply', (req, res) => {
+  const result = aiposStore.applyCourseToBrain(String(req.params.id || '').trim());
+  if (!result.course) {
+    res.status(404).json({ error: 'Course not found.' });
+    return;
+  }
+  res.json({ ...result, workspace: aiposStore.getSnapshot() });
+});
+
+apiRouter.post('/brain/learn/cycle', async (req, res) => {
+  const { courseId, lessonId, mode, completeCourse } = req.body ?? {};
+  const useGemini = mode === 'gemini';
+  if (useGemini && !isGeminiConfigured()) {
+    res.status(400).json({
+      error: 'Server GEMINI_API_KEY is not configured. Switch to Demo Autonomous Trainer or configure GEMINI_API_KEY on the server.',
+    });
+    return;
+  }
+
+  try {
+    if (completeCourse && typeof courseId === 'string' && courseId) {
+      const runs = [];
+      let lastResult = null;
+      // Bounded at most 6 lessons in one batch so requests stay fast & bounded
+      for (let i = 0; i < 6; i += 1) {
+        const snapCourse = aiposStore.getSnapshot().learningCourses.find((c) => c.id === courseId);
+        if (!snapCourse || snapCourse.lessons.every((l) => l.status === 'mastered')) break;
+        const step = await aiposStore.runAutonomousLearningCycle({ courseId, useGemini });
+        if (step.error) break;
+        lastResult = step;
+        if (step.practiceRun) runs.push(step.practiceRun);
+      }
+      res.json({ runs, lastResult, workspace: aiposStore.getSnapshot() });
+      return;
+    }
+
+    const result = await aiposStore.runAutonomousLearningCycle({
+      courseId: typeof courseId === 'string' && courseId ? courseId : undefined,
+      lessonId: typeof lessonId === 'string' && lessonId ? lessonId : undefined,
+      useGemini,
+    });
+    if (result.error) {
+      res.status(400).json({ error: result.error, workspace: aiposStore.getSnapshot() });
+      return;
+    }
+    res.json({ ...result, workspace: aiposStore.getSnapshot() });
+  } catch (err) {
+    res.status(502).json({
+      error: err instanceof Error ? err.message : 'Autonomous study cycle failed.',
+    });
+  }
+});
+
+apiRouter.post('/brain/autolearn/config', (req, res) => {
+  const { enabled, autoApplyVerifiedRules, preferredMode, targetScope } = req.body ?? {};
+  const updates: Record<string, unknown> = {};
+  if (typeof enabled === 'boolean') updates.enabled = enabled;
+  if (typeof autoApplyVerifiedRules === 'boolean') updates.autoApplyVerifiedRules = autoApplyVerifiedRules;
+  if (preferredMode === 'demo' || preferredMode === 'gemini') updates.preferredMode = preferredMode;
+  if (
+    targetScope === 'Global Brain' ||
+    targetScope === 'Production Only' ||
+    targetScope === 'Clipping Only'
+  ) {
+    updates.targetScope = targetScope;
+  }
+
+  const config = aiposStore.updateAutoLearnerConfig(updates);
+  res.json({ config, workspace: aiposStore.getSnapshot() });
+});
+
+// ─── Content Studio (External Social Pages & Audience) & SEO Team Endpoints ───
+
+apiRouter.post('/content/packages/:id/stage', (req, res) => {
+  const { stage } = req.body ?? {};
+  const validStages: ContentDistributionPackage['stage'][] = [
+    'received_from_production',
+    'seo_packaging',
+    'awaiting_owner_release_gate',
+    'scheduled_demo',
+    'published_verified',
+  ];
+  if (!validStages.includes(stage)) {
+    res.status(400).json({ error: 'Invalid Content Studio package stage.' });
+    return;
+  }
+  const result = aiposStore.advanceContentPackageStage(String(req.params.id || '').trim(), stage);
+  if (result.error) {
+    res.status(400).json({ error: result.error, workspace: aiposStore.getSnapshot() });
+    return;
+  }
+  res.json({ pkg: result.pkg, workspace: aiposStore.getSnapshot() });
+});
+
+apiRouter.post('/content/interactions/:id/respond', (req, res) => {
+  const { action, replyText } = req.body ?? {};
+  if (action !== 'reply' && action !== 'route_to_production') {
+    res.status(400).json({ error: 'Action must be reply or route_to_production.' });
+    return;
+  }
+  const result = aiposStore.handleAudienceInteraction(
+    String(req.params.id || '').trim(),
+    action,
+    typeof replyText === 'string' ? replyText : undefined
+  );
+  if (result.error) {
+    res.status(404).json({ error: result.error, workspace: aiposStore.getSnapshot() });
+    return;
+  }
+  res.json({ ...result, workspace: aiposStore.getSnapshot() });
+});
+
+apiRouter.post('/seo/briefs/:id/optimize', (req, res) => {
+  const { customKeyword } = req.body ?? {};
+  const brief = aiposStore.optimizeSeoBrief(
+    String(req.params.id || '').trim(),
+    typeof customKeyword === 'string' ? customKeyword : undefined
+  );
+  if (!brief) {
+    res.status(404).json({ error: 'SEO optimization brief not found.' });
+    return;
+  }
+  res.json({ brief, workspace: aiposStore.getSnapshot() });
+});
+
 

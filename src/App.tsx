@@ -4,6 +4,7 @@ import { AppShell } from './components/layout/AppShell';
 import { BrainCentre } from './components/screens/BrainCentre';
 import { ClippingStudio } from './components/screens/ClippingStudio';
 import { CommandCentre } from './components/screens/CommandCentre';
+import { ContentAndSeoStudio } from './components/screens/ContentAndSeoStudio';
 import { FacelessContentStudio } from './components/screens/FacelessContentStudio';
 import { OperationsScreens } from './components/screens/OperationsScreens';
 import { ProductionStudio } from './components/screens/ProductionStudio';
@@ -14,12 +15,15 @@ import { ToastNotice } from './components/ui/Primitives';
 import { aiposApi } from './lib/api';
 import type {
   AiScriptProviderId,
+  AutoLearnerConfig,
   CampaignItem,
   ClipCandidateStatus,
+  ContentDistributionPackage,
   DocumentarySourceRecord,
   FacelessTopicItem,
   FacelessWorkflowStep,
   KnowledgeLibraryItem,
+  LearningCourseSourceType,
   ProductionVertical,
   ProjectDivision,
   ProjectStatus,
@@ -569,6 +573,113 @@ export default function App() {
     }
   };
 
+  const handleIngestCourse = async (payload: {
+    title: string;
+    sourceType: LearningCourseSourceType;
+    url?: string;
+    content?: string;
+    divisionFocus: 'Production Studio' | 'Clipping Studio' | 'Both Divisions';
+    mode: 'demo' | 'gemini';
+  }) => {
+    const res = await aiposApi.ingestCourse(payload);
+    setWorkspace(res.workspace);
+    showNotice(`Enrolled "${payload.title}" into AIPOS Brain Academy (${res.course.lessons.length} modules).`);
+  };
+
+  const handleToggleCourseStatus = async (courseId: string) => {
+    try {
+      const res = await aiposApi.toggleCourseStatus(courseId);
+      setWorkspace(res.workspace);
+      showNotice('Updated autonomous course status.');
+    } catch (err) {
+      showNotice(err instanceof Error ? err.message : 'Failed to toggle course.', 'error');
+    }
+  };
+
+  const handleApplyCourseToBrain = async (courseId: string) => {
+    try {
+      const res = await aiposApi.applyCourseToBrain(courseId);
+      setWorkspace(res.workspace);
+      showNotice(
+        res.queuedForHumanReview
+          ? 'Flagged course was quarantined to Proposal Review Queue for human audit.'
+          : 'Applied learned playbook directly into active studio engines!'
+      );
+    } catch (err) {
+      showNotice(err instanceof Error ? err.message : 'Failed to apply course playbook.', 'error');
+    }
+  };
+
+  const handleRunLearningCycle = async (payload: {
+    courseId?: string;
+    lessonId?: string;
+    mode: 'demo' | 'gemini';
+    completeCourse?: boolean;
+  }) => {
+    try {
+      const res = await aiposApi.runAutonomousLearningCycle(payload);
+      setWorkspace(res.workspace);
+      if (res.practiceRun) {
+        showNotice(
+          `Practiced "${res.practiceRun.lessonTitle}": ${res.practiceRun.baselineScore} -> ${res.practiceRun.postPracticeScore} (+${res.practiceRun.deltaScore})`
+        );
+      } else {
+        showNotice('Completed autonomous study & practice drill.');
+      }
+    } catch (err) {
+      showNotice(err instanceof Error ? err.message : 'Learning cycle failed.', 'error');
+    }
+  };
+
+  const handleUpdateAutoLearnerConfig = async (payload: Partial<AutoLearnerConfig>) => {
+    try {
+      const res = await aiposApi.updateAutoLearnerConfig(payload);
+      setWorkspace(res.workspace);
+    } catch (err) {
+      showNotice(err instanceof Error ? err.message : 'Failed to update Auto-Learn config.', 'error');
+    }
+  };
+
+  const handleAdvanceContentPackageStage = async (
+    packageId: string,
+    stage: ContentDistributionPackage['stage']
+  ) => {
+    try {
+      const res = await aiposApi.advanceContentPackageStage(packageId, stage);
+      setWorkspace(res.workspace);
+      showNotice(`Content Studio package moved to "${stage.replace(/_/g, ' ')}".`);
+    } catch (err) {
+      showNotice(err instanceof Error ? err.message : 'Content Studio stage transition blocked.', 'error');
+    }
+  };
+
+  const handleRespondAudienceInteraction = async (
+    interactionId: string,
+    payload: { action: 'reply' | 'route_to_production'; replyText?: string }
+  ) => {
+    try {
+      const res = await aiposApi.respondAudienceInteraction(interactionId, payload);
+      setWorkspace(res.workspace);
+      showNotice(
+        payload.action === 'route_to_production'
+          ? 'Converted audience request into a new Production Backlog Topic!'
+          : 'Published reply to audience interaction queue (DEMO).'
+      );
+    } catch (err) {
+      showNotice(err instanceof Error ? err.message : 'Audience interaction update failed.', 'error');
+    }
+  };
+
+  const handleOptimizeSeoBrief = async (briefId: string, customKeyword?: string) => {
+    try {
+      const res = await aiposApi.optimizeSeoBrief(briefId, customKeyword);
+      setWorkspace(res.workspace);
+      showNotice('SEO Team tuned search title, keyword clusters & synced Content Studio package.');
+    } catch (err) {
+      showNotice(err instanceof Error ? err.message : 'SEO optimization failed.', 'error');
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F4F5F7] p-6 dark:bg-[#0B0F17]">
@@ -675,6 +786,18 @@ export default function App() {
           />
         )}
 
+        {(activeScreen === 'content-studio' || activeScreen === 'seo-growth') && (
+          <ContentAndSeoStudio
+            screen={activeScreen}
+            workspace={workspace}
+            onNavigate={setActiveScreen}
+            onOpenProject={handleOpenProject}
+            onAdvanceContentPackageStage={handleAdvanceContentPackageStage}
+            onRespondAudienceInteraction={handleRespondAudienceInteraction}
+            onOptimizeSeoBrief={handleOptimizeSeoBrief}
+          />
+        )}
+
         {(activeScreen === 'clipping-home' ||
           activeScreen === 'clipping-analysis' ||
           activeScreen === 'clipping-discovery' ||
@@ -708,6 +831,11 @@ export default function App() {
             onUpdateKnowledgeStatus={handleUpdateKnowledgeStatus}
             onPromoteDiscovery={handlePromoteDiscovery}
             onCreateSkillPlan={handleCreateSkillPlan}
+            onIngestCourse={handleIngestCourse}
+            onToggleCourseStatus={handleToggleCourseStatus}
+            onApplyCourseToBrain={handleApplyCourseToBrain}
+            onRunLearningCycle={handleRunLearningCycle}
+            onUpdateAutoLearnerConfig={handleUpdateAutoLearnerConfig}
           />
         )}
 
@@ -721,6 +849,7 @@ export default function App() {
             screen={activeScreen}
             workspace={workspace}
             onOpenProject={handleOpenProject}
+            onNavigate={setActiveScreen}
             onToggleProvider={handleToggleProvider}
             onControlTask={handleControlTask}
             onDecideRights={handleDecideRights}

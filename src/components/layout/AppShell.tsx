@@ -20,6 +20,7 @@ import {
   GraduationCap,
   Inbox,
   Layers,
+  Megaphone,
   Menu,
   Moon,
   PenTool,
@@ -31,6 +32,7 @@ import {
   Share2,
   Sparkles,
   Sun,
+  TrendingUp,
   Tv,
   Users,
   Video,
@@ -75,7 +77,14 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: '02. Clipping Studio',
+    label: '02. Content Studio & SEO',
+    items: [
+      { id: 'content-studio', label: 'Content Studio & Social', icon: Megaphone },
+      { id: 'seo-growth', label: 'SEO & Organic Growth', icon: TrendingUp },
+    ],
+  },
+  {
+    label: '03. Clipping Studio',
     items: [
       { id: 'clipping-home', label: 'Clipping Studio Home', icon: Scissors },
       { id: 'clipping-analysis', label: 'Universal Content Analysis', icon: Activity },
@@ -86,7 +95,7 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: '03. AIPOS Brain Centre',
+    label: '04. AIPOS Brain Centre',
     items: [
       { id: 'brain-home', label: 'Brain Centre Overview', icon: Brain },
       { id: 'brain-feeding', label: 'Brain Feeding Centre', icon: Inbox },
@@ -98,7 +107,7 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: '04. Shared Operations',
+    label: '05. Shared Operations',
     items: [
       { id: 'provider-registry', label: 'Provider Registry', icon: Cpu },
       { id: 'library', label: 'Project & Asset Library', icon: FolderKanban },
@@ -121,6 +130,8 @@ const SCREEN_TITLES: Record<ScreenId, string> = {
   'production-faceless': 'Faceless Social Content Factory',
   'production-trailer': 'Smart Intelligence Trailer Engine (SITE)',
   'production-campaign': 'Movie Anticipation Campaign Manager',
+  'content-studio': 'Content Studio & External Social Channels',
+  'seo-growth': 'SEO & Organic Viral Growth Team',
   'clipping-home': 'Clipping Studio Home',
   'clipping-analysis': 'Universal Content Analysis',
   'clipping-discovery': 'Viral Moment Discovery',
@@ -182,9 +193,9 @@ export function AppShell({
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState('');
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({
-    '02. Clipping Studio': true,
-    '03. AIPOS Brain Centre': true,
-    '04. Shared Operations': true,
+    '03. Clipping Studio': true,
+    '04. AIPOS Brain Centre': true,
+    '05. Shared Operations': true,
   });
 
   const [formTitle, setFormTitle] = useState('');
@@ -226,9 +237,9 @@ export function AppShell({
       setCollapsedGroups({});
     } else {
       setCollapsedGroups({
-        '02. Clipping Studio': true,
-        '03. AIPOS Brain Centre': true,
-        '04. Shared Operations': true,
+        '03. Clipping Studio': true,
+        '04. AIPOS Brain Centre': true,
+        '05. Shared Operations': true,
       });
     }
   };

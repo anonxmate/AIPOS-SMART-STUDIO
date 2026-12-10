@@ -2,10 +2,16 @@ import crypto from 'crypto';
 import type {
   ApprovalInboxItem,
   AuditEvent,
+  AutoLearnerConfig,
   ClipCandidate,
   ClipCandidateStatus,
+  ContentDistributionPackage,
+  CourseLessonModule,
   KnowledgeLibraryItem,
   KnowledgeProposal,
+  LearningCourse,
+  LearningCourseSourceType,
+  PracticeRunRecord,
   ProjectDivision,
   ProjectStatus,
   ProjectSummary,
@@ -14,7 +20,9 @@ import type {
   RightsRiskState,
   ScriptLengthCategory,
   ScriptPackage,
+  SeoOptimizationBrief,
   SkillTeachingPlan,
+  SocialAudienceInteraction,
   TrailerCutPackage,
   TrailerLifecycleState,
   TrailerSpoilerCeiling,
@@ -31,9 +39,12 @@ import {
   applyFineTuneToScriptPackage,
   buildCostEstimateForScript,
   evaluateScriptViralPotential,
+  executeAutonomousPracticeDemoFallback,
+  executeAutonomousPracticeWithGemini,
   getConfiguredAiProviders,
   isGeminiConfigured,
   type ClipAnalysisOutput,
+  type ParsedCurriculumResult,
   type ScriptGenerationOutput,
 } from './services/geminiService.ts';
 
@@ -684,13 +695,19 @@ class AiposStore {
     this.state.clipCandidates.unshift(candidate);
     project.candidateCount = (project.candidateCount ?? 0) + 1;
 
+    // Apply active Clipping / Global Brain playbooks & increment real usage count
+    const appliedClipRules = this.getApplicableBrainKnowledge('clipping', true);
+    if (appliedClipRules.length > 0) {
+      candidate.rationale = `${candidate.rationale} [Brain Playbooks Applied: ${appliedClipRules.slice(0, 2).join(' · ')}]`;
+    }
+
     this.logAudit(
       'Autonomous Clipping Agent',
       'AI Agent / Worker',
       'CLIP_CANDIDATE_EXTRACTED',
       `iso://clip/${project.id}/${candId}`,
       'pending_gate',
-      `Extracted clip candidate "${candidate.title}" (${candidate.startTimecode}–${candidate.endTimecode}) via ${input.providerLabel}.`
+      `Extracted clip candidate "${candidate.title}" (${candidate.startTimecode}–${candidate.endTimecode}) via ${input.providerLabel}.${appliedClipRules.length ? ` Applied ${appliedClipRules.length} Brain rule(s).` : ''}`
     );
 
     return candidate;
@@ -865,7 +882,15 @@ class AiposStore {
         contextTag: sc.contextTag,
       })),
       packagingDraft: input.output.packagingDraft,
-      researchDossier: input.output.researchDossier,
+      researchDossier: (() => {
+        const appliedRules = this.getApplicableBrainKnowledge('production', true);
+        const existingApplied = input.output.researchDossier?.brainKnowledgeApplied ?? [];
+        const mergedApplied = Array.from(new Set([...appliedRules, ...existingApplied]));
+        return {
+          ...input.output.researchDossier,
+          brainKnowledgeApplied: mergedApplied,
+        };
+      })(),
       guardrailCompliance: input.output.guardrailCompliance,
       providerId: input.providerId,
       providerLabel: input.providerLabel,
@@ -1513,6 +1538,530 @@ class AiposStore {
     );
 
     return record;
+  }
+
+  // ─── Autonomous Learning Center, Playbook Application & Content Studio / SEO Helpers ───
+
+  public getApplicableBrainKnowledge(
+    target: 'production' | 'clipping' | 'content' | 'seo',
+    incrementUsage = false
+  ): string[] {
+    const activeItems = this.state.knowledgeLibrary.filter((k) => {
+      if (k.status !== 'approved_active') return false;
+      if (k.scope === 'Global Brain') return true;
+      if (target === 'production' && (k.scope === 'Production Only' || k.targetDivisions.includes('Production Studio'))) {
+        return true;
+      }
+      if (target === 'clipping' && (k.scope === 'Clipping Only' || k.targetDivisions.includes('Clipping Studio'))) {
+        return true;
+      }
+      if (
+        (target === 'content' || target === 'seo') &&
+        (k.targetDivisions.includes('Shared Services') ||
+          k.targetEngines.some((e) => /seo|content|hook|subtitle/i.test(e)))
+      ) {
+        return true;
+      }
+      return false;
+    });
+
+    if (incrementUsage) {
+      activeItems.forEach((item) => {
+        item.usageCount += 1;
+      });
+      this.state.learningCourses.forEach((course) => {
+        if (
+          course.appliedToStudio &&
+          course.linkedKnowledgeIds.some((id) => activeItems.some((item) => item.id === id))
+        ) {
+          course.appliedCount += 1;
+        }
+      });
+    }
+
+    return activeItems.map((item) => `${item.id.toUpperCase()}: ${item.title}`);
+  }
+
+  public ingestLearningCourse(input: {
+    sourceType: LearningCourseSourceType;
+    sourceUrlOrRef: string;
+    fetchMethodNote: string;
+    parsed: ParsedCurriculumResult;
+  }): LearningCourse {
+    const now = new Date().toISOString();
+    const courseId = `crs-${crypto.randomUUID().slice(0, 6)}`;
+    const lessons: CourseLessonModule[] = input.parsed.lessons.map((l, idx) => ({
+      ...l,
+      id: `lsn-${courseId}-${idx + 1}`,
+      order: idx + 1,
+      status: 'queued',
+      baselineScore: 68 + ((idx * 3) % 9),
+      masteryScore: 0,
+      attemptsCount: 0,
+    }));
+
+    const course: LearningCourse = {
+      id: courseId,
+      title: input.parsed.title,
+      sourceType: input.sourceType,
+      sourceUrlOrRef: input.sourceUrlOrRef,
+      fetchedExcerptSummary: input.parsed.fetchedExcerptSummary,
+      fetchMethodNote: input.fetchMethodNote,
+      promptInjectionScan: input.parsed.promptInjectionDetected ? 'flagged_sanitized' : 'clean',
+      divisionFocus: input.parsed.divisionFocus,
+      targetEngines: input.parsed.targetEngines,
+      status: 'queued',
+      lessons,
+      keyRulesLearned: [],
+      linkedKnowledgeIds: [],
+      appliedToStudio: false,
+      appliedCount: 0,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    this.state.learningCourses.unshift(course);
+    this.state.autoLearnerConfig.activeStatusSummary = `Queued "${course.title}" (${lessons.length} modules ready for study & self-practice).`;
+
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Researcher / Knowledge Curator',
+      'COURSE_CURRICULUM_INGESTED',
+      `brain://courses/${courseId}`,
+      course.promptInjectionScan === 'flagged_sanitized' ? 'pending_gate' : 'allowed',
+      `Ingested ${input.sourceType} "${course.title}" (${lessons.length} modules); scan=${course.promptInjectionScan}.`
+    );
+
+    return course;
+  }
+
+  public toggleCourseStatus(courseId: string): LearningCourse | null {
+    const course = this.state.learningCourses.find((c) => c.id === courseId);
+    if (!course) return null;
+    if (course.status === 'paused') {
+      const hasMastered = course.lessons.some((l) => l.status === 'mastered');
+      course.status = course.lessons.every((l) => l.status === 'mastered')
+        ? 'mastered'
+        : hasMastered
+          ? 'practicing'
+          : 'queued';
+    } else if (course.status !== 'mastered') {
+      course.status = 'paused';
+    }
+    course.updatedAt = new Date().toISOString();
+    return course;
+  }
+
+  public updateAutoLearnerConfig(updates: Partial<AutoLearnerConfig>): AutoLearnerConfig {
+    this.state.autoLearnerConfig = {
+      ...this.state.autoLearnerConfig,
+      ...updates,
+    };
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      'AUTO_LEARNER_CONFIG_UPDATED',
+      'brain://autolearn/config',
+      'allowed',
+      `Autonomous Learning Mode ${this.state.autoLearnerConfig.enabled ? 'ENABLED' : 'PAUSED'} (${this.state.autoLearnerConfig.preferredMode}, autoApply=${this.state.autoLearnerConfig.autoApplyVerifiedRules}).`
+    );
+    return this.state.autoLearnerConfig;
+  }
+
+  public applyCourseToBrain(courseId: string): {
+    course?: LearningCourse;
+    knowledgeItemsCreated: KnowledgeLibraryItem[];
+    queuedForHumanReview: boolean;
+  } {
+    const course = this.state.learningCourses.find((c) => c.id === courseId);
+    if (!course) return { knowledgeItemsCreated: [], queuedForHumanReview: false };
+
+    const now = new Date().toISOString();
+    const ruleSummary =
+      course.keyRulesLearned.length > 0
+        ? course.keyRulesLearned[0]
+        : course.lessons[0]?.keyTakeawayRule || course.fetchedExcerptSummary;
+
+    // Security & governance rule: if untrusted URL/doc had prompt-injection detected, require human review proposal instead of auto-applying
+    if (course.promptInjectionScan === 'flagged_sanitized') {
+      const propId = `prop-crs-${crypto.randomUUID().slice(0, 5)}`;
+      const proposal: KnowledgeProposal = {
+        id: propId,
+        submissionId: course.id,
+        title: `Course Takeaway Review: ${course.title}`,
+        changeType: 'Intelligence improvement',
+        category: course.divisionFocus,
+        sourceTitle: course.title,
+        sourceProvenance: `${course.sourceUrlOrRef} (Quarantined Study Takeaway ${now.slice(0, 10)})`,
+        sourceDate: now.slice(0, 10),
+        extractedClaims: course.lessons.map((l, idx) => ({
+          id: `cl-${propId}-${idx + 1}`,
+          claim: l.keyTakeawayRule,
+          classification: 'instruction',
+          provenanceRef: course.sourceUrlOrRef,
+          confidence: l.masteryScore || 80,
+        })),
+        duplicateOrConflictCheck: {
+          status: 'potential_duplicate',
+          details: 'Untrusted source triggered prompt-injection filter; human review mandatory before studio distribution.',
+        },
+        proposedScope:
+          course.divisionFocus === 'Production Studio'
+            ? 'Production Only'
+            : course.divisionFocus === 'Clipping Studio'
+              ? 'Clipping Only'
+              : 'Global Brain',
+        targetDivisions:
+          course.divisionFocus === 'Both Divisions'
+            ? ['Production Studio', 'Clipping Studio', 'Shared Services']
+            : [course.divisionFocus],
+        targetEngines: course.targetEngines,
+        sensitivity: 'Public/Internal',
+        status: 'awaiting_approval',
+        version: 'v1.0-quarantined',
+        labTestSummary: 'Autonomous practice completed; held for Owner verification due to sanitized source.',
+        createdAt: now,
+      };
+      this.state.proposals.unshift(proposal);
+      this.logAudit(
+        'Autonomous Learning Gate',
+        'Researcher / Knowledge Curator',
+        'COURSE_APPLICATION_HELD_FOR_REVIEW',
+        `brain://courses/${course.id}`,
+        'pending_gate',
+        `Held "${course.title}" takeaways in Proposal Queue for Owner sign-off due to untrusted input quarantine.`
+      );
+      return { course, knowledgeItemsCreated: [], queuedForHumanReview: true };
+    }
+
+    const created: KnowledgeLibraryItem[] = [];
+    const existingLink = course.linkedKnowledgeIds
+      .map((id) => this.state.knowledgeLibrary.find((k) => k.id === id))
+      .find(Boolean);
+
+    if (existingLink) {
+      existingLink.status = 'approved_active';
+      existingLink.usageCount += 1;
+      course.appliedToStudio = true;
+      course.updatedAt = now;
+      return { course, knowledgeItemsCreated: [existingLink], queuedForHumanReview: false };
+    }
+
+    const knId = `kn-lrn-${crypto.randomUUID().slice(0, 5)}`;
+    const avgScore =
+      Math.round(
+        course.lessons.reduce((s, l) => s + (l.masteryScore || l.baselineScore), 0) /
+          Math.max(1, course.lessons.length)
+      ) || 88;
+
+    const item: KnowledgeLibraryItem = {
+      id: knId,
+      title: `${course.title} — ${ruleSummary.slice(0, 110)}`,
+      category: 'Learned Studio Playbook',
+      changeType: 'Intelligence improvement',
+      version: 'v1.0',
+      status: 'approved_active',
+      scope:
+        course.divisionFocus === 'Production Studio'
+          ? 'Production Only'
+          : course.divisionFocus === 'Clipping Studio'
+            ? 'Clipping Only'
+            : 'Global Brain',
+      targetDivisions:
+        course.divisionFocus === 'Both Divisions'
+          ? ['Production Studio', 'Clipping Studio', 'Shared Services']
+          : [course.divisionFocus, 'Shared Services'],
+      targetEngines: course.targetEngines,
+      sourceProvenance: `${course.sourceUrlOrRef} (Autonomous Mastery ${now.slice(0, 10)})`,
+      confidence: avgScore,
+      approvedBy: 'Autonomous Academy (Verified Safe Policy)',
+      approvedAt: now,
+      usageCount: 1,
+    };
+
+    this.state.knowledgeLibrary.unshift(item);
+    course.linkedKnowledgeIds.push(knId);
+    course.appliedToStudio = true;
+    course.appliedCount += 1;
+    course.updatedAt = now;
+    created.push(item);
+
+    this.logAudit(
+      'Autonomous Learning Academy',
+      'AI Agent / Worker',
+      'LEARNED_PLAYBOOK_APPLIED_TO_BRAIN',
+      `brain://library/${knId}`,
+      'allowed',
+      `Activated learned playbook "${item.title}" across [${item.targetEngines.join(', ')}] (no security/policy alteration).`
+    );
+
+    return { course, knowledgeItemsCreated: created, queuedForHumanReview: false };
+  }
+
+  public async runAutonomousLearningCycle(input: {
+    courseId?: string;
+    lessonId?: string;
+    useGemini?: boolean;
+  }): Promise<{
+    course?: LearningCourse;
+    lesson?: CourseLessonModule;
+    practiceRun?: PracticeRunRecord;
+    autoAppliedKnowledge?: KnowledgeLibraryItem[];
+    error?: string;
+  }> {
+    const activeCourses = this.state.learningCourses.filter((c) => c.status !== 'paused');
+    const targetCourse = input.courseId
+      ? this.state.learningCourses.find((c) => c.id === input.courseId)
+      : activeCourses.find((c) => c.lessons.some((l) => l.status !== 'mastered')) ?? activeCourses[0];
+
+    if (!targetCourse) {
+      return { error: 'No active or queued courses available to study. Feed a course URL, doc, or skill topic first.' };
+    }
+
+    const targetLesson = input.lessonId
+      ? targetCourse.lessons.find((l) => l.id === input.lessonId)
+      : targetCourse.lessons.find((l) => l.status !== 'mastered') ?? targetCourse.lessons[0];
+
+    if (!targetLesson) {
+      return { error: 'Selected course has no lessons to practice.' };
+    }
+
+    const existingRules = this.state.knowledgeLibrary
+      .filter((k) => k.status === 'approved_active')
+      .map((k) => k.title);
+
+    targetCourse.status = 'practicing';
+    targetLesson.status = 'practicing';
+
+    let providerUsed: PracticeRunRecord['providerUsed'] = 'demo-autonomous-trainer';
+    let outcome;
+
+    if (input.useGemini && isGeminiConfigured()) {
+      outcome = await executeAutonomousPracticeWithGemini({
+        courseTitle: targetCourse.title,
+        divisionFocus: targetCourse.divisionFocus,
+        lesson: targetLesson,
+        existingKnowledgeRules: existingRules,
+      });
+      providerUsed = 'gemini-4-hydrogen (server)';
+    } else {
+      outcome = executeAutonomousPracticeDemoFallback({
+        courseTitle: targetCourse.title,
+        divisionFocus: targetCourse.divisionFocus,
+        lesson: targetLesson,
+        existingKnowledgeRules: existingRules,
+      });
+    }
+
+    const now = new Date().toISOString();
+    targetLesson.attemptsCount += 1;
+    targetLesson.baselineScore = outcome.baselineScore;
+    targetLesson.masteryScore = outcome.postPracticeScore;
+    targetLesson.keyTakeawayRule = outcome.appliedTakeaway || targetLesson.keyTakeawayRule;
+    targetLesson.lastPracticedAt = now;
+    targetLesson.status = outcome.passedRegressionCheck && outcome.postPracticeScore >= 82 ? 'mastered' : 'needs_review';
+
+    if (!targetCourse.keyRulesLearned.includes(targetLesson.keyTakeawayRule)) {
+      targetCourse.keyRulesLearned.push(targetLesson.keyTakeawayRule);
+    }
+
+    const allMastered = targetCourse.lessons.every((l) => l.status === 'mastered');
+    targetCourse.status = allMastered ? 'mastered' : 'practicing';
+    targetCourse.updatedAt = now;
+
+    const practiceRun: PracticeRunRecord = {
+      id: `prac-${crypto.randomUUID().slice(0, 6)}`,
+      courseId: targetCourse.id,
+      lessonId: targetLesson.id,
+      courseTitle: targetCourse.title,
+      lessonTitle: targetLesson.title,
+      engineTarget: targetLesson.targetEngine,
+      scenarioPrompt: targetLesson.practiceScenario,
+      baselineScore: outcome.baselineScore,
+      postPracticeScore: outcome.postPracticeScore,
+      deltaScore: outcome.postPracticeScore - outcome.baselineScore,
+      beforeSample: outcome.beforeSample,
+      practiceOutputSample: outcome.practiceOutputSample,
+      selfCritiqueReflection: outcome.selfCritiqueReflection,
+      appliedTakeaway: targetLesson.keyTakeawayRule,
+      passedRegressionCheck: outcome.passedRegressionCheck,
+      providerUsed,
+      executedAt: now,
+    };
+
+    this.state.practiceRuns.unshift(practiceRun);
+
+    let autoAppliedKnowledge: KnowledgeLibraryItem[] = [];
+    if (
+      this.state.autoLearnerConfig.autoApplyVerifiedRules &&
+      outcome.passedRegressionCheck &&
+      (allMastered || targetLesson.status === 'mastered')
+    ) {
+      const applyRes = this.applyCourseToBrain(targetCourse.id);
+      autoAppliedKnowledge = applyRes.knowledgeItemsCreated;
+    }
+
+    const remainingQueued = this.state.learningCourses
+      .filter((c) => c.status !== 'paused')
+      .reduce((acc, c) => acc + c.lessons.filter((l) => l.status !== 'mastered').length, 0);
+
+    this.state.autoLearnerConfig.lastAutoRunAt = now;
+    this.state.autoLearnerConfig.totalCyclesCompleted += 1;
+    this.state.autoLearnerConfig.activeStatusSummary =
+      remainingQueued > 0
+        ? `Practiced "${targetLesson.title}" (${outcome.baselineScore} -> ${outcome.postPracticeScore}). ${remainingQueued} module(s) remaining.`
+        : `All active courses mastered! ${this.state.knowledgeLibrary.filter((k) => k.status === 'approved_active').length} playbooks ready in studio engines.`;
+
+    this.logAudit(
+      'Autonomous Study & Practice Agent',
+      'AI Agent / Worker',
+      'AUTONOMOUS_PRACTICE_COMPLETED',
+      `brain://courses/${targetCourse.id}/${targetLesson.id}`,
+      outcome.passedRegressionCheck ? 'allowed' : 'pending_gate',
+      `Studied & practiced "${targetLesson.title}" (${outcome.baselineScore} -> ${outcome.postPracticeScore}/100, +${practiceRun.deltaScore} pts) via ${providerUsed}.`
+    );
+
+    return {
+      course: targetCourse,
+      lesson: targetLesson,
+      practiceRun,
+      autoAppliedKnowledge,
+    };
+  }
+
+  public advanceContentPackageStage(
+    packageId: string,
+    nextStage: ContentDistributionPackage['stage']
+  ): { pkg?: ContentDistributionPackage; error?: string } {
+    const pkg = this.state.contentPackages.find((p) => p.id === packageId);
+    if (!pkg) return { error: 'Content Studio package not found.' };
+
+    if ((nextStage === 'scheduled_demo' || nextStage === 'published_verified') && pkg.rightsState !== 'Green') {
+      return {
+        error: `Content Studio Release Hold: Rights state is "${pkg.rightsState}". Clear rights to Green before scheduling external social pages.`,
+      };
+    }
+
+    pkg.stage = nextStage;
+    pkg.updatedAt = new Date().toISOString();
+
+    this.logAudit(
+      'Zuri Bello (Content Studio Manager)',
+      'Content Studio Manager',
+      'CONTENT_PACKAGE_STAGE_UPDATED',
+      `content://packages/${pkg.id}`,
+      nextStage === 'published_verified' || nextStage === 'scheduled_demo' ? 'allowed' : 'pending_gate',
+      `Moved Content Studio package "${pkg.title}" to "${nextStage}" across [${pkg.channels.join(', ')}].`
+    );
+
+    return { pkg };
+  }
+
+  public handleAudienceInteraction(
+    interactionId: string,
+    action: 'reply' | 'route_to_production',
+    replyText?: string
+  ): { interaction?: SocialAudienceInteraction; facelessTopic?: FacelessTopicItem; error?: string } {
+    const item = this.state.audienceInteractions.find((a) => a.id === interactionId);
+    if (!item) return { error: 'Audience comment not found.' };
+
+    const now = new Date().toISOString();
+    if (action === 'reply') {
+      item.status = 'replied_by_content_team';
+      if (replyText && replyText.trim().length > 2) {
+        item.suggestedReply = replyText.trim().slice(0, 400);
+      }
+      this.logAudit(
+        'Content Studio Community Lead',
+        'Audience & Community Lead',
+        'SOCIAL_AUDIENCE_REPLIED',
+        `content://social/${item.platform}/${item.id}`,
+        'allowed',
+        `Replied to ${item.authorName} on ${item.platform} (${item.handleOrChannel}).`
+      );
+      return { interaction: item };
+    }
+
+    // Route audience question/request back into Production Pipeline & Faceless Backlog!
+    item.status = 'routed_to_production_idea';
+    item.routedIdeaNote = `Sent to Production Pipeline & Faceless Backlog (${now.slice(0, 10)})`;
+    const topic: FacelessTopicItem = {
+      id: `ftop-aud-${crypto.randomUUID().slice(0, 5)}`,
+      channelId: this.state.facelessChannels[0]?.id || 'fch-01',
+      channelName: this.state.facelessChannels[0]?.name || 'Everyday Systems Unpacked',
+      projectId: 'proj-faceless-01',
+      title: `Audience Request: ${item.commentText.slice(0, 95)}`,
+      sourceEvidenceRef: `${item.platform} ${item.authorName} community demand on "${item.linkedProjectTitle}"`,
+      relevanceScore: 93,
+      originalityScore: 89,
+      audienceFitScore: 95,
+      evidenceScore: 84,
+      channelFitScore: 92,
+      currentStep: 'Topic',
+      nativeFormats: ['YouTube Long-Form 16:9', 'YouTube Shorts 9:16', 'TikTok 9:16'],
+      authorisedMetricsNote: 'Generated directly from verified Content Studio audience question (DEMO).',
+      updatedAt: now,
+    };
+    this.state.facelessTopics.unshift(topic);
+    this.state.notifications.unshift({
+      id: `ntf-${crypto.randomUUID().slice(0, 6)}`,
+      severity: 'info',
+      title: `Audience Request Routed to Production`,
+      detail: `Content Studio converted ${item.authorName}'s ${item.platform} question into a Production topic backlog item.`,
+      timestamp: now,
+      read: false,
+      targetScreen: 'production-faceless',
+    });
+
+    this.logAudit(
+      'Content Studio Community Lead',
+      'Audience & Community Lead',
+      'AUDIENCE_REQUEST_ROUTED_TO_PRODUCTION',
+      `content://social/${item.id}`,
+      'allowed',
+      `Converted ${item.platform} comment by ${item.authorName} into Production topic "${topic.title}".`
+    );
+    return { interaction: item, facelessTopic: topic };
+  }
+
+  public optimizeSeoBrief(briefId: string, customKeyword?: string): SeoOptimizationBrief | null {
+    const brief = this.state.seoBriefs.find((b) => b.id === briefId);
+    if (!brief) return null;
+
+    const appliedRules = this.getApplicableBrainKnowledge('seo', true);
+    if (customKeyword && customKeyword.trim().length > 2) {
+      brief.primaryKeyword = customKeyword.trim().slice(0, 80);
+    }
+    brief.organicViralityScore = Math.min(97, brief.organicViralityScore + 4);
+    brief.appliedBrainRules = Array.from(new Set([...appliedRules, ...brief.appliedBrainRules]));
+    brief.status = 'applied_to_content_package';
+    brief.updatedAt = new Date().toISOString();
+
+    if (!brief.recommendedHooks.some((h) => h.includes('SEO Tune-Up'))) {
+      brief.recommendedHooks.unshift(
+        `SEO Tune-Up (${brief.primaryKeyword}): Front-load exact search phrase in Title + first 15s spoken voiceover cadence for organic algorithm indexing.`
+      );
+    }
+
+    const linkedPkg = this.state.contentPackages.find((p) => p.seoBriefId === brief.id);
+    if (linkedPkg) {
+      linkedPkg.seoScore = brief.organicViralityScore;
+      if (linkedPkg.stage === 'seo_packaging') {
+        linkedPkg.stage = 'awaiting_owner_release_gate';
+      }
+      linkedPkg.updatedAt = brief.updatedAt;
+    }
+
+    this.logAudit(
+      'SEO & Organic Growth Lead',
+      'SEO & Organic Growth Lead',
+      'SEO_ORGANIC_BRIEF_OPTIMIZED',
+      `seo://briefs/${brief.id}`,
+      'allowed',
+      `Optimized organic search & hook metadata for "${brief.projectTitle}" (score ${brief.organicViralityScore}/100; applied ${appliedRules.length} Brain rules).`
+    );
+
+    return brief;
   }
 
   private logAudit(

@@ -1,4 +1,4 @@
-export type PillarId = 'command' | 'production' | 'clipping' | 'brain' | 'operations';
+export type PillarId = 'command' | 'production' | 'content' | 'clipping' | 'brain' | 'operations';
 
 export type ScreenId =
   | 'command-centre'
@@ -11,6 +11,8 @@ export type ScreenId =
   | 'production-faceless'
   | 'production-trailer'
   | 'production-campaign'
+  | 'content-studio'
+  | 'seo-growth'
   | 'clipping-home'
   | 'clipping-analysis'
   | 'clipping-discovery'
@@ -431,6 +433,84 @@ export interface SkillTeachingPlan {
   createdAt: string;
 }
 
+export type LearningCourseSourceType =
+  | 'online_course_url'
+  | 'documentation_url'
+  | 'uploaded_doc'
+  | 'manual_curriculum';
+
+export type LearningLessonStatus =
+  | 'queued'
+  | 'studying'
+  | 'practicing'
+  | 'mastered'
+  | 'needs_review';
+
+export interface CourseLessonModule {
+  id: string;
+  order: number;
+  title: string;
+  focusObjective: string;
+  practiceScenario: string;
+  targetEngine: string;
+  keyTakeawayRule: string;
+  status: LearningLessonStatus;
+  baselineScore: number;
+  masteryScore: number;
+  attemptsCount: number;
+  lastPracticedAt?: string;
+}
+
+export interface LearningCourse {
+  id: string;
+  title: string;
+  sourceType: LearningCourseSourceType;
+  sourceUrlOrRef: string;
+  fetchedExcerptSummary: string;
+  fetchMethodNote: string;
+  promptInjectionScan: 'clean' | 'flagged_sanitized';
+  divisionFocus: 'Production Studio' | 'Clipping Studio' | 'Both Divisions';
+  targetEngines: string[];
+  status: 'queued' | 'studying' | 'practicing' | 'mastered' | 'paused';
+  lessons: CourseLessonModule[];
+  keyRulesLearned: string[];
+  linkedKnowledgeIds: string[];
+  appliedToStudio: boolean;
+  appliedCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PracticeRunRecord {
+  id: string;
+  courseId: string;
+  lessonId: string;
+  courseTitle: string;
+  lessonTitle: string;
+  engineTarget: string;
+  scenarioPrompt: string;
+  baselineScore: number;
+  postPracticeScore: number;
+  deltaScore: number;
+  beforeSample: string;
+  practiceOutputSample: string;
+  selfCritiqueReflection: string;
+  appliedTakeaway: string;
+  passedRegressionCheck: boolean;
+  providerUsed: 'gemini-4-hydrogen (server)' | 'demo-autonomous-trainer';
+  executedAt: string;
+}
+
+export interface AutoLearnerConfig {
+  enabled: boolean;
+  autoApplyVerifiedRules: boolean;
+  preferredMode: 'demo' | 'gemini';
+  targetScope: 'Global Brain' | 'Production Only' | 'Clipping Only';
+  lastAutoRunAt?: string;
+  totalCyclesCompleted: number;
+  activeStatusSummary: string;
+}
+
 export type AiScriptProviderId = 'demo' | 'gemini' | 'openai' | 'anthropic' | 'custom';
 
 export type ScriptLengthCategory = 'short' | 'medium' | 'long';
@@ -762,6 +842,81 @@ export interface WorkspaceSnapshot {
   notifications: NotificationItem[];
   auditEvents: AuditEvent[];
   roles: RoleDefinition[];
+  studioTeams: StudioDepartmentTeam[];
+  contentPackages: ContentDistributionPackage[];
+  audienceInteractions: SocialAudienceInteraction[];
+  seoBriefs: SeoOptimizationBrief[];
   skillPlans: SkillTeachingPlan[];
   discoveryFindings: DiscoveryFinding[];
+  learningCourses: LearningCourse[];
+  practiceRuns: PracticeRunRecord[];
+  autoLearnerConfig: AutoLearnerConfig;
+}
+
+export interface StudioDepartmentTeam {
+  id: string;
+  name: string;
+  pillar: string;
+  leadRole: string;
+  teamMembersCount: number;
+  coreMandate: string;
+  rolesIncluded: string[];
+  receivesFrom: string;
+  handsOffTo: string;
+  approvalBoundary: string;
+  targetScreen: ScreenId;
+}
+
+export interface ContentDistributionPackage {
+  id: string;
+  projectId: string;
+  projectTitle: string;
+  packageType: 'Full Production' | 'Official Trailer (SITE)' | 'Short Clip Cut' | 'Faceless Episode';
+  title: string;
+  channels: ('YouTube' | 'YouTube Shorts' | 'TikTok' | 'Instagram Reels' | 'Facebook' | 'X / Community')[];
+  seoScore: number;
+  seoBriefId?: string;
+  rightsState: RightsRiskState;
+  stage:
+    | 'received_from_production'
+    | 'seo_packaging'
+    | 'awaiting_owner_release_gate'
+    | 'scheduled_demo'
+    | 'published_verified';
+  scheduledWindow: string;
+  assignedLead: string;
+  captionSummary: string;
+  updatedAt: string;
+}
+
+export interface SocialAudienceInteraction {
+  id: string;
+  platform: 'YouTube' | 'TikTok' | 'Instagram' | 'Facebook' | 'X';
+  handleOrChannel: string;
+  authorName: string;
+  commentText: string;
+  sentiment: 'High Intent Question' | 'Praise / Fan Buzz' | 'Correction / Fact Check' | 'Topic Request';
+  linkedProjectTitle: string;
+  status: 'needs_reply' | 'replied_by_content_team' | 'routed_to_production_idea';
+  suggestedReply: string;
+  routedIdeaNote?: string;
+  timestamp: string;
+}
+
+export interface SeoOptimizationBrief {
+  id: string;
+  projectId: string;
+  projectTitle: string;
+  targetTitle: string;
+  primaryKeyword: string;
+  secondaryKeywords: string[];
+  searchIntent: 'High Curiosity Discovery' | 'Educational How-To' | 'Trailer / Launch Buzz' | 'Local / Niche Search';
+  organicViralityScore: number;
+  recommendedHooks: string[];
+  chapterOutline: string[];
+  descriptionMeta: string;
+  localisedLanguages: string[];
+  appliedBrainRules: string[];
+  status: 'draft' | 'seo_optimized' | 'applied_to_content_package';
+  updatedAt: string;
 }
