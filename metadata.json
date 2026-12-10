@@ -1,0 +1,6 @@
+{
+  "name": "AIPOS STUDIOS",
+  "description": "Autonomous Intelligent Production Operating System — Full Media Production Studio, Advanced Smart Intelligence Clipping Studio, and AIPOS Brain Centre.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

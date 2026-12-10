@@ -1,0 +1,75 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+    /* Studio Alabaster (Light) */
+    --studio-canvas: #F4F5F7;
+    --studio-surface: #FFFFFF;
+    --studio-surface-elevated: #F9FAFB;
+    --studio-border: #E2E5EA;
+    --studio-ink: #111827;
+    --studio-ink-muted: #4B5563;
+    --studio-accent: #1E40AF;
+  }
+
+  .dark {
+    /* Obsidian Control Room (Dark) */
+    --studio-canvas: #0B0F17;
+    --studio-surface: #121824;
+    --studio-surface-elevated: #172030;
+    --studio-border: #1F2A3C;
+    --studio-ink: #F3F4F6;
+    --studio-ink-muted: #9CA3AF;
+    --studio-accent: #3B82F6;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, code, pre, .tabular-nums {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth custom scrollbars for studio panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

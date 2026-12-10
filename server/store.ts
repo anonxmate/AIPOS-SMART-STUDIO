@@ -1,0 +1,1540 @@
+import crypto from 'crypto';
+import type {
+  ApprovalInboxItem,
+  AuditEvent,
+  ClipCandidate,
+  ClipCandidateStatus,
+  KnowledgeLibraryItem,
+  KnowledgeProposal,
+  ProjectDivision,
+  ProjectStatus,
+  ProjectSummary,
+  ProductionVertical,
+  ProposalStatus,
+  RightsRiskState,
+  ScriptLengthCategory,
+  ScriptPackage,
+  SkillTeachingPlan,
+  TrailerCutPackage,
+  TrailerLifecycleState,
+  TrailerSpoilerCeiling,
+  CampaignItem,
+  FacelessChannelProfile,
+  FacelessTopicItem,
+  FacelessWorkflowStep,
+  DocumentarySourceRecord,
+  WorkspaceSnapshot,
+  AiScriptProviderId,
+} from '../src/types/aipos.ts';
+import { createInitialSeedData } from './seedData.ts';
+import {
+  applyFineTuneToScriptPackage,
+  buildCostEstimateForScript,
+  evaluateScriptViralPotential,
+  getConfiguredAiProviders,
+  isGeminiConfigured,
+  type ClipAnalysisOutput,
+  type ScriptGenerationOutput,
+} from './services/geminiService.ts';
+
+class AiposStore {
+  private state: WorkspaceSnapshot;
+
+  constructor() {
+    this.state = createInitialSeedData(isGeminiConfigured(), getConfiguredAiProviders());
+  }
+
+  public getSnapshot(): WorkspaceSnapshot {
+    this.state.geminiServerConfigured = isGeminiConfigured();
+    this.state.aiProviders = getConfiguredAiProviders();
+    const queuedCount = this.state.tasks.filter((t) => t.status === 'queued' || t.status === 'awaiting_approval').length;
+    const runningCount = this.state.tasks.filter((t) => t.status === 'running').length;
+    this.state.resourceTelemetry = {
+      ...this.state.resourceTelemetry,
+      queueDepth: queuedCount,
+      workerSlotsUsed: Math.min(this.state.resourceTelemetry.workerSlotsTotal, Math.max(1, runningCount)),
+    };
+    return this.state;
+  }
+
+  public resetDemoState(): WorkspaceSnapshot {
+    this.state = createInitialSeedData(isGeminiConfigured(), getConfiguredAiProviders());
+    this.logAudit('Adaeze Okonkwo (Owner)', 'Owner / Super Admin', 'DEMO_WORKSPACE_RESET', 'global://workspace', 'allowed', 'Reset workspace to clean DEMO baseline.');
+    return this.state;
+  }
+
+  public getScopedProjectData(projectId: string) {
+    const project = this.state.projects.find((p) => p.id === projectId);
+    if (!project) return null;
+
+    return {
+      project,
+      planSteps: this.state.planSteps.filter((s) => s.projectId === projectId),
+      assets: this.state.assets.filter((a) => a.projectId === projectId),
+      characters: this.state.characters.filter((c) => c.projectId === projectId),
+      scripts: this.state.scripts.filter((s) => s.projectId === projectId),
+      scriptPackages: this.state.scriptPackages.filter((s) => s.projectId === projectId),
+      trailerCuts: this.state.trailerCuts.filter((t) => t.projectId === projectId),
+      campaignItems: this.state.campaignItems.filter((c) => c.projectId === projectId),
+      facelessTopics: this.state.facelessTopics.filter((f) => f.projectId === projectId),
+      documentarySources: this.state.documentarySources.filter((d) => d.projectId === projectId),
+      clipCandidates: this.state.clipCandidates.filter((c) => c.projectId === projectId),
+      tasks: this.state.tasks.filter((t) => t.projectId === projectId),
+      rightsRecords: this.state.rightsRecords.filter((r) => r.projectId === projectId),
+      costLedger: this.state.costLedger.filter((c) => c.projectId === projectId),
+      approvals: this.state.approvals.filter((a) => a.linkedEntityId === projectId),
+    };
+  }
+
+  public createProject(input: {
+    title: string;
+    division: ProjectDivision;
+    vertical: ProductionVertical | 'universal-clipping';
+    genreOrCategory: string;
+    format: string;
+    budgetCapUsd: number;
+    summary: string;
+  }): ProjectSummary {
+    const id = `proj-${crypto.randomUUID().slice(0, 8)}`;
+    const prefix =
+      input.division === 'clipping'
+        ? 'CLP-UNI'
+        : input.vertical === 'movie'
+          ? 'PRD-MOV'
+          : input.vertical === 'documentary'
+            ? 'PRD-DOC'
+            : input.vertical === 'cartoon'
+              ? 'PRD-ANI'
+              : input.vertical === 'faceless'
+                ? 'PRD-FAC'
+                : 'PRD-RED';
+    const num = String(this.state.projects.length + 1).padStart(3, '0');
+    const slug = input.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '')
+      .slice(0, 28);
+
+    const newProject: ProjectSummary = {
+      id,
+      code: `${prefix}-${num}`,
+      title: input.title,
+      division: input.division,
+      vertical: input.vertical,
+      genreOrCategory: input.genreOrCategory,
+      format: input.format,
+      status: 'queued',
+      priority: 'normal',
+      currentStage: input.division === 'clipping' ? 'Import authorised source' : 'Idea & Research',
+      progressPct: 8,
+      budgetCapUsd: Math.max(50, Math.min(50000, input.budgetCapUsd)),
+      reservedUsd: 0,
+      spentUsd: 0,
+      owner: 'Adaeze Okonkwo (Owner)',
+      manager: input.division === 'clipping' ? 'Ngozi Nwosu (Clipping Manager)' : 'Tunde Balogun (Production Manager)',
+      updatedAt: new Date().toISOString(),
+      isolationNamespace: `iso://${input.division}/${slug || id}`,
+      rightsState: 'Green',
+      activeTasksCount: 1,
+      summary: input.summary,
+      isDemo: true,
+      languageTracks: input.division === 'production' ? ['English'] : undefined,
+      targetPlatforms: input.division === 'clipping' ? ['YouTube Shorts', 'TikTok'] : undefined,
+    };
+
+    this.state.projects.unshift(newProject);
+    this.state.planSteps.push({
+      id: `ps-${crypto.randomUUID().slice(0, 6)}`,
+      projectId: id,
+      order: 1,
+      stage: newProject.currentStage,
+      status: 'active',
+      assignedEngine: input.division === 'clipping' ? 'Universal Content Intelligence' : 'Story Intelligence Engine',
+      requiresOwnerGate: false,
+      notes: 'Initial isolated project container created in DEMO workspace.',
+    });
+
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      'PROJECT_CREATED',
+      newProject.isolationNamespace,
+      'allowed',
+      `Created isolated ${input.division} project ${newProject.code} (${newProject.title}).`
+    );
+
+    return newProject;
+  }
+
+  public updateProjectControl(
+    projectId: string,
+    updates: { status?: ProjectStatus; priority?: 'high' | 'normal' | 'low' }
+  ): ProjectSummary | null {
+    const project = this.state.projects.find((p) => p.id === projectId);
+    if (!project) return null;
+
+    if (updates.status) {
+      project.status = updates.status;
+    }
+    if (updates.priority) {
+      project.priority = updates.priority;
+    }
+    project.updatedAt = new Date().toISOString();
+
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      'PROJECT_CONTROL_UPDATED',
+      project.isolationNamespace,
+      'allowed',
+      `Updated ${project.code}: status=${project.status}, priority=${project.priority}.`
+    );
+
+    return project;
+  }
+
+  public addKnowledgeSubmissionAndProposal(input: {
+    title: string;
+    inputType: 'text' | 'url' | 'file';
+    rawReference: string;
+    content: string;
+    extractionProvider: 'gemini-4-hydrogen (server)' | 'demo-structured-parser';
+    extracted: {
+      title: string;
+      category: string;
+      changeType: 'Knowledge update' | 'Intelligence improvement' | 'System capability expansion';
+      extractionLimitations: string;
+      promptInjectionDetected: boolean;
+      claims: {
+        claim: string;
+        classification: 'fact' | 'opinion' | 'hypothesis' | 'instruction';
+        provenanceRef: string;
+        confidence: number;
+      }[];
+      suggestedDivisions: ('Production Studio' | 'Clipping Studio' | 'Shared Services')[];
+      suggestedEngines: string[];
+    };
+  }) {
+    const submissionId = `sub-${crypto.randomUUID().slice(0, 6)}`;
+    const proposalId = `prop-${crypto.randomUUID().slice(0, 6)}`;
+    const now = new Date().toISOString();
+
+    const submission = {
+      id: submissionId,
+      title: input.title,
+      inputType: input.inputType,
+      rawReference: input.rawReference,
+      submittedBy: 'Adaeze Okonkwo (Owner)',
+      submittedAt: now,
+      extractionLimitations: input.extracted.extractionLimitations,
+      promptInjectionScan: (input.extracted.promptInjectionDetected ? 'flagged_sanitized' : 'clean') as
+        | 'clean'
+        | 'flagged_sanitized',
+      extractionProvider: input.extractionProvider,
+    };
+
+    const existingConflict = this.state.knowledgeLibrary.find((k) =>
+      k.category.toLowerCase().includes(input.extracted.category.toLowerCase())
+    );
+
+    const proposal: KnowledgeProposal = {
+      id: proposalId,
+      submissionId,
+      title: input.extracted.title || input.title,
+      changeType: input.extracted.changeType,
+      category: input.extracted.category,
+      sourceTitle: input.title,
+      sourceProvenance: `${input.rawReference} (Submitted ${now.slice(0, 10)})`,
+      sourceDate: now.slice(0, 10),
+      extractedClaims: input.extracted.claims.map((c, idx) => ({
+        id: `cl-${submissionId}-${idx + 1}`,
+        ...c,
+      })),
+      duplicateOrConflictCheck: existingConflict
+        ? {
+            status: 'potential_duplicate',
+            details: `Related active item found: ${existingConflict.id.toUpperCase()} (${existingConflict.title}). Review overlap before distribution.`,
+          }
+        : {
+            status: 'no_conflict',
+            details: 'No direct duplicate or conflicting rule detected in Knowledge Library.',
+          },
+      proposedScope:
+        input.extracted.suggestedDivisions.length > 1
+          ? 'Global Brain'
+          : input.extracted.suggestedDivisions[0] === 'Clipping Studio'
+            ? 'Clipping Only'
+            : 'Production Only',
+      targetDivisions: input.extracted.suggestedDivisions,
+      targetEngines: input.extracted.suggestedEngines,
+      sensitivity: 'Public/Internal',
+      status: 'awaiting_approval',
+      version: 'v1.0-draft',
+      labTestSummary: 'Pending Brain Training Laboratory baseline test.',
+      createdAt: now,
+    };
+
+    this.state.submissions.unshift(submission);
+    this.state.proposals.unshift(proposal);
+    this.state.approvals.unshift({
+      id: `apr-${crypto.randomUUID().slice(0, 6)}`,
+      category: 'knowledge_promotion',
+      title: `Review Brain Proposal: ${proposal.title}`,
+      projectOrScope: `AIPOS Brain Centre · ${proposal.proposedScope}`,
+      requestedBy: 'Brain Feeding Centre',
+      requestedAt: now,
+      riskSummary: input.extracted.promptInjectionDetected
+        ? 'Prompt-injection pattern detected and quarantined in untrusted input; verify claims manually.'
+        : 'Requires Owner/Curator verification of provenance before distribution.',
+      estimatedFinancialImpactUsd: 0,
+      status: 'pending',
+      linkedEntityId: proposalId,
+    });
+
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      'BRAIN_FEED_SUBMITTED',
+      `brain://proposals/${proposalId}`,
+      input.extracted.promptInjectionDetected ? 'pending_gate' : 'allowed',
+      `Ingested ${input.inputType} submission (${input.extractionProvider}); injectionScan=${submission.promptInjectionScan}.`
+    );
+
+    return { submission, proposal };
+  }
+
+  public decideProposal(
+    proposalId: string,
+    decision: ProposalStatus,
+    note?: string
+  ): KnowledgeProposal | null {
+    const proposal = this.state.proposals.find((p) => p.id === proposalId);
+    if (!proposal) return null;
+
+    proposal.status = decision;
+    if (note !== undefined) proposal.reviewerNote = note;
+
+    if (decision === 'approved') {
+      const existingIdx = this.state.knowledgeLibrary.findIndex((k) => k.id === `kn-${proposal.id}`);
+      const item = {
+        id: `kn-${proposal.id}`,
+        title: proposal.title,
+        category: proposal.category,
+        changeType: proposal.changeType,
+        version: proposal.version.replace('-draft', '').replace('-candidate', '') || 'v1.0',
+        status: 'approved_active' as const,
+        scope: proposal.proposedScope,
+        targetDivisions: [...proposal.targetDivisions],
+        targetEngines: [...proposal.targetEngines],
+        sourceProvenance: proposal.sourceProvenance,
+        confidence: proposal.extractedClaims[0]?.confidence ?? 85,
+        approvedBy: 'Adaeze Okonkwo (Owner)',
+        approvedAt: new Date().toISOString(),
+        usageCount: 0,
+      };
+      if (existingIdx >= 0) {
+        this.state.knowledgeLibrary[existingIdx] = item;
+      } else {
+        this.state.knowledgeLibrary.unshift(item);
+      }
+    } else if (decision === 'awaiting_approval') {
+      // Undo support: remove promoted item if reverted back to awaiting_approval
+      this.state.knowledgeLibrary = this.state.knowledgeLibrary.filter((k) => k.id !== `kn-${proposal.id}`);
+    }
+
+    const linkedApproval = this.state.approvals.find((a) => a.linkedEntityId === proposalId);
+    if (linkedApproval) {
+      linkedApproval.status =
+        decision === 'approved' ? 'approved' : decision === 'awaiting_approval' ? 'pending' : 'rejected';
+    }
+
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      `KNOWLEDGE_PROPOSAL_${decision.toUpperCase()}`,
+      `brain://proposals/${proposalId}`,
+      decision === 'awaiting_approval' ? 'undone' : 'allowed',
+      `Proposal "${proposal.title}" set to ${decision}.${note ? ` Note: ${note}` : ''}`
+    );
+
+    return proposal;
+  }
+
+  public updateDistributionTargets(
+    knowledgeOrProposalId: string,
+    targetDivisions: ('Production Studio' | 'Clipping Studio' | 'Shared Services')[],
+    targetEngines: string[],
+    scope: 'Global Brain' | 'Production Only' | 'Clipping Only' | 'Project-Scoped',
+    targetProjectIds?: string[]
+  ) {
+    const proposal = this.state.proposals.find((p) => p.id === knowledgeOrProposalId);
+    if (proposal) {
+      proposal.targetDivisions = targetDivisions;
+      proposal.targetEngines = targetEngines;
+      proposal.proposedScope = scope;
+      if (targetProjectIds) proposal.targetProjectIds = targetProjectIds;
+    }
+
+    const libItem = this.state.knowledgeLibrary.find((k) => k.id === knowledgeOrProposalId);
+    if (libItem) {
+      libItem.targetDivisions = targetDivisions;
+      libItem.targetEngines = targetEngines;
+      libItem.scope = scope;
+      if (targetProjectIds) libItem.targetProjectIds = targetProjectIds;
+    }
+
+    if (!proposal && !libItem) return null;
+
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      'KNOWLEDGE_DISTRIBUTION_UPDATED',
+      `brain://distribution/${knowledgeOrProposalId}`,
+      'allowed',
+      `Scoped distribution updated (${scope}) -> Divisions: [${targetDivisions.join(', ')}]; Engines: [${targetEngines.join(', ')}]${targetProjectIds?.length ? `; Projects: [${targetProjectIds.join(', ')}]` : ''}.`
+    );
+
+    return proposal || libItem;
+  }
+
+  public updateKnowledgeItemStatus(
+    id: string,
+    status: KnowledgeLibraryItem['status'],
+    reason?: string
+  ): KnowledgeLibraryItem | null {
+    const item = this.state.knowledgeLibrary.find((k) => k.id === id);
+    if (!item) return null;
+    item.status = status;
+    if (status === 'retired' || status === 'superseded') {
+      item.retirementReason = reason || 'Retired via Brain Version Control.';
+    } else {
+      item.retirementReason = undefined;
+    }
+
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      `KNOWLEDGE_VERSION_${status.toUpperCase()}`,
+      `brain://library/${id}`,
+      status === 'approved_active' ? 'undone' : 'allowed',
+      `Knowledge item ${item.id} (${item.version}) marked ${status}.${reason ? ` Reason: ${reason}` : ''}`
+    );
+
+    return item;
+  }
+
+  public promoteDiscoveryFinding(findingId: string) {
+    const finding = this.state.discoveryFindings.find((d) => d.id === findingId);
+    if (!finding) return null;
+    if (finding.linkedProposalId) {
+      const existing = this.state.proposals.find((p) => p.id === finding.linkedProposalId);
+      if (existing) return existing;
+    }
+
+    const proposalId = `prop-${crypto.randomUUID().slice(0, 6)}`;
+    const now = new Date().toISOString();
+    const proposal: KnowledgeProposal = {
+      id: proposalId,
+      submissionId: finding.id,
+      title: finding.sourceTitle,
+      changeType: 'Knowledge update',
+      category: finding.divisionFocus,
+      sourceTitle: finding.sourceTitle,
+      sourceProvenance: `${finding.sourceUrl} (Discovery Intelligence ${now.slice(0, 10)})`,
+      sourceDate: now.slice(0, 10),
+      extractedClaims: [
+        {
+          id: `cl-${proposalId}-1`,
+          claim: finding.summary,
+          classification: 'hypothesis',
+          provenanceRef: finding.sourceUrl,
+          confidence: 78,
+        },
+      ],
+      duplicateOrConflictCheck: {
+        status: 'no_conflict',
+        details: finding.verificationNote,
+      },
+      proposedScope:
+        finding.divisionFocus === 'Clipping Studio'
+          ? 'Clipping Only'
+          : finding.divisionFocus === 'Production Studio'
+            ? 'Production Only'
+            : 'Global Brain',
+      targetDivisions: [finding.divisionFocus],
+      targetEngines:
+        finding.divisionFocus === 'Clipping Studio'
+          ? ['Clip Enhancement Engine', 'Universal Content Intelligence']
+          : ['Subtitles & Localization Engine', 'Quality & Rights Gate'],
+      sensitivity: 'Public/Internal',
+      status: 'awaiting_approval',
+      version: 'v1.0-discovery',
+      labTestSummary: 'Staged from Discovery Intelligence; awaiting baseline verification.',
+      createdAt: now,
+    };
+
+    finding.status = 'promoted_to_proposal';
+    finding.linkedProposalId = proposalId;
+    this.state.proposals.unshift(proposal);
+    this.state.approvals.unshift({
+      id: `apr-${crypto.randomUUID().slice(0, 6)}`,
+      category: 'knowledge_promotion',
+      title: `Review Discovery Proposal: ${proposal.title}`,
+      projectOrScope: `AIPOS Brain Centre · ${proposal.proposedScope}`,
+      requestedBy: 'Discovery Intelligence',
+      requestedAt: now,
+      riskSummary: 'Surfaced from approved public discovery feed; requires Owner gate before Brain promotion.',
+      estimatedFinancialImpactUsd: 0,
+      status: 'pending',
+      linkedEntityId: proposalId,
+    });
+
+    this.logAudit(
+      'Kemi Adeosun',
+      'Researcher / Knowledge Curator',
+      'DISCOVERY_PROMOTED_TO_PROPOSAL',
+      `brain://proposals/${proposalId}`,
+      'pending_gate',
+      `Promoted discovery finding "${finding.sourceTitle}" to proposal ${proposalId} for human review.`
+    );
+
+    return proposal;
+  }
+
+  public createSkillPlan(input: {
+    skillName: string;
+    targetDivision: 'Production Studio' | 'Clipping Studio' | 'Both Divisions';
+    targetEngines: string[];
+    objective: string;
+    evaluationMetrics: string[];
+  }): SkillTeachingPlan {
+    const plan: SkillTeachingPlan = {
+      id: `skl-${crypto.randomUUID().slice(0, 6)}`,
+      skillName: input.skillName,
+      targetDivision: input.targetDivision,
+      targetEngines: input.targetEngines,
+      objective: input.objective,
+      evaluationMetrics: input.evaluationMetrics,
+      baselineComparison: 'Baseline benchmark queued in Brain Training Laboratory.',
+      status: 'submitted_for_approval',
+      createdAt: new Date().toISOString(),
+    };
+    this.state.skillPlans.unshift(plan);
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      'SKILL_PLAN_CREATED',
+      `brain://skills/${plan.id}`,
+      'pending_gate',
+      `Created structured skill teaching proposal "${plan.skillName}".`
+    );
+    return plan;
+  }
+
+  public decideClipCandidate(
+    candidateId: string,
+    status: ClipCandidateStatus,
+    selectedHookId?: string,
+    reviewerNote?: string
+  ) {
+    const candidate = this.state.clipCandidates.find((c) => c.id === candidateId);
+    if (!candidate) return null;
+
+    if (selectedHookId && candidate.hooks.some((h) => h.id === selectedHookId)) {
+      candidate.selectedHookId = selectedHookId;
+    }
+    candidate.status = status;
+    if (reviewerNote !== undefined) {
+      candidate.reviewerNote = reviewerNote;
+    }
+
+    const linkedApproval = this.state.approvals.find((a) => a.linkedEntityId === candidateId);
+    if (linkedApproval) {
+      linkedApproval.status =
+        status === 'approved' ? 'approved' : status === 'pending_review' ? 'pending' : 'rejected';
+    }
+
+    this.logAudit(
+      'Ngozi Nwosu',
+      'Clipping Manager',
+      `CLIP_CANDIDATE_${status.toUpperCase()}`,
+      `iso://clip/${candidate.projectId}/${candidateId}`,
+      status === 'pending_review' ? 'undone' : 'allowed',
+      `Candidate "${candidate.title}" (${candidate.startTimecode}–${candidate.endTimecode}) updated to ${status}.`
+    );
+
+    return candidate;
+  }
+
+  public decideApproval(approvalId: string, decision: 'approved' | 'rejected' | 'pending'): ApprovalInboxItem | null {
+    const item = this.state.approvals.find((a) => a.id === approvalId);
+    if (!item) return null;
+    item.status = decision;
+
+    if (item.linkedEntityId && item.category === 'knowledge_promotion') {
+      const prop = this.state.proposals.find((p) => p.id === item.linkedEntityId);
+      if (prop) {
+        this.decideProposal(
+          prop.id,
+          decision === 'approved' ? 'approved' : decision === 'rejected' ? 'rejected' : 'awaiting_approval'
+        );
+      }
+    }
+
+    if (item.linkedEntityId && item.category === 'external_publishing') {
+      const cand = this.state.clipCandidates.find((c) => c.id === item.linkedEntityId);
+      if (cand) {
+        cand.status = decision === 'approved' ? 'approved' : decision === 'rejected' ? 'corrections_requested' : 'pending_review';
+      }
+    }
+
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      `APPROVAL_GATE_${decision.toUpperCase()}`,
+      `gate://${approvalId}`,
+      decision === 'pending' ? 'undone' : 'allowed',
+      `${item.title} -> ${decision}.`
+    );
+
+    return item;
+  }
+
+  public toggleProviderApproval(providerId: string, enabled: boolean) {
+    const provider = this.state.providers.find((p) => p.id === providerId);
+    if (!provider) return null;
+    provider.ownerApprovalEnabled = enabled;
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      'PROVIDER_APPROVAL_TOGGLED',
+      `provider://${providerId}`,
+      'allowed',
+      `Provider ${provider.name} owner approval set to ${enabled} (adapter remains ${provider.adapterMode}).`
+    );
+    return provider;
+  }
+
+  public addAnalyzedClipCandidate(input: {
+    projectId: string;
+    category: string;
+    analysis: ClipAnalysisOutput;
+    providerLabel: string;
+  }): ClipCandidate | null {
+    const project = this.state.projects.find((p) => p.id === input.projectId && p.division === 'clipping');
+    if (!project) return null;
+
+    const candId = `clip-cand-${crypto.randomUUID().slice(0, 6)}`;
+    const b = input.analysis.scoreBreakdown;
+    const composite = Math.round(
+      b.attention * 0.15 +
+        b.emotionalIntensity * 0.15 +
+        b.curiositySuspense * 0.15 +
+        b.shareability * 0.15 +
+        b.relatability * 0.1 +
+        b.entertainment * 0.1 +
+        b.discussionPotential * 0.1 +
+        b.standaloneStory * 0.1
+    );
+
+    const candidate: ClipCandidate = {
+      id: candId,
+      projectId: project.id,
+      projectTitle: project.title,
+      category: input.category,
+      title: input.analysis.title,
+      startTimecode: input.analysis.startTimecode,
+      endTimecode: input.analysis.endTimecode,
+      durationSec: Math.max(10, Math.min(180, input.analysis.durationSec || 45)),
+      transcriptBefore: input.analysis.transcriptBefore,
+      transcriptMoment: input.analysis.transcriptMoment,
+      transcriptAfter: input.analysis.transcriptAfter,
+      scoreModelVersion: input.providerLabel,
+      estimatedViralScore: composite,
+      scoreConfidence: input.analysis.scoreConfidence,
+      scoreBreakdown: b,
+      rationale: input.analysis.rationale,
+      duplicateOverlapFlag: null,
+      hooks: input.analysis.hooks.map((h, idx) => ({
+        id: `hk-${candId}-${idx + 1}`,
+        style: h.style,
+        hookText: h.hookText,
+        sourceTimecode: h.sourceTimecode,
+        verbatimTrace: h.verbatimTrace,
+        preservesContext: true,
+      })),
+      selectedHookId: `hk-${candId}-1`,
+      reactions: [
+        {
+          id: `rx-${candId}-1`,
+          sourceTimecode: input.analysis.startTimecode,
+          type: 'participant_exchange',
+          description: input.analysis.reactionSummary,
+          authenticSource: true,
+          labelledAsGenerated: false,
+          rightsClearedForPiP: false,
+        },
+      ],
+      platformProfiles: ['9:16 Shorts/Reels/TikTok', '16:9 YouTube', '1:1 Square', '4:5 Feed'],
+      rightsState: 'Amber',
+      rightsNotes: input.analysis.rightsGuidance,
+      status: 'pending_review',
+    };
+
+    this.state.clipCandidates.unshift(candidate);
+    project.candidateCount = (project.candidateCount ?? 0) + 1;
+
+    this.logAudit(
+      'Autonomous Clipping Agent',
+      'AI Agent / Worker',
+      'CLIP_CANDIDATE_EXTRACTED',
+      `iso://clip/${project.id}/${candId}`,
+      'pending_gate',
+      `Extracted clip candidate "${candidate.title}" (${candidate.startTimecode}–${candidate.endTimecode}) via ${input.providerLabel}.`
+    );
+
+    return candidate;
+  }
+
+  public controlTask(
+    taskId: string,
+    action: 'pause' | 'resume' | 'retry' | 'cancel'
+  ): { task?: WorkspaceSnapshot['tasks'][number]; error?: string } {
+    const task = this.state.tasks.find((t) => t.id === taskId);
+    if (!task) return { error: 'Task not found.' };
+
+    if (action === 'retry') {
+      if (task.retries >= task.maxRetries) {
+        task.status = 'failed';
+        task.blocker = `Dead-lettered: bounded retry ceiling (${task.maxRetries}) reached to prevent runaway paid execution.`;
+        task.updatedAt = new Date().toISOString();
+        this.logAudit(
+          'Task Orchestrator',
+          'AI Agent / Worker',
+          'TASK_RETRY_CEILING_HIT',
+          `task://${taskId}`,
+          'blocked',
+          `Blocked retry on ${task.id} (${task.title}); maxRetries=${task.maxRetries} reached.`
+        );
+        return { error: `Retry ceiling (${task.maxRetries}) reached — moved to dead-letter isolation.` };
+      }
+      task.retries += 1;
+      task.status = 'running';
+      task.blocker = undefined;
+    } else if (action === 'pause') {
+      task.status = 'queued';
+    } else if (action === 'resume') {
+      if (task.status === 'blocked') {
+        return { error: 'Cannot resume a task blocked by a human rights/approval gate.' };
+      }
+      task.status = 'running';
+    } else if (action === 'cancel') {
+      task.status = 'failed';
+      task.blocker = 'Cancelled by operator.';
+    }
+
+    task.updatedAt = new Date().toISOString();
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      `TASK_${action.toUpperCase()}`,
+      `task://${taskId}`,
+      'allowed',
+      `Task "${task.title}" -> ${task.status} (retries ${task.retries}/${task.maxRetries}).`
+    );
+    return { task };
+  }
+
+  public decideRightsRecord(
+    rightsId: string,
+    riskState: RightsRiskState,
+    publicationHeld: boolean,
+    notes: string
+  ) {
+    const rec = this.state.rightsRecords.find((r) => r.id === rightsId);
+    if (!rec) return null;
+    rec.riskState = riskState;
+    rec.publicationHeld = publicationHeld;
+    rec.humanReviewRequired = riskState !== 'Green';
+    if (notes.trim()) rec.notes = notes.trim();
+    rec.reviewerName = 'Adaeze Okonkwo (Owner)';
+    rec.reviewedAt = new Date().toISOString();
+
+    const project = this.state.projects.find((p) => p.id === rec.projectId);
+    if (project) {
+      const projectRights = this.state.rightsRecords.filter((r) => r.projectId === project.id);
+      if (projectRights.some((r) => r.riskState === 'Red')) {
+        project.rightsState = 'Red';
+      } else if (projectRights.some((r) => r.riskState === 'Amber')) {
+        project.rightsState = 'Amber';
+      } else {
+        project.rightsState = 'Green';
+        if (project.status === 'blocked') {
+          project.status = 'running';
+          project.blockedReason = undefined;
+        }
+      }
+    }
+
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      `RIGHTS_HUMAN_REVIEW_${riskState.toUpperCase()}`,
+      `rights://${rightsId}`,
+      publicationHeld ? 'blocked' : 'allowed',
+      `Human rights decision on "${rec.assetOrClaim}": risk=${riskState}, publicationHeld=${publicationHeld}.`
+    );
+
+    return rec;
+  }
+
+  public toggleProjectAdPolicy(projectId: string, enabled: boolean) {
+    const project = this.state.projects.find((p) => p.id === projectId);
+    if (!project) return { error: 'Project not found.' };
+    if (project.vertical === 'cartoon' && enabled) {
+      return {
+        error:
+          'Blocked by Child-Safe Governance (KN-002): children’s cartoons enforce strict ad exclusions while preserving an ad-free master.',
+      };
+    }
+    project.adInsertionEnabled = enabled;
+    project.updatedAt = new Date().toISOString();
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      'PROJECT_AD_POLICY_UPDATED',
+      project.isolationNamespace,
+      'allowed',
+      `Smart advertising markers ${enabled ? 'enabled' : 'disabled'} for ${project.code} (ad-free master preserved).`
+    );
+    return { project };
+  }
+
+  public generateScriptPackage(input: {
+    projectId: string;
+    vertical: ProductionVertical;
+    title: string;
+    genreOrStyle: string;
+    format: string;
+    tone: string;
+    targetLength: string;
+    lengthCategory: ScriptLengthCategory;
+    durationSeconds: number;
+    flavoursApplied: string[];
+    leadAgentTeam: string;
+    output: ScriptGenerationOutput;
+    providerId: AiScriptProviderId;
+    providerLabel: string;
+  }): ScriptPackage | null {
+    const project = this.state.projects.find((p) => p.id === input.projectId);
+    if (!project) return null;
+
+    const pkgId = `scp-${crypto.randomUUID().slice(0, 6)}`;
+    const versionNum =
+      this.state.scriptPackages.filter((sp) => sp.projectId === project.id).length + 1;
+
+    const draftPkg: ScriptPackage = {
+      id: pkgId,
+      projectId: project.id,
+      projectTitle: project.title,
+      vertical: input.vertical,
+      title: input.title,
+      genreOrStyle: input.genreOrStyle,
+      format: input.format,
+      tone: input.tone,
+      targetLength: input.targetLength,
+      lengthCategory: input.lengthCategory,
+      durationSeconds: input.durationSeconds,
+      flavoursApplied: input.flavoursApplied,
+      version: `v1.${versionNum}`,
+      leadAgentTeam: input.leadAgentTeam,
+      logline: input.output.logline,
+      treatmentSummary: input.output.treatmentSummary,
+      ideaHooks: input.output.ideaHooks,
+      alternateTitles: input.output.alternateTitles,
+      beatSheet: input.output.beatSheet,
+      scenes: input.output.scenes.map((sc, idx) => ({
+        id: `scb-${pkgId}-${idx + 1}`,
+        sceneHeading: sc.sceneHeading,
+        visualOrDirectionCue: sc.visualOrDirectionCue,
+        videoGenerationPrompt: sc.videoGenerationPrompt,
+        voiceoverDirection: sc.voiceoverDirection,
+        speakerOrCharacter: sc.speakerOrCharacter,
+        dialogueOrNarration: sc.dialogueOrNarration,
+        continuityOrFactNote: sc.continuityOrFactNote,
+        contextTag: sc.contextTag,
+      })),
+      packagingDraft: input.output.packagingDraft,
+      researchDossier: input.output.researchDossier,
+      guardrailCompliance: input.output.guardrailCompliance,
+      providerId: input.providerId,
+      providerLabel: input.providerLabel,
+      viralCheck: {
+        evaluatedAt: new Date().toISOString(),
+        overallReadinessScore: 0,
+        confidence: 'Medium',
+        verdictSummary: 'Click "Test Viral Potential" to score pacing, hooks, and get fine-tuning suggestions.',
+        metrics: { hookPull: 0, retentionPacing: 0, emotionalPayoff: 0, shareability: 0, durationFit: 0, guardrailSafety: 0 },
+        suggestions: [],
+        approvalStatus: 'not_evaluated',
+      },
+      costEstimate: {
+        estimatedAt: new Date().toISOString(),
+        estimatorAgent: 'Costing & Budget Controller Agent',
+        baseCostUsd: 0,
+        appliedSavingsUsd: 0,
+        finalEstimatedCostUsd: 0,
+        projectBudgetCapUsd: project.budgetCapUsd,
+        projectRemainingBudgetUsd: Math.max(0, Number((project.budgetCapUsd - project.spentUsd - project.reservedUsd).toFixed(2))),
+        withinBudget: true,
+        lineItems: [],
+        savingSuggestions: [],
+        costApprovalStatus: 'not_estimated',
+      },
+      directorTakeover: {
+        takenOver: false,
+        directorAgent: `Autonomous Production Director (${input.vertical.toUpperCase()} Unit)`,
+        currentStage: 'In Script Kitchen',
+        assignedUnitSummary: 'Waiting for viral review + costing approval before Director takeover.',
+        dispatchedTaskIds: [],
+        nextActions: ['1. Test Viral Score & Suggestions', '2. Approve & Fine-Tune Script', '3. Run Costing & Saving Check', '4. Hand Over to Director'],
+      },
+      createdAt: new Date().toISOString(),
+    };
+
+    // Auto-run initial viral & cost checks so everything is rich & ready immediately!
+    draftPkg.viralCheck = evaluateScriptViralPotential(draftPkg);
+    draftPkg.costEstimate = buildCostEstimateForScript(draftPkg, project);
+
+    this.state.scriptPackages.unshift(draftPkg);
+
+    // Sync formatted scenes into the isolated project's Script / Transcript tab
+    draftPkg.scenes.forEach((sc, idx) => {
+      this.state.scripts.push({
+        id: `scr-${pkgId}-${idx + 1}`,
+        projectId: project.id,
+        timecodeOrScene: sc.sceneHeading,
+        speakerOrCharacter: sc.speakerOrCharacter,
+        text: sc.dialogueOrNarration,
+        contextTag: sc.contextTag,
+        sourceVerified: input.vertical !== 'documentary' && input.vertical !== 'real-estate',
+      });
+    });
+
+    this.logAudit(
+      input.leadAgentTeam,
+      'AI Agent / Worker',
+      'SCRIPT_PACKAGE_GENERATED',
+      project.isolationNamespace,
+      'allowed',
+      `Generated ${input.vertical} script package "${draftPkg.title}" (${draftPkg.targetLength}, ${draftPkg.scenes.length} scenes) via ${input.providerLabel}.`
+    );
+
+    return draftPkg;
+  }
+
+  public evaluateScriptPackage(scriptId: string): ScriptPackage | null {
+    const idx = this.state.scriptPackages.findIndex((s) => s.id === scriptId);
+    if (idx === -1) return null;
+    const pkg = this.state.scriptPackages[idx];
+    const nextViral = evaluateScriptViralPotential(pkg);
+    pkg.viralCheck = nextViral;
+    this.logAudit(
+      'Viral & Retention Diagnostic Engine',
+      'AI Agent / Worker',
+      'SCRIPT_VIRAL_EVALUATED',
+      `script://${scriptId}`,
+      'pending_gate',
+      `Evaluated "${pkg.title}" -> ${nextViral.overallReadinessScore}/100 readiness; ${nextViral.suggestions.length} fine-tune suggestions awaiting Owner approval.`
+    );
+    return pkg;
+  }
+
+  public fineTuneScriptPackage(input: {
+    scriptId: string;
+    acceptedSuggestionIds: string[];
+    customNote: string;
+    approveAsIs: boolean;
+  }): ScriptPackage | null {
+    const idx = this.state.scriptPackages.findIndex((s) => s.id === input.scriptId);
+    if (idx === -1) return null;
+    const current = this.state.scriptPackages[idx];
+    if (current.viralCheck.suggestions.length === 0) {
+      current.viralCheck = evaluateScriptViralPotential(current);
+    }
+    const updated = applyFineTuneToScriptPackage(
+      current,
+      input.acceptedSuggestionIds,
+      input.customNote,
+      input.approveAsIs
+    );
+    const project = this.state.projects.find((p) => p.id === updated.projectId);
+    if (project) {
+      const appliedIds = updated.costEstimate.savingSuggestions.filter((s) => s.applied).map((s) => s.id);
+      updated.costEstimate = buildCostEstimateForScript(updated, project, appliedIds);
+      // Sync fine-tuned lines to project scripts
+      updated.scenes.forEach((sc, i) => {
+        this.state.scripts.unshift({
+          id: `scr-ft-${updated.id}-${i + 1}-${crypto.randomUUID().slice(0, 4)}`,
+          projectId: project.id,
+          timecodeOrScene: `${sc.sceneHeading} [${updated.version}]`,
+          speakerOrCharacter: sc.speakerOrCharacter,
+          text: sc.dialogueOrNarration,
+          contextTag: sc.contextTag,
+          sourceVerified: updated.vertical !== 'documentary' && updated.vertical !== 'real-estate',
+        });
+      });
+    }
+    this.state.scriptPackages[idx] = updated;
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      input.approveAsIs ? 'SCRIPT_APPROVED_AS_IS' : 'SCRIPT_APPROVED_AND_FINETUNED',
+      `script://${updated.id}`,
+      'allowed',
+      `${input.approveAsIs ? 'Approved script as-is' : `Approved ${input.acceptedSuggestionIds.length} suggestion(s) & auto fine-tuned`} "${updated.title}" -> ${updated.version} (score ${updated.viralCheck.overallReadinessScore}/100).`
+    );
+    return updated;
+  }
+
+  public estimateScriptCost(scriptId: string): ScriptPackage | null {
+    const pkg = this.state.scriptPackages.find((s) => s.id === scriptId);
+    if (!pkg) return null;
+    const project = this.state.projects.find((p) => p.id === pkg.projectId);
+    if (!project) return null;
+    const appliedIds = pkg.costEstimate.savingSuggestions.filter((s) => s.applied).map((s) => s.id);
+    pkg.costEstimate = buildCostEstimateForScript(pkg, project, appliedIds);
+    this.logAudit(
+      'Costing & Budget Controller Agent',
+      'AI Agent / Worker',
+      'SCRIPT_COST_ESTIMATED',
+      project.isolationNamespace,
+      pkg.costEstimate.withinBudget ? 'allowed' : 'pending_gate',
+      `Costed "${pkg.title}" (${pkg.targetLength}): $${pkg.costEstimate.finalEstimatedCostUsd.toFixed(2)} est. vs $${pkg.costEstimate.projectRemainingBudgetUsd.toFixed(2)} remaining cap.`
+    );
+    return pkg;
+  }
+
+  public toggleScriptCostSaving(scriptId: string, savingId: string): ScriptPackage | null {
+    const pkg = this.state.scriptPackages.find((s) => s.id === scriptId);
+    if (!pkg) return null;
+    const project = this.state.projects.find((p) => p.id === pkg.projectId);
+    if (!project) return null;
+
+    const currentIds = new Set(
+      pkg.costEstimate.savingSuggestions.filter((s) => s.applied).map((s) => s.id)
+    );
+    if (currentIds.has(savingId)) currentIds.delete(savingId);
+    else currentIds.add(savingId);
+
+    pkg.costEstimate = buildCostEstimateForScript(pkg, project, Array.from(currentIds));
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      'SCRIPT_COST_SAVING_TOGGLED',
+      project.isolationNamespace,
+      'allowed',
+      `Updated cost-reduction strategy on "${pkg.title}" -> New estimate $${pkg.costEstimate.finalEstimatedCostUsd.toFixed(2)} (Saved $${pkg.costEstimate.appliedSavingsUsd.toFixed(2)}).`
+    );
+    return pkg;
+  }
+
+  public triggerDirectorTakeover(scriptId: string): { scriptPackage?: ScriptPackage; error?: string } {
+    const pkg = this.state.scriptPackages.find((s) => s.id === scriptId);
+    if (!pkg) return { error: 'Script package not found.' };
+    const project = this.state.projects.find((p) => p.id === pkg.projectId);
+    if (!project) return { error: 'Linked isolated project not found.' };
+
+    if (pkg.viralCheck.approvalStatus === 'not_evaluated') {
+      pkg.viralCheck = evaluateScriptViralPotential(pkg);
+    }
+    if (pkg.costEstimate.costApprovalStatus === 'not_estimated') {
+      pkg.costEstimate = buildCostEstimateForScript(pkg, project);
+    }
+
+    pkg.viralCheck.approvalStatus =
+      pkg.viralCheck.approvalStatus === 'approved_finetuned' ? 'approved_finetuned' : 'approved_as_is';
+    pkg.costEstimate.costApprovalStatus = 'approved_for_director';
+
+    const now = new Date().toISOString();
+    const storyboardTaskId = `tsk-${crypto.randomUUID().slice(0, 6)}`;
+    const voiceTaskId = `tsk-${crypto.randomUUID().slice(0, 6)}`;
+
+    const withinBudget = pkg.costEstimate.withinBudget;
+    const reserveAmount = Number(Math.min(pkg.costEstimate.finalEstimatedCostUsd, pkg.costEstimate.projectRemainingBudgetUsd).toFixed(2));
+    if (withinBudget && reserveAmount > 0) {
+      project.reservedUsd = Number((project.reservedUsd + reserveAmount).toFixed(2));
+    }
+
+    project.currentStage = 'Storyboard / Shot Plan';
+    project.progressPct = Math.max(project.progressPct, 35);
+    project.activeTasksCount += 2;
+    project.updatedAt = now;
+
+    this.state.tasks.unshift(
+      {
+        id: storyboardTaskId,
+        projectId: project.id,
+        projectTitle: project.title,
+        division: 'production',
+        title: `Director Shot Plan & Storyboard (${pkg.title})`,
+        engine: 'Autonomous Direction & Cinematography Engine',
+        providerId: 'prov-flow',
+        status: withinBudget ? 'running' : 'awaiting_approval',
+        priority: 'high',
+        retries: 0,
+        maxRetries: 2,
+        idempotencyKey: `idem-dir-sb-${pkg.id}`,
+        estimatedCostUsd: pkg.costEstimate.finalEstimatedCostUsd,
+        assignee: `Autonomous Director (${pkg.vertical.toUpperCase()})`,
+        updatedAt: now,
+        blocker: withinBudget ? undefined : 'Over remaining project budget cap — Owner approval gate queued.',
+      },
+      {
+        id: voiceTaskId,
+        projectId: project.id,
+        projectTitle: project.title,
+        division: 'production',
+        title: `Voiceover Cues & Multilingual Subtitles (${pkg.title})`,
+        engine: 'Sound & Subtitles Engine',
+        providerId: 'prov-fish',
+        status: 'queued',
+        priority: 'normal',
+        retries: 0,
+        maxRetries: 2,
+        idempotencyKey: `idem-dir-vo-${pkg.id}`,
+        estimatedCostUsd: 0,
+        assignee: 'Voice & Localization Team',
+        updatedAt: now,
+      }
+    );
+
+    if (!withinBudget) {
+      this.state.approvals.unshift({
+        id: `apr-${crypto.randomUUID().slice(0, 6)}`,
+        category: 'budget_threshold',
+        title: `Approve Additional Budget for "${pkg.title}"`,
+        projectOrScope: `${project.code} · ${project.title}`,
+        requestedBy: 'Costing & Director Takeover',
+        requestedAt: now,
+        riskSummary: `Estimated cost $${pkg.costEstimate.finalEstimatedCostUsd.toFixed(2)} exceeds remaining cap $${pkg.costEstimate.projectRemainingBudgetUsd.toFixed(2)}.`,
+        estimatedFinancialImpactUsd: pkg.costEstimate.finalEstimatedCostUsd,
+        status: 'pending',
+        linkedEntityId: project.id,
+      });
+    }
+
+    pkg.directorTakeover = {
+      takenOver: true,
+      takenOverAt: now,
+      directorAgent: `Autonomous Production Director (${pkg.vertical.toUpperCase()} Unit)`,
+      currentStage: withinBudget ? 'Director Active — Storyboard & Shot Plan Running' : 'Director Queued — Budget Gate Pending',
+      assignedUnitSummary: `Took over ${pkg.scenes.length} approved scenes (${pkg.targetLength}) at $${pkg.costEstimate.finalEstimatedCostUsd.toFixed(2)} est.`,
+      dispatchedTaskIds: [storyboardTaskId, voiceTaskId],
+      nextActions: [
+        'Inspect Storyboard & Shot Plan tasks in Project Workspace',
+        'Review Character / Speaker continuity sheets & voice consent',
+        'Verify Subtitles <= 17 CPS & Final QC / Rights Gate before Release',
+      ],
+    };
+
+    this.state.notifications.unshift({
+      id: `ntf-${crypto.randomUUID().slice(0, 6)}`,
+      severity: withinBudget ? 'info' : 'warning',
+      title: `Director Took Over: ${pkg.title}`,
+      detail: `Script approved (${pkg.version}) at $${pkg.costEstimate.finalEstimatedCostUsd.toFixed(2)} est. Storyboard & Voice queues launched in ${project.code}.`,
+      timestamp: now,
+      read: false,
+      targetScreen: 'team-tasks',
+    });
+
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      'DIRECTOR_TAKEOVER_EXECUTED',
+      project.isolationNamespace,
+      withinBudget ? 'allowed' : 'pending_gate',
+      `Approved script "${pkg.title}" (${pkg.version}) + cost $${pkg.costEstimate.finalEstimatedCostUsd.toFixed(2)}; Director launched tasks [${storyboardTaskId}, ${voiceTaskId}].`
+    );
+
+    return { scriptPackage: pkg };
+  }
+
+  public appendManualScriptScene(input: {
+    projectId: string;
+    sceneHeading: string;
+    speakerOrCharacter: string;
+    dialogueOrNarration: string;
+    visualOrDirectionCue: string;
+    videoGenerationPrompt: string;
+    contextTag: 'dialogue' | 'narration' | 'evidence_quote';
+  }) {
+    const project = this.state.projects.find((p) => p.id === input.projectId);
+    if (!project) return null;
+
+    const lineId = `scr-${crypto.randomUUID().slice(0, 6)}`;
+    const line = {
+      id: lineId,
+      projectId: project.id,
+      timecodeOrScene: input.sceneHeading,
+      speakerOrCharacter: input.speakerOrCharacter,
+      text: input.dialogueOrNarration,
+      contextTag: input.contextTag,
+      sourceVerified: input.contextTag === 'evidence_quote' ? false : undefined,
+    };
+    this.state.scripts.push(line);
+
+    const existingPkg = this.state.scriptPackages.find((sp) => sp.projectId === project.id);
+    if (existingPkg) {
+      existingPkg.scenes.push({
+        id: `scb-${lineId}`,
+        sceneHeading: input.sceneHeading,
+        visualOrDirectionCue: input.visualOrDirectionCue || 'Director staging cue.',
+        videoGenerationPrompt:
+          input.videoGenerationPrompt ||
+          `${project.genreOrCategory} scene: ${input.sceneHeading}. ${input.visualOrDirectionCue}`,
+        voiceoverDirection: 'Human / studio performance cue.',
+        speakerOrCharacter: input.speakerOrCharacter,
+        dialogueOrNarration: input.dialogueOrNarration,
+        continuityOrFactNote: 'Added manually in Script Production Engine.',
+        contextTag: input.contextTag,
+      });
+    }
+
+    this.logAudit(
+      'Writers Room / Script Director',
+      'Editor / Creative Team',
+      'SCRIPT_SCENE_APPENDED',
+      project.isolationNamespace,
+      'allowed',
+      `Appended scene "${input.sceneHeading}" to isolated project ${project.code}.`
+    );
+
+    return line;
+  }
+
+  public markNotificationRead(id: string) {
+    const n = this.state.notifications.find((item) => item.id === id);
+    if (n) n.read = true;
+    return n ?? null;
+  }
+
+  public toggleTrailerMoment(trailerId: string, momentId: string): TrailerCutPackage | null {
+    const trailer = this.state.trailerCuts.find((t) => t.id === trailerId);
+    if (!trailer) return null;
+    const moment = trailer.moments.find((m) => m.id === momentId);
+    if (!moment) return null;
+
+    if (!moment.includedInCut) {
+      if (trailer.spoilerCeiling === 'Teaser Safe (Act 1 Only)' && (moment.spoilerRisk === 'Moderate (Act 2)' || moment.spoilerRisk === 'High (Protected Twist)')) {
+        return trailer;
+      }
+      if (trailer.spoilerCeiling === 'Main Trailer Ceiling (Mid-Act 2)' && moment.spoilerRisk === 'High (Protected Twist)') {
+        return trailer;
+      }
+    }
+
+    moment.includedInCut = !moment.includedInCut;
+    trailer.updatedAt = new Date().toISOString();
+
+    this.logAudit(
+      'Editor / Creative Team',
+      'Editor / Creative Team',
+      'TRAILER_MOMENT_TOGGLED',
+      `trailer://${trailer.id}`,
+      'allowed',
+      `${moment.includedInCut ? 'Included' : 'Removed'} verified moment "${moment.sourceSceneRef}" (${moment.sourceTimecode}) in ${trailer.title}.`
+    );
+
+    return trailer;
+  }
+
+  public setTrailerSpoilerCeiling(
+    trailerId: string,
+    ceiling: TrailerSpoilerCeiling
+  ): TrailerCutPackage | null {
+    const trailer = this.state.trailerCuts.find((t) => t.id === trailerId);
+    if (!trailer) return null;
+
+    trailer.spoilerCeiling = ceiling;
+    trailer.moments.forEach((m) => {
+      if (ceiling === 'Teaser Safe (Act 1 Only)' && (m.spoilerRisk === 'Moderate (Act 2)' || m.spoilerRisk === 'High (Protected Twist)')) {
+        m.includedInCut = false;
+      } else if (ceiling === 'Main Trailer Ceiling (Mid-Act 2)' && m.spoilerRisk === 'High (Protected Twist)') {
+        m.includedInCut = false;
+      }
+    });
+    trailer.updatedAt = new Date().toISOString();
+
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      'TRAILER_SPOILER_CEILING_UPDATED',
+      `trailer://${trailer.id}`,
+      'allowed',
+      `Spoiler ceiling on "${trailer.title}" set to "${ceiling}". Protected moments filtered automatically.`
+    );
+
+    return trailer;
+  }
+
+  public advanceTrailerLifecycle(
+    trailerId: string,
+    nextState: TrailerLifecycleState,
+    verifiedPlatformConfirmation?: boolean
+  ): { trailer?: TrailerCutPackage; error?: string } {
+    const trailer = this.state.trailerCuts.find((t) => t.id === trailerId);
+    if (!trailer) return { error: 'Trailer package not found.' };
+
+    const gatedStates: TrailerLifecycleState[] = ['Approved', 'Exported', 'Delivered to Content Team', 'Published'];
+    if (gatedStates.includes(nextState)) {
+      if (trailer.rightsState === 'Red' || trailer.moments.some((m) => m.includedInCut && m.rightsStatus === 'Red')) {
+        return { error: 'Cannot approve or deliver trailer while any included moment or master audio carries a Red rights hold.' };
+      }
+      if (trailer.moments.some((m) => m.includedInCut && m.rightsStatus === 'Amber') && nextState !== 'Awaiting Approval') {
+        return { error: 'Included Amber rights-pending moment must be cleared or deselected before Owner sign-off and content-team delivery.' };
+      }
+    }
+
+    if (nextState === 'Published' && !verifiedPlatformConfirmation) {
+      return { error: 'Published state requires verified external platform confirmation after Content Team handoff.' };
+    }
+
+    trailer.lifecycleState = nextState;
+    if (nextState === 'Approved' || nextState === 'Exported' || nextState === 'Delivered to Content Team' || nextState === 'Published') {
+      trailer.approvedBy = 'Adaeze Okonkwo (Owner)';
+      trailer.contentTeamHandoffReady = nextState === 'Delivered to Content Team' || nextState === 'Exported' || nextState === 'Published';
+    } else {
+      trailer.contentTeamHandoffReady = false;
+    }
+    trailer.updatedAt = new Date().toISOString();
+
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      'TRAILER_LIFECYCLE_UPDATED',
+      `trailer://${trailer.id}`,
+      'allowed',
+      `Trailer "${trailer.title}" transitioned to "${nextState}".${trailer.contentTeamHandoffReady ? ' Content Team delivery package prepared (ad-free master preserved).' : ''}`
+    );
+
+    return { trailer };
+  }
+
+  public updateCampaignItem(
+    campaignId: string,
+    updates: {
+      status?: CampaignItem['status'];
+      approvalStatus?: CampaignItem['approvalStatus'];
+      plannedDate?: string;
+    }
+  ): { item?: CampaignItem; error?: string } {
+    const item = this.state.campaignItems.find((c) => c.id === campaignId);
+    if (!item) return { error: 'Campaign item not found.' };
+
+    if (updates.status === 'delivered_to_content_team' && item.missingAssetsAlert && updates.approvalStatus !== 'approved') {
+      return { error: 'Cannot mark Ready for Content Team while required genuine assets remain missing.' };
+    }
+
+    if (updates.approvalStatus) {
+      item.approvalStatus = updates.approvalStatus;
+      if (updates.approvalStatus === 'approved') {
+        item.missingAssetsAlert = undefined;
+      }
+    }
+    if (updates.status) item.status = updates.status;
+    if (updates.plannedDate) item.plannedDate = updates.plannedDate;
+
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      'CAMPAIGN_ITEM_UPDATED',
+      `campaign://${item.id}`,
+      'allowed',
+      `Updated campaign stage "${item.stage}" (${item.title}) -> status=${item.status}, approval=${item.approvalStatus}.`
+    );
+
+    return { item };
+  }
+
+  public createFacelessChannel(input: {
+    name: string;
+    niche: string;
+    audience: string;
+    language: string;
+    brandVoice: string;
+    narratorVoice: string;
+    cadence: string;
+  }): FacelessChannelProfile {
+    const channel: FacelessChannelProfile = {
+      id: `fch-${crypto.randomUUID().slice(0, 6)}`,
+      name: input.name,
+      niche: input.niche,
+      audience: input.audience,
+      language: input.language,
+      brandVoice: input.brandVoice,
+      visualIdentity: 'Slate editorial palette + verified visual cards',
+      narratorVoice: input.narratorVoice,
+      contentPillars: [input.niche],
+      cadence: input.cadence,
+      approvalRule: 'Evidence check + Owner QC gate before Publishing Package.',
+    };
+    this.state.facelessChannels.unshift(channel);
+    this.logAudit(
+      'Adaeze Okonkwo (Owner)',
+      'Owner / Super Admin',
+      'FACELESS_CHANNEL_CREATED',
+      `faceless://channel/${channel.id}`,
+      'allowed',
+      `Created Faceless channel profile "${channel.name}" (${channel.niche}).`
+    );
+    return channel;
+  }
+
+  public createFacelessTopic(input: {
+    channelId: string;
+    projectId: string;
+    title: string;
+    sourceEvidenceRef: string;
+    nativeFormats: FacelessTopicItem['nativeFormats'];
+  }): FacelessTopicItem | null {
+    const channel = this.state.facelessChannels.find((c) => c.id === input.channelId);
+    if (!channel) return null;
+    const topic: FacelessTopicItem = {
+      id: `ftop-${crypto.randomUUID().slice(0, 6)}`,
+      channelId: channel.id,
+      channelName: channel.name,
+      projectId: input.projectId || 'proj-faceless-01',
+      title: input.title,
+      sourceEvidenceRef: input.sourceEvidenceRef,
+      relevanceScore: 88,
+      originalityScore: 86,
+      audienceFitScore: 90,
+      evidenceScore: 87,
+      channelFitScore: 91,
+      currentStep: 'Topic',
+      nativeFormats: input.nativeFormats.length ? input.nativeFormats : ['YouTube Long-Form 16:9', 'YouTube Shorts 9:16'],
+      authorisedMetricsNote: 'Pre-production diagnostic estimate only — no virality guarantee (DEMO).',
+      updatedAt: new Date().toISOString(),
+    };
+    this.state.facelessTopics.unshift(topic);
+    this.logAudit(
+      'Faceless Content Factory',
+      'Editor / Creative Team',
+      'FACELESS_TOPIC_ADDED',
+      `faceless://topic/${topic.id}`,
+      'allowed',
+      `Queued topic "${topic.title}" under channel "${channel.name}".`
+    );
+    return topic;
+  }
+
+  public advanceFacelessTopicStep(topicId: string, nextStep?: FacelessWorkflowStep): FacelessTopicItem | null {
+    const steps: FacelessWorkflowStep[] = [
+      'Topic',
+      'Research',
+      'Script',
+      'Voice',
+      'Visuals',
+      'Video',
+      'Edit',
+      'Final-Audio Transcription',
+      'Captions / Localisation',
+      'QC',
+      'Thumbnail',
+      'SEO Metadata',
+      'Approval',
+      'Publishing Package',
+    ];
+    const topic = this.state.facelessTopics.find((t) => t.id === topicId);
+    if (!topic) return null;
+
+    if (nextStep && steps.includes(nextStep)) {
+      topic.currentStep = nextStep;
+    } else {
+      const idx = steps.indexOf(topic.currentStep);
+      topic.currentStep = steps[Math.min(steps.length - 1, idx + 1)];
+    }
+    topic.updatedAt = new Date().toISOString();
+
+    this.logAudit(
+      'Faceless Content Factory',
+      'Editor / Creative Team',
+      'FACELESS_WORKFLOW_ADVANCED',
+      `faceless://topic/${topic.id}`,
+      'allowed',
+      `Advanced "${topic.title}" to step "${topic.currentStep}".`
+    );
+    return topic;
+  }
+
+  public addDocumentarySource(
+    projectId: string,
+    input: {
+      claimText: string;
+      classification: DocumentarySourceRecord['classification'];
+      publisher: string;
+      sourceUrlOrFileId: string;
+      publicationOrAccessDate: string;
+      reliability: DocumentarySourceRecord['reliability'];
+      conflictingEvidenceNote?: string;
+    }
+  ): DocumentarySourceRecord | null {
+    const project = this.state.projects.find((p) => p.id === projectId);
+    if (!project) return null;
+
+    const record: DocumentarySourceRecord = {
+      id: `dsrc-${crypto.randomUUID().slice(0, 6)}`,
+      projectId: project.id,
+      projectTitle: project.title,
+      claimText: input.claimText,
+      classification: input.classification,
+      publisher: input.publisher,
+      sourceUrlOrFileId: input.sourceUrlOrFileId,
+      publicationOrAccessDate: input.publicationOrAccessDate || new Date().toISOString().slice(0, 10),
+      reliability: input.reliability,
+      verificationState:
+        input.classification === 'Verified Fact' && input.reliability === 'Primary / Official'
+          ? 'Verified'
+          : input.conflictingEvidenceNote
+            ? 'Conflicting Evidence'
+            : 'Needs Human Review',
+      conflictingEvidenceNote: input.conflictingEvidenceNote || undefined,
+    };
+
+    this.state.documentarySources.unshift(record);
+    this.logAudit(
+      'Kemi Adeosun',
+      'Researcher / Knowledge Curator',
+      'DOCUMENTARY_SOURCE_ADDED',
+      project.isolationNamespace,
+      'allowed',
+      `Added ${record.classification} source record for ${project.code}: "${record.claimText.slice(0, 72)}".`
+    );
+
+    return record;
+  }
+
+  private logAudit(
+    actor: string,
+    role: string,
+    action: string,
+    scope: string,
+    outcome: AuditEvent['outcome'],
+    detail: string
+  ) {
+    this.state.auditEvents.unshift({
+      id: `aud-${crypto.randomUUID().slice(0, 6)}`,
+      correlationId: `corr-${crypto.randomUUID().slice(0, 6)}`,
+      timestamp: new Date().toISOString(),
+      actor,
+      role,
+      action,
+      scope,
+      outcome,
+      detail,
+    });
+  }
+}
+
+export const aiposStore = new AiposStore();
