@@ -105,15 +105,15 @@ export function SectionCard({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, delay, ease: STUDIO_EASE }}
-      className={`rounded-lg border border-[#E4E4E7] bg-white p-5 transition-colors dark:border-[#2A2A2A] dark:bg-[#111111] ${className}`}
+      className={`min-w-0 border-t border-[#0A0A0A] pt-4 dark:border-[#F5F5F5] ${className}`}
     >
       {(title || action) && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E4E7]/70 pb-3 dark:border-[#2A2A2A]">
+        <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
             {title && (
-              <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#0A0A0A] dark:text-[#F5F5F5]">{title}</h2>
+              <h2 className="text-lg font-bold tracking-[-0.02em] text-[#0A0A0A] dark:text-[#F5F5F5]">{title}</h2>
             )}
-            {meta && <p className="mt-0.5 text-xs text-[#52525B] dark:text-[#A1A1AA]">{meta}</p>}
+            {meta && <p className="mt-1 max-w-3xl text-[13px] text-[#52525B] dark:text-[#A1A1AA]">{meta}</p>}
           </div>
           {action && <div className="shrink-0">{action}</div>}
         </div>

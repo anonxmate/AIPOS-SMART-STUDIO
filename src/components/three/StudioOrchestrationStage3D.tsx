@@ -735,13 +735,13 @@ export function StudioOrchestrationStage3D({
 
   if (webglUnavailable) {
     return (
-      <section className="rounded-lg border border-[#E2E5EA] bg-white p-5 dark:border-[#1F2A3C] dark:bg-[#121824]">
+      <section className="rounded-lg border border-[#E4E4E7] bg-white p-5 dark:border-[#2A2A2A] dark:bg-[#111111]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-semibold text-[#111827] dark:text-[#F3F4F6]">
+            <h2 className="text-base font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
               {stageTitle} (2D Fallback)
             </h2>
-            <p className="mt-0.5 text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+            <p className="mt-0.5 text-xs text-[#52525B] dark:text-[#A1A1AA]">
               WebGL hardware context is unavailable on this browser; showing architectural topology summary.
             </p>
           </div>
@@ -751,30 +751,30 @@ export function StudioOrchestrationStage3D({
           <button
             type="button"
             onClick={() => onNavigate('production-home')}
-            className="rounded-md border border-[#E2E5EA] p-3 text-left hover:bg-slate-50 dark:border-[#1F2A3C] dark:hover:bg-[#172030]"
+            className="rounded-md border border-[#E4E4E7] p-3 text-left hover:bg-slate-50 dark:border-[#2A2A2A] dark:hover:bg-[#1A1A1A]"
           >
             <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">01. Production Studio</div>
-            <div className="mt-1 text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+            <div className="mt-1 text-xs text-[#52525B] dark:text-[#A1A1AA]">
               {projects.filter((p) => p.division === 'production').length} active workspaces
             </div>
           </button>
           <button
             type="button"
             onClick={() => onNavigate('clipping-home')}
-            className="rounded-md border border-[#E2E5EA] p-3 text-left hover:bg-slate-50 dark:border-[#1F2A3C] dark:hover:bg-[#172030]"
+            className="rounded-md border border-[#E4E4E7] p-3 text-left hover:bg-slate-50 dark:border-[#2A2A2A] dark:hover:bg-[#1A1A1A]"
           >
             <div className="text-xs font-semibold text-amber-700 dark:text-amber-400">02. Clipping Studio</div>
-            <div className="mt-1 text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+            <div className="mt-1 text-xs text-[#52525B] dark:text-[#A1A1AA]">
               {projects.filter((p) => p.division === 'clipping').length} active workspaces
             </div>
           </button>
           <button
             type="button"
             onClick={() => onNavigate('brain-home')}
-            className="rounded-md border border-[#E2E5EA] p-3 text-left hover:bg-slate-50 dark:border-[#1F2A3C] dark:hover:bg-[#172030]"
+            className="rounded-md border border-[#E4E4E7] p-3 text-left hover:bg-slate-50 dark:border-[#2A2A2A] dark:hover:bg-[#1A1A1A]"
           >
             <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">03. AIPOS Brain Centre</div>
-            <div className="mt-1 text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+            <div className="mt-1 text-xs text-[#52525B] dark:text-[#A1A1AA]">
               Governed Core Brain retrieval
             </div>
           </button>
@@ -788,36 +788,36 @@ export function StudioOrchestrationStage3D({
       aria-label={stageTitle}
       className={
         expanded
-          ? 'fixed inset-0 z-40 overflow-hidden bg-[#EAECEF] dark:bg-[#0B0F17]'
+          ? 'fixed inset-0 z-40 overflow-hidden bg-[#EAECEF] dark:bg-[#0A0A0A]'
           : size === 'hero'
-            ? 'relative h-[460px] w-full overflow-hidden rounded-lg border border-[#E2E5EA] bg-[#EAECEF] dark:border-[#1F2A3C] dark:bg-[#0B0F17] lg:h-[520px]'
-            : 'relative h-[290px] w-full overflow-hidden rounded-lg border border-[#E2E5EA] bg-[#EAECEF] dark:border-[#1F2A3C] dark:bg-[#0B0F17] lg:h-[330px]'
+            ? 'relative h-[460px] w-full overflow-hidden rounded-lg border border-[#E4E4E7] bg-[#EAECEF] dark:border-[#2A2A2A] dark:bg-[#0A0A0A] lg:h-[520px]'
+            : 'relative h-[290px] w-full overflow-hidden rounded-lg border border-[#E4E4E7] bg-[#EAECEF] dark:border-[#2A2A2A] dark:bg-[#0A0A0A] lg:h-[330px]'
       }
     >
       {/* Isolated WebGL Mount Container */}
       <div ref={canvasMountRef} className="absolute inset-0 h-full w-full" />
 
       {contextLost && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#0B0F17]/90 text-xs text-slate-200">
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#0A0A0A]/90 text-xs text-slate-200">
           Restoring 3D graphics context…
         </div>
       )}
 
       {/* Minimal Top-Left Spec & Selection Readout (No backdrop-blur over WebGL) */}
       <div className="pointer-events-none absolute top-3.5 left-3.5 z-10 flex max-w-md flex-col gap-2">
-        <div className="pointer-events-auto inline-flex items-center gap-3 rounded-md border border-[#E2E5EA] bg-white/95 px-3 py-2 shadow-sm dark:border-[#1F2A3C] dark:bg-[#121824]/95">
+        <div className="pointer-events-auto inline-flex items-center gap-3 rounded-md border border-[#E4E4E7] bg-white/95 px-3 py-2 shadow-sm dark:border-[#2A2A2A] dark:bg-[#111111]/95">
           <div className="min-w-0">
             <div className="text-[11px] font-medium text-amber-700 dark:text-amber-400">
               {stageSubtitle}
             </div>
-            <div className="text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+            <div className="text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
               {stageTitle}
             </div>
           </div>
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="inline-flex shrink-0 items-center gap-1 rounded border border-[#E2E5EA] px-2.5 py-1.5 text-xs font-medium text-[#111827] transition-colors hover:bg-slate-100 whitespace-nowrap dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#172030]"
+            className="inline-flex shrink-0 items-center gap-1 rounded border border-[#E4E4E7] px-2.5 py-1.5 text-xs font-medium text-[#0A0A0A] transition-colors hover:bg-slate-100 whitespace-nowrap dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
             title={expanded ? 'Exit fullstage (Esc)' : 'Expand 3D fullstage'}
           >
             {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
@@ -826,7 +826,7 @@ export function StudioOrchestrationStage3D({
         </div>
 
         {activeInspect && (
-          <div className="pointer-events-auto rounded-md border border-[#E2E5EA] bg-white/95 p-3 shadow-md dark:border-[#1F2A3C] dark:bg-[#121824]/95">
+          <div className="pointer-events-auto rounded-md border border-[#E4E4E7] bg-white/95 p-3 shadow-md dark:border-[#2A2A2A] dark:bg-[#111111]/95">
             <div className="flex items-center justify-between gap-3">
               <StatusText tone={activeInspect.tone} label={activeInspect.statusLabel} />
               {selectedMeta && (
@@ -842,10 +842,10 @@ export function StudioOrchestrationStage3D({
                 </button>
               )}
             </div>
-            <div className="mt-1 text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+            <div className="mt-1 text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
               {activeInspect.label}
             </div>
-            <p className="mt-0.5 text-xs text-[#4B5563] dark:text-[#9CA3AF]">{activeInspect.subtitle}</p>
+            <p className="mt-0.5 text-xs text-[#52525B] dark:text-[#A1A1AA]">{activeInspect.subtitle}</p>
 
             {selectedMeta && (
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -867,7 +867,7 @@ export function StudioOrchestrationStage3D({
                     <button
                       type="button"
                       onClick={() => onControlProject(inspectedProject.id, { status: 'paused' })}
-                      className="inline-flex items-center gap-1 rounded border border-[#E2E5EA] px-2.5 py-1 text-xs font-medium text-[#111827] hover:bg-slate-100 dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#172030]"
+                      className="inline-flex items-center gap-1 rounded border border-[#E4E4E7] px-2.5 py-1 text-xs font-medium text-[#0A0A0A] hover:bg-slate-100 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
                     >
                       <Pause className="h-3 w-3" />
                       <span>Pause</span>
@@ -877,7 +877,7 @@ export function StudioOrchestrationStage3D({
                     <button
                       type="button"
                       onClick={() => onControlProject(inspectedProject.id, { status: 'running' })}
-                      className="inline-flex items-center gap-1 rounded border border-[#E2E5EA] px-2.5 py-1 text-xs font-medium text-[#111827] hover:bg-slate-100 dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#172030]"
+                      className="inline-flex items-center gap-1 rounded border border-[#E4E4E7] px-2.5 py-1 text-xs font-medium text-[#0A0A0A] hover:bg-slate-100 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
                     >
                       <Play className="h-3 w-3" />
                       <span>Resume</span>
@@ -915,7 +915,7 @@ export function StudioOrchestrationStage3D({
         <button
           type="button"
           onClick={() => setDockCollapsed((v) => !v)}
-          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-t-md border border-b-0 border-[#E2E5EA] bg-white/95 px-3 py-1 text-[11px] font-medium text-[#111827] shadow-sm hover:bg-slate-50 dark:border-[#1F2A3C] dark:bg-[#121824]/95 dark:text-slate-200 dark:hover:bg-[#172030]"
+          className="pointer-events-auto inline-flex items-center gap-1.5 rounded-t-md border border-b-0 border-[#E4E4E7] bg-white/95 px-3 py-1 text-[11px] font-medium text-[#0A0A0A] shadow-sm hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#111111]/95 dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
           aria-expanded={!dockCollapsed}
           title="Toggle 3D Control Dock (H)"
         >
@@ -923,9 +923,9 @@ export function StudioOrchestrationStage3D({
           <span>{dockCollapsed ? 'Show 3D Controls' : 'Hide Controls'}</span>
         </button>
 
-        <div className="pointer-events-auto flex w-full flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2E5EA] bg-white/95 px-3.5 py-2.5 shadow-lg dark:border-[#1F2A3C] dark:bg-[#121824]/95">
+        <div className="pointer-events-auto flex w-full flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E4E4E7] bg-white/95 px-3.5 py-2.5 shadow-lg dark:border-[#2A2A2A] dark:bg-[#111111]/95">
           {/* Camera Presets */}
-          <div className="flex flex-wrap items-center gap-1 rounded-md bg-slate-100 p-0.5 dark:bg-[#172030]">
+          <div className="flex flex-wrap items-center gap-1 rounded-md bg-slate-100 p-0.5 dark:bg-[#1A1A1A]">
             {(Object.keys(CAMERA_PRESETS) as CameraPresetKey[]).map((key) => (
               <button
                 key={key}
@@ -943,7 +943,7 @@ export function StudioOrchestrationStage3D({
           </div>
 
           {/* Exploded Architecture Slider */}
-          <label className="flex items-center gap-2 text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+          <label className="flex items-center gap-2 text-xs text-[#52525B] dark:text-[#A1A1AA]">
             <Layers className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" aria-hidden="true" />
             <span className="whitespace-nowrap">Explode</span>
             <input
@@ -956,14 +956,14 @@ export function StudioOrchestrationStage3D({
               className="h-1.5 w-24 cursor-pointer accent-blue-600"
               aria-label="Exploded architecture layer separation"
             />
-            <span className="w-8 font-mono tabular-nums text-[11px] text-[#111827] dark:text-slate-200">
+            <span className="w-8 font-mono tabular-nums text-[11px] text-[#0A0A0A] dark:text-slate-200">
               {Math.round(explodedTarget * 100)}%
             </span>
           </label>
 
           {/* Speed & Playback Controls */}
           <div className="flex items-center gap-1.5">
-            <div className="flex items-center gap-0.5 rounded-md border border-[#E2E5EA] p-0.5 dark:border-[#1F2A3C]">
+            <div className="flex items-center gap-0.5 rounded-md border border-[#E4E4E7] p-0.5 dark:border-[#2A2A2A]">
               {([0.5, 1, 2] as const).map((spd) => (
                 <button
                   key={spd}
@@ -983,7 +983,7 @@ export function StudioOrchestrationStage3D({
             <button
               type="button"
               onClick={() => setMotionPaused((p) => !p)}
-              className="inline-flex items-center gap-1 rounded border border-[#E2E5EA] px-2.5 py-1 text-xs font-medium text-[#111827] hover:bg-slate-100 whitespace-nowrap dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#172030]"
+              className="inline-flex items-center gap-1 rounded border border-[#E4E4E7] px-2.5 py-1 text-xs font-medium text-[#0A0A0A] hover:bg-slate-100 whitespace-nowrap dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
             >
               {motionPaused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
               <span>{motionPaused ? 'Animate' : 'Pause'}</span>
@@ -997,7 +997,7 @@ export function StudioOrchestrationStage3D({
                 setSelectedMeta(null);
                 if (sceneRefs.current) sceneRefs.current.selectedId = null;
               }}
-              className="inline-flex items-center gap-1 rounded border border-[#E2E5EA] px-2 py-1 text-xs font-medium text-[#4B5563] hover:bg-slate-100 dark:border-[#1F2A3C] dark:text-slate-300 dark:hover:bg-[#172030]"
+              className="inline-flex items-center gap-1 rounded border border-[#E4E4E7] px-2 py-1 text-xs font-medium text-[#52525B] hover:bg-slate-100 dark:border-[#2A2A2A] dark:text-slate-300 dark:hover:bg-[#1A1A1A]"
               title="Reset camera and layers"
             >
               <RotateCcw className="h-3 w-3" />

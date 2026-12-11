@@ -67,6 +67,7 @@
     --studio-ink: #0a0a0a;
     --studio-ink-muted: #52525b;
     --studio-accent: #002fa7;
+    --studio-on-accent: #ffffff;
     color-scheme: light;
   }
 
@@ -78,6 +79,7 @@
     --studio-ink: #f5f5f5;
     --studio-ink-muted: #a1a1aa;
     --studio-accent: #6582dc;
+    --studio-on-accent: #0a0a0a;
     color-scheme: dark;
   }
 

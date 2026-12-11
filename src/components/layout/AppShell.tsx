@@ -492,7 +492,8 @@ export function AppShell({
                 <span aria-hidden="true">/</span>
               </div>
 
-              <div className="relative flex items-center">
+              {/* On phones the project list is reached through search (Ctrl/Cmd+K) to keep the bar usable. */}
+              <div className="relative hidden items-center sm:flex">
                 <label htmlFor="project-switcher" className="sr-only">
                   Switch Isolated Project Workspace
                 </label>
@@ -603,7 +604,7 @@ export function AppShell({
                 className="inline-flex items-center gap-1.5 rounded-md bg-blue-700 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-800 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>New Project</span>
+                <span className="sr-only sm:not-sr-only">New Project</span>
               </motion.button>
             </div>
           </div>
