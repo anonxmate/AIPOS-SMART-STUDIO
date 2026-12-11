@@ -132,29 +132,6 @@ class AiposStore {
     return this.state.projects.some((p) => p.id === projectId);
   }
 
-  public getScopedProjectData(projectId: string) {
-    const project = this.state.projects.find((p) => p.id === projectId);
-    if (!project) return null;
-
-    return {
-      project,
-      planSteps: this.state.planSteps.filter((s) => s.projectId === projectId),
-      assets: this.state.assets.filter((a) => a.projectId === projectId),
-      characters: this.state.characters.filter((c) => c.projectId === projectId),
-      scripts: this.state.scripts.filter((s) => s.projectId === projectId),
-      scriptPackages: this.state.scriptPackages.filter((s) => s.projectId === projectId),
-      trailerCuts: this.state.trailerCuts.filter((t) => t.projectId === projectId),
-      campaignItems: this.state.campaignItems.filter((c) => c.projectId === projectId),
-      facelessTopics: this.state.facelessTopics.filter((f) => f.projectId === projectId),
-      documentarySources: this.state.documentarySources.filter((d) => d.projectId === projectId),
-      clipCandidates: this.state.clipCandidates.filter((c) => c.projectId === projectId),
-      tasks: this.state.tasks.filter((t) => t.projectId === projectId),
-      rightsRecords: this.state.rightsRecords.filter((r) => r.projectId === projectId),
-      costLedger: this.state.costLedger.filter((c) => c.projectId === projectId),
-      approvals: this.state.approvals.filter((a) => a.linkedEntityId === projectId),
-    };
-  }
-
   public createProject(input: {
     title: string;
     division: ProjectDivision;

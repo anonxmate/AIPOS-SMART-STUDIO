@@ -1,6 +1,6 @@
 import { Router, type RequestHandler } from 'express';
 import { aiposStore } from '../store.ts';
-import { scopeSnapshot, scopedSnapshot } from '../access/scopeSnapshot.ts';
+import { projectRecords, scopeSnapshot, scopedSnapshot } from '../access/scopeSnapshot.ts';
 import { currentPrincipal } from '../access/requestContext.ts';
 import { roleHas } from '../access/roles.ts';
 import {
@@ -78,9 +78,10 @@ apiRouter.post('/workspace/reset', (_req, res) => {
 
 apiRouter.get('/projects/:id', (req, res) => {
   const id = String(req.params.id || '').trim();
-  const data = aiposStore.getScopedProjectData(id);
+  // Cut from the caller's scoped snapshot (ADR 0002); the policy guard has already checked membership.
+  const data = projectRecords(scopedSnapshot(), id);
   if (!data) {
-    res.status(404).json({ error: `Isolated project "${id}" was not found.` });
+    res.status(404).json({ error: 'Not found.' });
     return;
   }
   res.json(data);

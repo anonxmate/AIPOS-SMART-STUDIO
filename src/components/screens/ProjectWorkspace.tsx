@@ -23,7 +23,7 @@ import type {
   ProjectSummary,
   ProjectTabId,
   ScreenId,
-  WorkspaceSnapshot,
+  ProjectRecords,
 } from '../../types/aipos';
 import {
   AnimatedProgressBar,
@@ -63,7 +63,7 @@ const TABS: { id: ProjectTabId; label: string }[] = [
 
 export function ProjectWorkspace({
   project,
-  workspace,
+  records,
   onBack,
   onNavigate,
   onOpenScriptEngine,
@@ -74,7 +74,8 @@ export function ProjectWorkspace({
   onAddDocumentarySource,
 }: {
   project: ProjectSummary;
-  workspace: WorkspaceSnapshot;
+  /** This project's own records, loaded by the screen's container from GET /api/projects/:id. */
+  records: ProjectRecords;
   onBack: () => void;
   onNavigate: (screen: ScreenId) => void;
   onOpenScriptEngine: (vertical?: ProductionVertical) => void;
@@ -115,17 +116,17 @@ export function ProjectWorkspace({
   const [claimConflict, setClaimConflict] = useState('');
   const [savingSource, setSavingSource] = useState(false);
 
-  const planSteps = workspace.planSteps.filter((s) => s.projectId === project.id);
-  const assets = workspace.assets.filter((a) => a.projectId === project.id);
-  const characters = workspace.characters.filter((c) => c.projectId === project.id);
-  const scripts = workspace.scripts.filter((s) => s.projectId === project.id);
-  const projectPackages = workspace.scriptPackages.filter((sp) => sp.projectId === project.id);
-  const projectSources = workspace.documentarySources.filter((d) => d.projectId === project.id);
-  const clipCandidates = workspace.clipCandidates.filter((c) => c.projectId === project.id);
-  const tasks = workspace.tasks.filter((t) => t.projectId === project.id);
-  const rights = workspace.rightsRecords.filter((r) => r.projectId === project.id);
-  const costs = workspace.costLedger.filter((c) => c.projectId === project.id);
-  const approvals = workspace.approvals.filter((a) => a.linkedEntityId === project.id);
+  const planSteps = records.planSteps;
+  const assets = records.assets;
+  const characters = records.characters;
+  const scripts = records.scripts;
+  const projectPackages = records.scriptPackages;
+  const projectSources = records.documentarySources;
+  const clipCandidates = records.clipCandidates;
+  const tasks = records.tasks;
+  const rights = records.rightsRecords;
+  const costs = records.costLedger;
+  const approvals = records.approvals;
 
   const handleSubmitSource = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -696,7 +697,7 @@ export function ProjectWorkspace({
           {activeTab === 'script' && (
             <div className="space-y-6">
               {(() => {
-                const projectPackages = workspace.scriptPackages.filter((sp) => sp.projectId === project.id);
+                const projectPackages = records.scriptPackages;
                 const targetVertical: ProductionVertical =
                   project.vertical !== 'universal-clipping' ? project.vertical : 'movie';
                 return (

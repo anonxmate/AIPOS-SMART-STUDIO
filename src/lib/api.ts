@@ -14,6 +14,7 @@ import type {
   ScriptLengthCategory,
   TrailerLifecycleState,
   TrailerSpoilerCeiling,
+  ProjectRecords,
   WorkspaceSnapshot,
 } from '../types/aipos';
 import { MFA_REQUIRED_EVENT, SESSION_EXPIRED_EVENT } from './authClient';
@@ -51,6 +52,8 @@ export const aiposApi = {
     request<{ name: K; items: WorkspaceSnapshot[K] }>(
       `/api/collections/${encodeURIComponent(name)}${projectId ? `?projectId=${encodeURIComponent(projectId)}` : ''}`
     ),
+  /** One project and only its own records (404 when missing or not the caller's). */
+  fetchProject: (projectId: string) => request<ProjectRecords>(`/api/projects/${encodeURIComponent(projectId)}`),
   resetWorkspace: () => request<WorkspaceSnapshot>('/api/workspace/reset', { method: 'POST' }),
   createProject: (payload: {
     title: string;

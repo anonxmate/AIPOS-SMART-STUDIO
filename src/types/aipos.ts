@@ -736,6 +736,25 @@ export interface ResourceTelemetry {
   exportBacklogJobs: number;
 }
 
+/** One project and its own records: what GET /api/projects/:id returns. */
+export interface ProjectRecords {
+  project: ProjectSummary;
+  planSteps: WorkspaceSnapshot['planSteps'];
+  assets: WorkspaceSnapshot['assets'];
+  characters: WorkspaceSnapshot['characters'];
+  scripts: WorkspaceSnapshot['scripts'];
+  scriptPackages: WorkspaceSnapshot['scriptPackages'];
+  trailerCuts: WorkspaceSnapshot['trailerCuts'];
+  campaignItems: WorkspaceSnapshot['campaignItems'];
+  facelessTopics: WorkspaceSnapshot['facelessTopics'];
+  documentarySources: WorkspaceSnapshot['documentarySources'];
+  clipCandidates: WorkspaceSnapshot['clipCandidates'];
+  tasks: WorkspaceSnapshot['tasks'];
+  rightsRecords: WorkspaceSnapshot['rightsRecords'];
+  costLedger: WorkspaceSnapshot['costLedger'];
+  approvals: WorkspaceSnapshot['approvals'];
+}
+
 export interface WorkspaceSnapshot {
   environmentMode: 'DEMO_PROTOTYPE';
   geminiServerConfigured: boolean;

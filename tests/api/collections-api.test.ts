@@ -92,3 +92,57 @@ describe('GET /api/collections/:name (scoped reads, M1)', () => {
     expect(res.body.code).toBe('MFA_SETUP_REQUIRED');
   });
 });
+
+describe('GET /api/projects/:id (one project and its records, M1)', () => {
+  const PROJECT_LISTS = [
+    'planSteps', 'assets', 'characters', 'scripts', 'scriptPackages', 'trailerCuts', 'campaignItems',
+    'facelessTopics', 'documentarySources', 'clipCandidates', 'tasks', 'rightsRecords', 'costLedger',
+  ] as const;
+
+  it('returns exactly that project’s records, as the workspace snapshot holds them', async () => {
+    const owner = await setUpOwner(ctx);
+
+    const res = await owner.get('/api/projects/proj-movie-01');
+    const snapshot = (await owner.get('/api/workspace')).body;
+
+    expect(res.status).toBe(200);
+    expect(res.body.project).toEqual(snapshot.projects.find((p: { id: string }) => p.id === 'proj-movie-01'));
+    for (const name of PROJECT_LISTS) {
+      expect(res.body[name], name).toEqual(
+        snapshot[name].filter((item: { projectId: string }) => item.projectId === 'proj-movie-01')
+      );
+    }
+    expect(res.body.approvals).toEqual(
+      snapshot.approvals.filter((a: { linkedEntityId?: string }) => a.linkedEntityId === 'proj-movie-01')
+    );
+    expect(res.body.tasks.length).toBeGreaterThan(0);
+  });
+
+  it('never carries another project’s records or the workspace-wide lists', async () => {
+    await setUpOwner(ctx);
+    const editor = await createMember(ctx, 'editor@aipos.test', 'editor', ['proj-movie-01']);
+
+    const res = await editor.get('/api/projects/proj-movie-01');
+
+    expect(res.status).toBe(200);
+    for (const name of PROJECT_LISTS) {
+      for (const item of res.body[name] as { projectId: string }[]) expect(item.projectId, name).toBe('proj-movie-01');
+    }
+    for (const wide of ['projects', 'auditEvents', 'proposals', 'submissions', 'providers', 'roles']) {
+      expect(res.body, wide).not.toHaveProperty(wide);
+    }
+    expect(JSON.stringify(res.body)).not.toContain('proj-doc-01');
+  });
+
+  it('answers another project and a missing one with the same 404', async () => {
+    await setUpOwner(ctx);
+    const editor = await createMember(ctx, 'editor@aipos.test', 'editor', ['proj-movie-01']);
+
+    const other = await editor.get('/api/projects/proj-doc-01');
+    const missing = await editor.get('/api/projects/proj-nope');
+
+    expect(other.status).toBe(404);
+    expect(missing.status).toBe(404);
+    expect(other.body).toEqual(missing.body);
+  });
+});

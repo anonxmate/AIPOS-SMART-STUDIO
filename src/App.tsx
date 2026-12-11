@@ -8,7 +8,7 @@ import { FacelessContentStudio } from './components/screens/FacelessContentStudi
 import { OperationsScreens } from './components/screens/OperationsScreens';
 import { PeopleAccessScreen } from './components/screens/PeopleAccessScreen';
 import { ProductionStudio } from './components/screens/ProductionStudio';
-import { ProjectWorkspace } from './components/screens/ProjectWorkspace';
+import { ProjectWorkspaceLoader } from './components/screens/ProjectWorkspaceLoader';
 import { ScriptProductionEngine } from './components/screens/ScriptProductionEngine';
 import { TrailerAndCampaignStudio } from './components/screens/TrailerAndCampaignStudio';
 import { ToastNotice } from './components/ui/Primitives';
@@ -740,9 +740,10 @@ export default function App() {
         {activeScreen === 'people-access' && <PeopleAccessScreen projects={workspace.projects} />}
 
         {activeScreen === 'project-workspace' && activeProject && (
-          <ProjectWorkspace
-            project={activeProject}
-            workspace={workspace}
+          <ProjectWorkspaceLoader
+            key={activeProject.id}
+            projectId={activeProject.id}
+            revision={workspace}
             onBack={() => setActiveScreen('command-centre')}
             onNavigate={setActiveScreen}
             onOpenScriptEngine={handleOpenScriptEngine}

@@ -1,4 +1,4 @@
-import type { WorkspaceSnapshot } from '../../src/types/aipos.ts';
+import type { ProjectRecords, WorkspaceSnapshot } from '../../src/types/aipos.ts';
 import { aiposStore } from '../store.ts';
 import { currentPrincipal, type Principal } from './requestContext.ts';
 
@@ -76,4 +76,32 @@ export function scopedSnapshot(): WorkspaceSnapshot {
     throw new Error('scopedSnapshot() called outside an authenticated request');
   }
   return scopeSnapshot(aiposStore.getSnapshot(), principal);
+}
+
+/**
+ * One project's records, cut from an already scoped snapshot, so this answer can never
+ * show more than /api/workspace would. Undefined when the project is not in the snapshot
+ * (missing, or not the caller's), which callers answer with the same 404.
+ */
+export function projectRecords(snapshot: WorkspaceSnapshot, projectId: string): ProjectRecords | undefined {
+  const project = snapshot.projects.find((p) => p.id === projectId);
+  if (!project) return undefined;
+  const own = <T extends { projectId: string }>(items: readonly T[]) => items.filter((i) => i.projectId === projectId);
+  return {
+    project,
+    planSteps: own(snapshot.planSteps),
+    assets: own(snapshot.assets),
+    characters: own(snapshot.characters),
+    scripts: own(snapshot.scripts),
+    scriptPackages: own(snapshot.scriptPackages),
+    trailerCuts: own(snapshot.trailerCuts),
+    campaignItems: own(snapshot.campaignItems),
+    facelessTopics: own(snapshot.facelessTopics),
+    documentarySources: own(snapshot.documentarySources),
+    clipCandidates: own(snapshot.clipCandidates),
+    tasks: own(snapshot.tasks),
+    rightsRecords: own(snapshot.rightsRecords),
+    costLedger: own(snapshot.costLedger),
+    approvals: snapshot.approvals.filter((a) => a.linkedEntityId === projectId),
+  };
 }

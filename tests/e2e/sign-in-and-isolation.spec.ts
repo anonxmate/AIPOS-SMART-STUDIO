@@ -157,7 +157,14 @@ test('the Editor accepts the invitation and sees only their project', async ({ p
   expect(raw).not.toContain(OTHER_PROJECT.id);
   expect(raw).not.toContain(OTHER_PROJECT.title);
 
+  // The project page loads its own records from the project endpoint, not the whole workspace.
+  const projectRecords = page.waitForResponse(
+    (res) => new URL(res.url()).pathname === `/api/projects/${MEMBER_PROJECT.id}` && res.request().method() === 'GET'
+  );
   await page.goto(`/projects/${MEMBER_PROJECT.id}`);
+  const recordsResponse = await projectRecords;
+  expect(recordsResponse.status()).toBe(200);
+  expect(await recordsResponse.text()).not.toContain(OTHER_PROJECT.id);
   await expect(page.getByRole('heading', { level: 1, name: MEMBER_PROJECT.title })).toBeVisible();
 });
 
