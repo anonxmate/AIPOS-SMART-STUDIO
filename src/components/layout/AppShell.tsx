@@ -116,6 +116,12 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+/** "01. Production Studio" → folio "01" and name "Production Studio". */
+function splitFolio(label: string): { folio: string | null; name: string } {
+  const match = /^(\d{2})\.\s+(.*)$/.exec(label);
+  return match ? { folio: match[1], name: match[2] } : { folio: null, name: label };
+}
+
 const SCREEN_TITLES: Record<ScreenId, string> = {
   'command-centre': 'Global Command Centre',
   'production-home': 'Production Studio Home',
@@ -245,6 +251,8 @@ export function AppShell({
     }
   };
 
+  const currentGroup = NAV_GROUPS.find((g) => g.items.some((item) => item.id === activeScreen));
+  const currentFolio = currentGroup ? splitFolio(currentGroup.label) : null;
   const pendingApprovals = workspace.approvals.filter((a) => a.status === 'pending');
   const unreadNotifications = workspace.notifications.filter((n) => !n.read);
   const totalSpent = workspace.projects.reduce((sum, p) => sum + p.spentUsd, 0);
@@ -291,7 +299,7 @@ export function AppShell({
 
   const renderNavContent = (isMobile = false) => (
     <div className="flex h-full flex-col">
-      <div className="border-b border-[#E2E5EA] px-5 py-4 dark:border-[#1F2A3C]">
+      <div className="border-b border-[#E4E4E7] px-5 py-4 dark:border-[#2A2A2A]">
         <button
           type="button"
           onClick={() => {
@@ -300,20 +308,17 @@ export function AppShell({
           }}
           className="text-left focus-visible:outline-2 focus-visible:outline-blue-600"
         >
-          <span className="block font-display text-base font-bold tracking-tight text-[#111827] whitespace-nowrap dark:text-[#F3F4F6]">
-            AIPOS STUDIOS
+          <span className="block font-display text-[17px] font-bold tracking-[-0.03em] text-[#0A0A0A] whitespace-nowrap dark:text-[#F5F5F5]">
+            AIPOS Studios
           </span>
-          <span className="mt-0.5 block text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+          <span className="mt-0.5 block text-xs text-[#52525B] dark:text-[#A1A1AA]">
             Production Operating System
           </span>
         </button>
       </div>
 
       <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-4" aria-label="Primary studio navigation">
-        <div className="flex items-center justify-between px-2.5">
-          <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Studio Pillars
-          </span>
+        <div className="flex items-center justify-end px-2.5">
           <button
             type="button"
             onClick={toggleAllGroups}
@@ -329,9 +334,19 @@ export function AppShell({
               <button
                 type="button"
                 onClick={() => toggleGroupCollapse(group.label)}
-                className="mb-1 flex w-full items-center justify-between rounded px-2.5 py-1 text-left text-[11px] font-semibold tracking-wide text-slate-500 transition-colors hover:text-[#111827] dark:text-slate-400 dark:hover:text-slate-200"
+                aria-expanded={!isCollapsed}
+                className="group mb-1 flex w-full items-end justify-between gap-2 border-t border-[#E4E4E7] px-2.5 pt-3 pb-1 text-left transition-colors dark:border-[#2A2A2A]"
               >
-                <span>{group.label}</span>
+                <span className="flex min-w-0 items-baseline gap-2">
+                  {splitFolio(group.label).folio && (
+                    <span className="folio text-xl text-slate-300 transition-colors group-hover:text-blue-700 dark:text-slate-600 dark:group-hover:text-blue-400">
+                      {splitFolio(group.label).folio}
+                    </span>
+                  )}
+                  <span className="truncate text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 group-hover:text-[#0A0A0A] dark:text-slate-400 dark:group-hover:text-slate-100">
+                    {splitFolio(group.label).name}
+                  </span>
+                </span>
                 {isCollapsed ? (
                   <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                 ) : (
@@ -349,7 +364,7 @@ export function AppShell({
                           <motion.div
                             layoutId={isMobile ? 'mobile-sidebar-active' : 'desktop-sidebar-active'}
                             transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                            className="absolute inset-0 rounded-md bg-blue-700 dark:bg-blue-600"
+                            className="absolute inset-y-0 left-0 w-[3px] bg-blue-700 dark:bg-blue-400"
                             aria-hidden="true"
                           />
                         )}
@@ -359,13 +374,17 @@ export function AppShell({
                             onNavigate(item.id);
                             setMobileNavOpen(false);
                           }}
-                          className={`relative z-10 flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-xs font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-blue-600 ${
+                          aria-current={active ? 'page' : undefined}
+                          className={`relative z-10 flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-[13px] transition-colors whitespace-nowrap ${
                             active
-                              ? 'text-white'
-                              : 'text-[#374151] hover:bg-slate-100 hover:text-[#111827] dark:text-[#CBD5E1] dark:hover:bg-[#172030] dark:hover:text-white'
+                              ? 'bg-slate-100 font-semibold text-[#0A0A0A] dark:bg-[#1A1A1A] dark:text-white'
+                              : 'font-normal text-[#3F3F46] hover:bg-slate-50 hover:text-[#0A0A0A] dark:text-[#D4D4D8] dark:hover:bg-[#161616] dark:hover:text-white'
                           }`}
                         >
-                          <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <Icon
+                            className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-blue-700 dark:text-blue-400' : 'text-slate-400 dark:text-slate-500'}`}
+                            aria-hidden="true"
+                          />
                           <span className="truncate">{item.label}</span>
                         </button>
                       </li>
@@ -378,10 +397,10 @@ export function AppShell({
         })}
       </nav>
 
-      <div className="border-t border-[#E2E5EA] px-4 py-3 text-xs text-[#4B5563] dark:border-[#1F2A3C] dark:text-[#9CA3AF]">
+      <div className="border-t border-[#E4E4E7] px-4 py-3 text-xs text-[#52525B] dark:border-[#2A2A2A] dark:text-[#A1A1AA]">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="truncate font-medium text-[#111827] dark:text-[#F3F4F6]">{session.user.name}</div>
+            <div className="truncate font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">{session.user.name}</div>
             <div className="truncate">{session.user.roleLabel} · DEMO data</div>
           </div>
           <button
@@ -389,7 +408,7 @@ export function AppShell({
             onClick={() => void session.signOut()}
             title="Sign out"
             aria-label="Sign out"
-            className="shrink-0 rounded-md p-1.5 text-[#4B5563] transition-colors hover:bg-[#F4F5F7] hover:text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E40AF] dark:text-[#9CA3AF] dark:hover:bg-[#172030] dark:hover:text-[#F3F4F6]"
+            className="shrink-0 rounded-md p-1.5 text-[#52525B] transition-colors hover:bg-[#F7F7F8] hover:text-[#0A0A0A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002FA7] dark:text-[#A1A1AA] dark:hover:bg-[#1A1A1A] dark:hover:text-[#F5F5F5]"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -399,9 +418,9 @@ export function AppShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F4F5F7] text-[#111827] transition-colors duration-200 dark:bg-[#0B0F17] dark:text-[#F3F4F6]">
+    <div className="flex min-h-screen bg-[#F7F7F8] text-[#0A0A0A] transition-colors duration-200 dark:bg-[#0A0A0A] dark:text-[#F5F5F5]">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-[264px] shrink-0 border-r border-[#E2E5EA] bg-white lg:block dark:border-[#1F2A3C] dark:bg-[#121824]">
+      <aside className="hidden w-[264px] shrink-0 border-r border-[#E4E4E7] bg-white lg:block dark:border-[#2A2A2A] dark:bg-[#111111]">
         <div className="sticky top-0 h-screen">{renderNavContent(false)}</div>
       </aside>
 
@@ -423,12 +442,12 @@ export function AppShell({
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ duration: 0.22, ease: STUDIO_EASE }}
-              className="relative z-10 h-full w-72 border-r border-[#E2E5EA] bg-white shadow-2xl dark:border-[#1F2A3C] dark:bg-[#121824]"
+              className="relative z-10 h-full w-72 border-r border-[#E4E4E7] bg-white shadow-2xl dark:border-[#2A2A2A] dark:bg-[#111111]"
             >
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(false)}
-                className="absolute top-3 right-3 rounded-md p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-[#172030]"
+                className="absolute top-3 right-3 rounded-md p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-[#1A1A1A]"
                 aria-label="Close navigation menu"
               >
                 <X className="h-4 w-4" />
@@ -442,21 +461,30 @@ export function AppShell({
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Global Top Bar */}
-        <header className="sticky top-0 z-30 border-b border-[#E2E5EA] bg-white/95 backdrop-blur dark:border-[#1F2A3C] dark:bg-[#121824]/95">
+        <header className="sticky top-0 z-30 border-b border-[#E4E4E7] bg-white/95 backdrop-blur dark:border-[#2A2A2A] dark:bg-[#111111]/95">
           <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6">
             {/* Zone 1: Menu + Breadcrumb + Project Switcher */}
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(true)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#E2E5EA] text-slate-600 hover:bg-slate-100 lg:hidden dark:border-[#1F2A3C] dark:text-slate-300 dark:hover:bg-[#172030]"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#E4E4E7] text-slate-600 hover:bg-slate-100 lg:hidden dark:border-[#2A2A2A] dark:text-slate-300 dark:hover:bg-[#1A1A1A]"
                 aria-label="Open navigation menu"
               >
                 <Menu className="h-4 w-4" />
               </button>
 
               <div className="hidden items-center gap-2 text-xs text-slate-500 sm:flex dark:text-slate-400">
-                <span className="font-medium text-[#111827] whitespace-nowrap dark:text-[#F3F4F6]">
+                {currentFolio?.folio && (
+                  <span className="flex items-baseline gap-1.5 whitespace-nowrap">
+                    <span className="folio text-lg text-blue-700 dark:text-blue-400">{currentFolio.folio}</span>
+                    <span className="hidden text-[11px] font-semibold uppercase tracking-[0.08em] md:inline">
+                      {currentFolio.name}
+                    </span>
+                    <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">/</span>
+                  </span>
+                )}
+                <span className="font-semibold text-[#0A0A0A] whitespace-nowrap dark:text-[#F5F5F5]">
                   {activeScreen === 'project-workspace' && activeProject
                     ? activeProject.title
                     : SCREEN_TITLES[activeScreen]}
@@ -476,7 +504,7 @@ export function AppShell({
                       onOpenProject(e.target.value);
                     }
                   }}
-                  className="h-9 max-w-[230px] appearance-none rounded-md border border-[#E2E5EA] bg-[#F9FAFB] pr-8 pl-3 text-xs font-medium text-[#111827] transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                  className="h-9 max-w-[230px] appearance-none rounded-md border border-[#E4E4E7] bg-[#FAFAFA] pr-8 pl-3 text-xs font-medium text-[#0A0A0A] transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                 >
                   <option value="">Jump to isolated project…</option>
                   <optgroup label="Production Studio">
@@ -511,7 +539,7 @@ export function AppShell({
                 whileTap={{ scale: 0.98 }}
                 type="button"
                 onClick={() => setCommandPaletteOpen(true)}
-                className="inline-flex items-center gap-2 rounded-md border border-[#E2E5EA] bg-[#F9FAFB] px-2.5 py-1.5 text-xs text-slate-600 transition-colors hover:bg-slate-100 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-300 dark:hover:bg-[#1E293B]"
+                className="inline-flex items-center gap-2 rounded-md border border-[#E4E4E7] bg-[#FAFAFA] px-2.5 py-1.5 text-xs text-slate-600 transition-colors hover:bg-slate-100 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-300 dark:hover:bg-[#222222]"
                 aria-label="Open Global Command Palette"
                 title="Search screens, projects, trailers, and scripts (Cmd/Ctrl+K)"
               >
@@ -524,7 +552,7 @@ export function AppShell({
                 whileTap={{ scale: 0.98 }}
                 type="button"
                 onClick={() => onNavigate('cost-usage')}
-                className="hidden items-center gap-1.5 rounded-md border border-[#E2E5EA] px-3 py-1.5 text-xs font-medium text-[#111827] transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 md:inline-flex dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#172030]"
+                className="hidden items-center gap-1.5 rounded-md border border-[#E4E4E7] px-3 py-1.5 text-xs font-medium text-[#0A0A0A] transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 md:inline-flex dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
                 title="View DEMO cost ledger and budget caps"
               >
                 <span className="text-slate-500 dark:text-slate-400">DEMO Cost:</span>
@@ -537,7 +565,7 @@ export function AppShell({
                 whileTap={{ scale: 0.98 }}
                 type="button"
                 onClick={() => setDrawerMode(drawerMode === 'approvals' ? null : 'approvals')}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E5EA] px-3 py-1.5 text-xs font-medium text-[#111827] transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#172030]"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] px-3 py-1.5 text-xs font-medium text-[#0A0A0A] transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
               >
                 <Inbox className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Approvals</span>
@@ -550,7 +578,7 @@ export function AppShell({
                 whileTap={{ scale: 0.98 }}
                 type="button"
                 onClick={() => setDrawerMode(drawerMode === 'notifications' ? null : 'notifications')}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E5EA] px-2.5 py-1.5 text-xs font-medium text-[#111827] transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#172030]"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] px-2.5 py-1.5 text-xs font-medium text-[#0A0A0A] transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
                 aria-label={`Notifications (${unreadNotifications.length} unread)`}
               >
                 <Bell className="h-3.5 w-3.5" aria-hidden="true" />
@@ -561,7 +589,7 @@ export function AppShell({
                 whileTap={{ scale: 0.95 }}
                 type="button"
                 onClick={onToggleDark}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E2E5EA] text-slate-600 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-[#1F2A3C] dark:text-slate-300 dark:hover:bg-[#172030]"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E4E4E7] text-slate-600 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-[#2A2A2A] dark:text-slate-300 dark:hover:bg-[#1A1A1A]"
                 aria-label={darkMode ? 'Switch to Daylight Studio mode' : 'Switch to Obsidian Studio mode'}
                 title={darkMode ? 'Switch to Daylight Studio' : 'Switch to Obsidian Studio'}
               >
@@ -581,9 +609,9 @@ export function AppShell({
           </div>
 
           {/* Persistent Context Ribbon */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E5EA] bg-[#F9FAFB]/90 px-4 py-1.5 text-[11px] text-[#4B5563] sm:px-6 dark:border-[#1F2A3C] dark:bg-[#0D131D]/90 dark:text-[#9CA3AF]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E4E7] bg-[#FAFAFA]/90 px-4 py-1.5 text-[11px] text-[#52525B] sm:px-6 dark:border-[#2A2A2A] dark:bg-[#0E0E0E]/90 dark:text-[#A1A1AA]">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
-              <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">DEMO Workspace</span>
+              <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">DEMO Workspace</span>
               <span aria-hidden="true">·</span>
               <span className="truncate font-mono">
                 {activeProject ? `${activeProject.code} (${activeProject.isolationNamespace})` : 'global://studio-operations'}
@@ -600,7 +628,7 @@ export function AppShell({
             <div className="flex items-center gap-2 shrink-0">
               <span>
                 Status:{' '}
-                <strong className="font-medium text-[#111827] dark:text-slate-200">
+                <strong className="font-medium text-[#0A0A0A] dark:text-slate-200">
                   {activeProject ? activeProject.status : `${workspace.projects.filter((p) => p.status === 'running').length} Active Pipelines`}
                 </strong>
               </span>
@@ -657,16 +685,16 @@ export function AppShell({
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ duration: 0.24, ease: STUDIO_EASE }}
-              className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[#E2E5EA] bg-white shadow-2xl dark:border-[#1F2A3C] dark:bg-[#121824]"
+              className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[#E4E4E7] bg-white shadow-2xl dark:border-[#2A2A2A] dark:bg-[#111111]"
               role="dialog"
               aria-modal="true"
             >
-              <div className="flex items-center justify-between border-b border-[#E2E5EA] px-5 py-4 dark:border-[#1F2A3C]">
+              <div className="flex items-center justify-between border-b border-[#E4E4E7] px-5 py-4 dark:border-[#2A2A2A]">
                 <div>
-                  <h2 className="text-base font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                  <h2 className="text-base font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                     {drawerMode === 'approvals' ? 'Owner Approval Inbox' : 'Studio Notifications'}
                   </h2>
-                  <p className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+                  <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                     {drawerMode === 'approvals'
                       ? 'Explicit human gates required before spend, rights acceptance, or promotion.'
                       : 'Operational alerts across Production, Clipping, and Brain Centre.'}
@@ -675,7 +703,7 @@ export function AppShell({
                 <button
                   type="button"
                   onClick={() => setDrawerMode(null)}
-                  className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-[#172030]"
+                  className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-[#1A1A1A]"
                   aria-label="Close drawer"
                 >
                   <X className="h-4 w-4" />
@@ -690,7 +718,7 @@ export function AppShell({
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.18, delay: idx * 0.03 }}
-                      className="rounded-lg border border-[#E2E5EA] p-4 dark:border-[#1F2A3C] dark:bg-[#172030]/50"
+                      className="rounded-lg border border-[#E4E4E7] p-4 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/50"
                     >
                       <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                         <span className="font-mono">{item.projectOrScope}</span>
@@ -711,14 +739,14 @@ export function AppShell({
                           }
                         />
                       </div>
-                      <h3 className="mt-1.5 text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                      <h3 className="mt-1.5 text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                         {item.title}
                       </h3>
-                      <p className="mt-1 text-xs text-[#4B5563] dark:text-[#9CA3AF]">{item.riskSummary}</p>
+                      <p className="mt-1 text-xs text-[#52525B] dark:text-[#A1A1AA]">{item.riskSummary}</p>
                       <div className="mt-2 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                         <span>Requested by {item.requestedBy}</span>
                         {item.estimatedFinancialImpactUsd > 0 && (
-                          <span className="font-mono tabular-nums font-medium text-[#111827] dark:text-slate-200">
+                          <span className="font-mono tabular-nums font-medium text-[#0A0A0A] dark:text-slate-200">
                             Impact: ${item.estimatedFinancialImpactUsd.toFixed(2)}
                           </span>
                         )}
@@ -736,7 +764,7 @@ export function AppShell({
                             <button
                               type="button"
                               onClick={() => onApprovalDecision(item.id, 'rejected')}
-                              className="rounded-md border border-[#E2E5EA] px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#1E293B]"
+                              className="rounded-md border border-[#E4E4E7] px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#222222]"
                             >
                               Reject
                             </button>
@@ -763,8 +791,8 @@ export function AppShell({
                       transition={{ duration: 0.18, delay: idx * 0.03 }}
                       className={`rounded-lg border p-4 ${
                         ntf.read
-                          ? 'border-[#E2E5EA] opacity-75 dark:border-[#1F2A3C]'
-                          : 'border-slate-300 bg-slate-50 dark:border-[#2A3950] dark:bg-[#172030]'
+                          ? 'border-[#E4E4E7] opacity-75 dark:border-[#2A2A2A]'
+                          : 'border-slate-300 bg-slate-50 dark:border-[#333333] dark:bg-[#1A1A1A]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -776,10 +804,10 @@ export function AppShell({
                           {ntf.timestamp.slice(11, 16)} UTC
                         </span>
                       </div>
-                      <h3 className="mt-1.5 text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                      <h3 className="mt-1.5 text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                         {ntf.title}
                       </h3>
-                      <p className="mt-1 text-xs text-[#4B5563] dark:text-[#9CA3AF]">{ntf.detail}</p>
+                      <p className="mt-1 text-xs text-[#52525B] dark:text-[#A1A1AA]">{ntf.detail}</p>
                       <div className="mt-3 flex items-center gap-3">
                         {ntf.targetScreen && (
                           <button
@@ -830,21 +858,21 @@ export function AppShell({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.2, ease: STUDIO_EASE }}
-              className="w-full max-w-lg rounded-lg border border-[#E2E5EA] bg-white p-6 shadow-2xl dark:border-[#1F2A3C] dark:bg-[#121824]"
+              className="w-full max-w-lg rounded-lg border border-[#E4E4E7] bg-white p-6 shadow-2xl dark:border-[#2A2A2A] dark:bg-[#111111]"
             >
-              <div className="flex items-start justify-between border-b border-[#E2E5EA] pb-3 dark:border-[#1F2A3C]">
+              <div className="flex items-start justify-between border-b border-[#E4E4E7] pb-3 dark:border-[#2A2A2A]">
                 <div>
-                  <h2 id="new-project-modal-title" className="text-lg font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                  <h2 id="new-project-modal-title" className="text-lg font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                     Create Isolated Project (DEMO)
                   </h2>
-                  <p className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+                  <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                     Each project receives an isolated namespace, cost cap, and rights register.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setNewProjectOpen(false)}
-                  className="rounded-md p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#172030]"
+                  className="rounded-md p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1A1A1A]"
                   aria-label="Close modal"
                 >
                   <X className="h-4 w-4" />
@@ -863,7 +891,7 @@ export function AppShell({
                     value={formTitle}
                     onChange={(e) => setFormTitle(e.target.value)}
                     placeholder="e.g., Echoes of Kano or Tech Policy Roundtable"
-                    className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-sm text-[#111827] focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                    className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-sm text-[#0A0A0A] focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                   />
                 </div>
 
@@ -876,7 +904,7 @@ export function AppShell({
                       id="np-division"
                       value={formDivision}
                       onChange={(e) => setFormDivision(e.target.value as ProjectDivision)}
-                      className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-sm text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                      className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-sm text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                     >
                       <option value="production">Full Media Production Studio</option>
                       <option value="clipping">Smart Intelligence Clipping Studio</option>
@@ -892,7 +920,7 @@ export function AppShell({
                         id="np-vertical"
                         value={formVertical}
                         onChange={(e) => setFormVertical(e.target.value as ProductionVertical)}
-                        className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-sm text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                        className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-sm text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                       >
                         <option value="movie">Movies</option>
                         <option value="documentary">Documentaries</option>
@@ -913,7 +941,7 @@ export function AppShell({
                         max="50000"
                         value={formBudget}
                         onChange={(e) => setFormBudget(e.target.value)}
-                        className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 font-mono text-sm text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                        className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 font-mono text-sm text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                       />
                     </div>
                   )}
@@ -929,7 +957,7 @@ export function AppShell({
                       type="text"
                       value={formGenre}
                       onChange={(e) => setFormGenre(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-sm text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                      className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-sm text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                     />
                   </div>
                   <div>
@@ -941,7 +969,7 @@ export function AppShell({
                       type="text"
                       value={formFormat}
                       onChange={(e) => setFormFormat(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-sm text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                      className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-sm text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                     />
                   </div>
                 </div>
@@ -958,7 +986,7 @@ export function AppShell({
                       max="50000"
                       value={formBudget}
                       onChange={(e) => setFormBudget(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 font-mono text-sm text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                      className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 font-mono text-sm text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                     />
                   </div>
                 )}
@@ -973,15 +1001,15 @@ export function AppShell({
                     value={formSummary}
                     onChange={(e) => setFormSummary(e.target.value)}
                     placeholder="Describe creative brief, source provenance, and isolation constraints..."
-                    className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-sm text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                    className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-sm text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                   />
                 </div>
 
-                <div className="flex items-center justify-end gap-2 border-t border-[#E2E5EA] pt-4 dark:border-[#1F2A3C]">
+                <div className="flex items-center justify-end gap-2 border-t border-[#E4E4E7] pt-4 dark:border-[#2A2A2A]">
                   <button
                     type="button"
                     onClick={() => setNewProjectOpen(false)}
-                    className="rounded-md border border-[#E2E5EA] px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#172030]"
+                    className="rounded-md border border-[#E4E4E7] px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
                   >
                     Cancel
                   </button>
@@ -1018,9 +1046,9 @@ export function AppShell({
               exit={{ opacity: 0, scale: 0.97, y: -6 }}
               transition={{ duration: 0.16, ease: STUDIO_EASE }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl overflow-hidden rounded-lg border border-[#E2E5EA] bg-white shadow-2xl dark:border-[#1F2A3C] dark:bg-[#121824]"
+              className="w-full max-w-2xl overflow-hidden rounded-lg border border-[#E4E4E7] bg-white shadow-2xl dark:border-[#2A2A2A] dark:bg-[#111111]"
             >
-              <div className="flex items-center gap-3 border-b border-[#E2E5EA] px-4 py-3 dark:border-[#1F2A3C]">
+              <div className="flex items-center gap-3 border-b border-[#E4E4E7] px-4 py-3 dark:border-[#2A2A2A]">
                 <Search className="h-4 w-4 text-slate-400" aria-hidden="true" />
                 <input
                   type="text"
@@ -1028,12 +1056,12 @@ export function AppShell({
                   value={commandQuery}
                   onChange={(e) => setCommandQuery(e.target.value)}
                   placeholder="Jump to screen, isolated project, script package, or SITE trailer…"
-                  className="w-full bg-transparent text-sm text-[#111827] placeholder:text-slate-400 focus:outline-none dark:text-[#F3F4F6]"
+                  className="w-full bg-transparent text-sm text-[#0A0A0A] placeholder:text-slate-400 focus:outline-none dark:text-[#F5F5F5]"
                 />
                 <button
                   type="button"
                   onClick={() => setCommandPaletteOpen(false)}
-                  className="rounded px-1.5 py-0.5 font-mono text-[10px] text-slate-400 hover:bg-slate-100 dark:hover:bg-[#172030]"
+                  className="rounded px-1.5 py-0.5 font-mono text-[10px] text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1A1A1A]"
                 >
                   ESC
                 </button>
@@ -1054,7 +1082,7 @@ export function AppShell({
                           setCommandPaletteOpen(false);
                           setCommandQuery('');
                         }}
-                        className="flex items-center justify-between rounded-md px-2.5 py-2 text-left text-[#111827] hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#172030]"
+                        className="flex items-center justify-between rounded-md px-2.5 py-2 text-left text-[#0A0A0A] hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
                       >
                         <span className="truncate font-medium">{s.label}</span>
                         <span className="font-mono text-[10px] text-slate-400">{s.id}</span>
@@ -1077,9 +1105,9 @@ export function AppShell({
                           setCommandPaletteOpen(false);
                           setCommandQuery('');
                         }}
-                        className="flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left hover:bg-slate-100 dark:hover:bg-[#172030]"
+                        className="flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left hover:bg-slate-100 dark:hover:bg-[#1A1A1A]"
                       >
-                        <span className="font-medium text-[#111827] dark:text-[#F3F4F6]">{p.title}</span>
+                        <span className="font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">{p.title}</span>
                         <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
                           {p.code} · {p.vertical}
                         </span>
@@ -1104,7 +1132,7 @@ export function AppShell({
                               setCommandPaletteOpen(false);
                               setCommandQuery('');
                             }}
-                            className="block w-full truncate rounded-md px-2.5 py-1.5 text-left text-[#111827] hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#172030]"
+                            className="block w-full truncate rounded-md px-2.5 py-1.5 text-left text-[#0A0A0A] hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
                           >
                             {t.title} · {t.lifecycleState}
                           </button>
@@ -1125,7 +1153,7 @@ export function AppShell({
                               setCommandPaletteOpen(false);
                               setCommandQuery('');
                             }}
-                            className="block w-full truncate rounded-md px-2.5 py-1.5 text-left text-[#111827] hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#172030]"
+                            className="block w-full truncate rounded-md px-2.5 py-1.5 text-left text-[#0A0A0A] hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
                           >
                             {s.title} · {s.version}
                           </button>

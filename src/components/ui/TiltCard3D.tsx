@@ -56,7 +56,7 @@ export function TiltCard3D({
         }
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        className={`h-full rounded-lg border border-[#E2E5EA] bg-white p-4 transition-colors dark:border-[#1F2A3C] dark:bg-[#121824] dark:hover:border-[#2B3B54] ${className}`}
+        className={`h-full rounded-lg border border-[#E4E4E7] bg-white p-4 transition-colors dark:border-[#2A2A2A] dark:bg-[#111111] dark:hover:border-[#333333] ${className}`}
       >
         {children}
       </motion.div>

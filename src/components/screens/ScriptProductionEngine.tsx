@@ -686,7 +686,7 @@ export function ScriptProductionEngine({
               whileTap={{ scale: 0.97 }}
               type="button"
               onClick={() => onNavigate('provider-registry')}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs font-medium text-[#111827] hover:bg-slate-50 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-200 dark:hover:bg-[#1E293B]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs font-medium text-[#0A0A0A] hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-200 dark:hover:bg-[#222222]"
             >
               <Cpu className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
               <span>AI Model Connections</span>
@@ -721,7 +721,7 @@ export function ScriptProductionEngine({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.24, delay: idx * 0.05, ease: STUDIO_EASE }}
               whileHover={{ y: -3 }}
-              className="rounded-lg border border-[#E2E5EA] bg-[#F9FAFB] p-3.5 transition-shadow hover:shadow-md dark:border-[#1F2A3C] dark:bg-[#172030]/50"
+              className="rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-3.5 transition-shadow hover:shadow-md dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/50"
             >
               <div className="flex items-center justify-between">
                 <span className="font-mono text-xs font-bold text-amber-700 dark:text-amber-400">
@@ -731,10 +731,10 @@ export function ScriptProductionEngine({
                   {item.role}
                 </span>
               </div>
-              <div className="mt-1.5 text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+              <div className="mt-1.5 text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                 {item.who}
               </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-[#4B5563] dark:text-[#9CA3AF]">
+              <p className="mt-1 text-[11px] leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
                 {item.detail}
               </p>
             </motion.div>
@@ -769,16 +769,16 @@ export function ScriptProductionEngine({
                     className={`rounded-md p-2.5 ${
                       active
                         ? 'bg-blue-700 text-white dark:bg-blue-600'
-                        : 'bg-[#F4F5F7] text-blue-700 dark:bg-[#172030] dark:text-blue-400'
+                        : 'bg-[#F7F7F8] text-blue-700 dark:bg-[#1A1A1A] dark:text-blue-400'
                     }`}
                   >
                     <Icon className="h-5 w-5" />
                   </motion.div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                    <div className="text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                       {meta.label}
                     </div>
-                    <p className="mt-0.5 text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">
+                    <p className="mt-0.5 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                       {meta.simpleHelper}
                     </p>
                   </div>
@@ -800,9 +800,9 @@ export function ScriptProductionEngine({
         >
           <form onSubmit={handleGenerate} className="space-y-4 text-xs">
             {/* Step A: Pick Short / Medium / Long & Exact Duration */}
-            <div className="rounded-lg border border-[#E2E5EA] bg-[#F9FAFB] p-3.5 dark:border-[#1F2A3C] dark:bg-[#172030]/50">
+            <div className="rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-3.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/50">
               <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                <span className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                   <Clock className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                   <span>1. Pick Length & Exact Duration</span>
                 </span>
@@ -811,7 +811,7 @@ export function ScriptProductionEngine({
                 </span>
               </div>
 
-              <div className="mt-2.5 grid grid-cols-3 gap-1.5 rounded-md bg-slate-200/70 p-1 dark:bg-[#0B0F17]">
+              <div className="mt-2.5 grid grid-cols-3 gap-1.5 rounded-md bg-slate-200/70 p-1 dark:bg-[#0A0A0A]">
                 {LENGTH_TIERS.map((tier) => {
                   const active = lengthCategory === tier.id;
                   return (
@@ -825,7 +825,7 @@ export function ScriptProductionEngine({
                       className={`relative rounded px-2 py-2 text-center transition-colors ${
                         active
                           ? 'text-white'
-                          : 'text-[#4B5563] hover:text-[#111827] dark:text-slate-400 dark:hover:text-white'
+                          : 'text-[#52525B] hover:text-[#0A0A0A] dark:text-slate-400 dark:hover:text-white'
                       }`}
                     >
                       {active && (
@@ -842,8 +842,8 @@ export function ScriptProductionEngine({
                 })}
               </div>
 
-              <p className="mt-2 text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">
-                Best for: <span className="font-medium text-[#111827] dark:text-slate-200">{activeTier.bestFor}</span>
+              <p className="mt-2 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
+                Best for: <span className="font-medium text-[#0A0A0A] dark:text-slate-200">{activeTier.bestFor}</span>
               </p>
 
               {/* Quick Duration Chips */}
@@ -859,7 +859,7 @@ export function ScriptProductionEngine({
                       className={`rounded border px-2.5 py-1 font-mono text-[11px] transition-colors ${
                         active
                           ? 'border-amber-600 bg-amber-600 text-white'
-                          : 'border-[#E2E5EA] bg-white text-[#111827] hover:bg-slate-50 dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-slate-200'
+                          : 'border-[#E4E4E7] bg-white text-[#0A0A0A] hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-slate-200'
                       }`}
                     >
                       {preset.label}
@@ -872,7 +872,7 @@ export function ScriptProductionEngine({
               <div className="mt-3">
                 <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                   <span>Custom Duration Slider</span>
-                  <span className="font-mono font-semibold text-[#111827] dark:text-slate-200">
+                  <span className="font-mono font-semibold text-[#0A0A0A] dark:text-slate-200">
                     {durationSeconds < 90 ? `${durationSeconds} sec` : `${Math.round(durationSeconds / 60)} min`}
                   </span>
                 </div>
@@ -890,9 +890,9 @@ export function ScriptProductionEngine({
             </div>
 
             {/* Step B: 1-Tap AI Story Idea Suggestions */}
-            <div className="rounded-lg border border-[#E2E5EA] bg-[#F9FAFB] p-3.5 dark:border-[#1F2A3C] dark:bg-[#172030]/50">
+            <div className="rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-3.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/50">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                <span className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                   <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
                   <span>2. Need Ideas? Tap for Instant Suggestions</span>
                 </span>
@@ -919,7 +919,7 @@ export function ScriptProductionEngine({
                       setTitle(sp.title);
                       setSparkPrompt(sp.spark);
                     }}
-                    className="rounded border border-[#E2E5EA] bg-white px-2.5 py-1 text-[11px] font-medium text-blue-700 hover:bg-blue-50 dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-blue-400"
+                    className="rounded border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11px] font-medium text-blue-700 hover:bg-blue-50 dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-blue-400"
                   >
                     Quick Idea: {sp.label}
                   </motion.button>
@@ -949,17 +949,17 @@ export function ScriptProductionEngine({
                             setSelectedFlavours(sug.suggestedFlavours);
                           }
                         }}
-                        className="rounded-md border border-amber-300/70 bg-white p-2.5 text-left transition-colors hover:border-blue-500 dark:border-amber-700/50 dark:bg-[#121824]"
+                        className="rounded-md border border-amber-300/70 bg-white p-2.5 text-left transition-colors hover:border-blue-500 dark:border-amber-700/50 dark:bg-[#111111]"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                          <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                             {sug.title}
                           </span>
                           <span className="font-mono text-[10px] text-blue-700 dark:text-blue-400">
                             Click to Use
                           </span>
                         </div>
-                        <p className="mt-0.5 text-[11px] text-[#4B5563] dark:text-slate-300">
+                        <p className="mt-0.5 text-[11px] text-[#52525B] dark:text-slate-300">
                           {sug.spark}
                         </p>
                         <p className="mt-1 font-mono text-[10px] text-amber-700 dark:text-amber-400">
@@ -974,7 +974,7 @@ export function ScriptProductionEngine({
 
             {/* Step C: Story Flavours / Spices */}
             <div>
-              <label className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-slate-200">
+              <label className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-slate-200">
                 <Flame className="h-3.5 w-3.5 text-amber-500" />
                 <span>3. Spice Up Your Story (Tap Any Flavours)</span>
               </label>
@@ -992,7 +992,7 @@ export function ScriptProductionEngine({
                       className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
                         active
                           ? 'border-blue-700 bg-blue-700 text-white dark:border-blue-500 dark:bg-blue-600'
-                          : 'border-[#E2E5EA] bg-white text-[#4B5563] hover:bg-slate-50 dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-slate-300'
+                          : 'border-[#E4E4E7] bg-white text-[#52525B] hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-slate-300'
                       }`}
                     >
                       {active && <Check className="h-3 w-3" />}
@@ -1005,7 +1005,7 @@ export function ScriptProductionEngine({
 
             {/* Step D: Core Story Title & Simple Idea (Always Visible) */}
             <div>
-              <label className="block font-medium text-[#111827] dark:text-slate-200">
+              <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">
                 4. Story Title (In Simple Words)
               </label>
               <input
@@ -1013,12 +1013,12 @@ export function ScriptProductionEngine({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 required
-                className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+                className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
               />
             </div>
 
             <div>
-              <label className="block font-medium text-[#111827] dark:text-slate-200">
+              <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">
                 5. Tell Us Your Idea (Even 1 Simple Sentence Works!)
               </label>
               <textarea
@@ -1027,18 +1027,18 @@ export function ScriptProductionEngine({
                 onChange={(e) => setSparkPrompt(e.target.value)}
                 required
                 placeholder="Type what happens in your story, documentary, cartoon, or building tour..."
-                className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+                className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
               />
             </div>
 
             {/* Step E: Progressive Disclosure for Format, Folder, Mood & AI Engine */}
-            <div className="rounded-lg border border-[#E2E5EA] bg-[#F9FAFB] p-3.5 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
+            <div className="rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-3.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                  <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                     Auto Settings & AI Engine
                   </div>
-                  <div className="mt-0.5 truncate text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">
+                  <div className="mt-0.5 truncate text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                     {genreOrStyle} · {format} · AI:{' '}
                     {aiProviders.find((p) => p.id === providerId)?.name ?? 'Story Kitchen'}
                   </div>
@@ -1046,7 +1046,7 @@ export function ScriptProductionEngine({
                 <button
                   type="button"
                   onClick={() => setShowFineOptions((prev) => !prev)}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#E2E5EA] bg-white px-2.5 py-1.5 text-[11px] font-medium text-blue-700 hover:bg-slate-50 whitespace-nowrap dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-blue-400"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#E4E4E7] bg-white px-2.5 py-1.5 text-[11px] font-medium text-blue-700 hover:bg-slate-50 whitespace-nowrap dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-blue-400"
                 >
                   {showFineOptions ? (
                     <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1063,17 +1063,17 @@ export function ScriptProductionEngine({
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="mt-3 space-y-3 overflow-hidden border-t border-[#E2E5EA] pt-3 dark:border-[#1F2A3C]"
+                    className="mt-3 space-y-3 overflow-hidden border-t border-[#E4E4E7] pt-3 dark:border-[#2A2A2A]"
                   >
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
-                        <label className="block font-medium text-[#111827] dark:text-slate-200">
+                        <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">
                           Target Project Folder
                         </label>
                         <select
                           value={projectId}
                           onChange={(e) => setProjectId(e.target.value)}
-                          className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-2.5 py-2 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+                          className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-2.5 py-2 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
                         >
                           {targetOptions.map((p) => (
                             <option key={p.id} value={p.id}>
@@ -1083,13 +1083,13 @@ export function ScriptProductionEngine({
                         </select>
                       </div>
                       <div>
-                        <label className="block font-medium text-[#111827] dark:text-slate-200">
+                        <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">
                           Story Genre / Theme
                         </label>
                         <select
                           value={genreOrStyle}
                           onChange={(e) => setGenreOrStyle(e.target.value)}
-                          className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-2.5 py-2 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+                          className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-2.5 py-2 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
                         >
                           {cfg.genres.map((g) => (
                             <option key={g} value={g}>
@@ -1099,11 +1099,11 @@ export function ScriptProductionEngine({
                         </select>
                       </div>
                       <div>
-                        <label className="block font-medium text-[#111827] dark:text-slate-200">Format</label>
+                        <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">Format</label>
                         <select
                           value={format}
                           onChange={(e) => setFormat(e.target.value)}
-                          className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-2.5 py-2 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+                          className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-2.5 py-2 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
                         >
                           {cfg.formats.map((f) => (
                             <option key={f} value={f}>
@@ -1113,11 +1113,11 @@ export function ScriptProductionEngine({
                         </select>
                       </div>
                       <div>
-                        <label className="block font-medium text-[#111827] dark:text-slate-200">Mood & Voice</label>
+                        <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">Mood & Voice</label>
                         <select
                           value={tone}
                           onChange={(e) => setTone(e.target.value)}
-                          className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-2.5 py-2 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+                          className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-2.5 py-2 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
                         >
                           {cfg.tones.map((t) => (
                             <option key={t} value={t}>
@@ -1129,19 +1129,19 @@ export function ScriptProductionEngine({
                     </div>
 
                     <div>
-                      <label className="block font-medium text-[#111827] dark:text-slate-200">
+                      <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">
                         Script Direction & Research Lead Team
                       </label>
                       <input
                         type="text"
                         value={leadAgentTeam}
                         onChange={(e) => setLeadAgentTeam(e.target.value)}
-                        className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+                        className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
                       />
                     </div>
 
                     <div className="space-y-2 pt-1">
-                      <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-slate-200">
+                      <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-slate-200">
                         <Cpu className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                         <span>Choose AI Engine (OpenAI · Gemini · Claude · Custom)</span>
                       </div>
@@ -1157,14 +1157,14 @@ export function ScriptProductionEngine({
                               className={`flex w-full items-center justify-between rounded-md border px-3 py-2 text-left transition-colors ${
                                 selected
                                   ? 'border-blue-600 bg-blue-50/70 dark:border-blue-500 dark:bg-blue-950/35'
-                                  : 'border-[#E2E5EA] bg-white hover:bg-slate-50 dark:border-[#1F2A3C] dark:bg-[#121824]'
+                                  : 'border-[#E4E4E7] bg-white hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#111111]'
                               }`}
                             >
                               <div className="min-w-0 pr-2">
-                                <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                                <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                                   {prov.name}
                                 </div>
-                                <div className="truncate text-[10px] text-[#4B5563] dark:text-[#9CA3AF]">
+                                <div className="truncate text-[10px] text-[#52525B] dark:text-[#A1A1AA]">
                                   {prov.model} · {prov.strengthNote}
                                 </div>
                               </div>
@@ -1223,7 +1223,7 @@ export function ScriptProductionEngine({
               aria-label="Select cooked script package"
               value={activePackage?.id ?? ''}
               onChange={(e) => setSelectedPackageId(e.target.value)}
-              className="max-w-xs rounded-md border border-[#E2E5EA] bg-white px-2.5 py-1.5 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+              className="max-w-xs rounded-md border border-[#E4E4E7] bg-white px-2.5 py-1.5 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
             >
               {displayPackages.map((sp) => (
                 <option key={sp.id} value={sp.id}>
@@ -1245,14 +1245,14 @@ export function ScriptProductionEngine({
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2, ease: STUDIO_EASE }}
-                className="rounded-lg border border-[#E2E5EA] bg-[#F9FAFB] p-4 dark:border-[#1F2A3C] dark:bg-[#172030]/50"
+                className="rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-4 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/50"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <div className="font-mono text-[11px] text-amber-700 dark:text-amber-400">
                       {activePackage.projectTitle} · {activePackage.genreOrStyle} · {activePackage.targetLength}
                     </div>
-                    <h3 className="mt-1 text-base font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                    <h3 className="mt-1 text-base font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                       {activePackage.title}
                     </h3>
                   </div>
@@ -1270,25 +1270,25 @@ export function ScriptProductionEngine({
 
                 {/* Live 4-KPI Pipeline Pulse Row */}
                 <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  <div className="rounded border border-[#E2E5EA] bg-white p-2.5 dark:border-[#1F2A3C] dark:bg-[#121824]">
+                  <div className="rounded border border-[#E4E4E7] bg-white p-2.5 dark:border-[#2A2A2A] dark:bg-[#111111]">
                     <div className="text-[10px] text-slate-500 dark:text-slate-400">Viral Readiness</div>
-                    <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#111827] dark:text-white">
+                    <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#0A0A0A] dark:text-white">
                       {activePackage.viralCheck?.overallReadinessScore ?? 0}/100
                     </div>
                   </div>
-                  <div className="rounded border border-[#E2E5EA] bg-white p-2.5 dark:border-[#1F2A3C] dark:bg-[#121824]">
+                  <div className="rounded border border-[#E4E4E7] bg-white p-2.5 dark:border-[#2A2A2A] dark:bg-[#111111]">
                     <div className="text-[10px] text-slate-500 dark:text-slate-400">Script Approval</div>
                     <div className="mt-0.5 font-mono text-[11px] font-semibold text-blue-700 dark:text-blue-400">
                       {activePackage.viralCheck?.approvalStatus?.replace(/_/g, ' ') || 'pending'}
                     </div>
                   </div>
-                  <div className="rounded border border-[#E2E5EA] bg-white p-2.5 dark:border-[#1F2A3C] dark:bg-[#121824]">
+                  <div className="rounded border border-[#E4E4E7] bg-white p-2.5 dark:border-[#2A2A2A] dark:bg-[#111111]">
                     <div className="text-[10px] text-slate-500 dark:text-slate-400">Est. Shoot Cost</div>
                     <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
                       ${(activePackage.costEstimate?.finalEstimatedCostUsd ?? 0).toFixed(2)}
                     </div>
                   </div>
-                  <div className="rounded border border-[#E2E5EA] bg-white p-2.5 dark:border-[#1F2A3C] dark:bg-[#121824]">
+                  <div className="rounded border border-[#E4E4E7] bg-white p-2.5 dark:border-[#2A2A2A] dark:bg-[#111111]">
                     <div className="text-[10px] text-slate-500 dark:text-slate-400">Director Handover</div>
                     <div className="mt-0.5 font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                       {activePackage.directorTakeover?.takenOver ? 'ACTIVE' : 'Waiting Approval'}
@@ -1298,7 +1298,7 @@ export function ScriptProductionEngine({
               </motion.div>
 
               {/* Animated Gliding Tabs */}
-              <div className="flex flex-wrap gap-1 rounded-lg border border-[#E2E5EA] bg-[#F4F5F7] p-1 dark:border-[#1F2A3C] dark:bg-[#0B0F17]">
+              <div className="flex flex-wrap gap-1 rounded-lg border border-[#E4E4E7] bg-[#F7F7F8] p-1 dark:border-[#2A2A2A] dark:bg-[#0A0A0A]">
                 {(
                   [
                     { id: 'script', label: '01. Script & Research' },
@@ -1316,7 +1316,7 @@ export function ScriptProductionEngine({
                       className={`relative flex-1 rounded-md px-3 py-2 text-center text-xs font-medium whitespace-nowrap transition-colors ${
                         active
                           ? 'text-white'
-                          : 'text-[#4B5563] hover:text-[#111827] dark:text-slate-400 dark:hover:text-white'
+                          : 'text-[#52525B] hover:text-[#0A0A0A] dark:text-slate-400 dark:hover:text-white'
                       }`}
                     >
                       {active && (
@@ -1343,14 +1343,14 @@ export function ScriptProductionEngine({
                     transition={{ duration: 0.18, ease: STUDIO_EASE }}
                     className="space-y-4"
                   >
-                    <div className="rounded-lg border border-[#E2E5EA] p-4 dark:border-[#1F2A3C]">
+                    <div className="rounded-lg border border-[#E4E4E7] p-4 dark:border-[#2A2A2A]">
                       <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                         Directed by: {activePackage.leadAgentTeam}
                       </div>
-                      <p className="mt-2 text-sm font-medium text-[#111827] dark:text-slate-100">
+                      <p className="mt-2 text-sm font-medium text-[#0A0A0A] dark:text-slate-100">
                         “{activePackage.logline}”
                       </p>
-                      <p className="mt-1.5 leading-relaxed text-[#4B5563] dark:text-slate-300">
+                      <p className="mt-1.5 leading-relaxed text-[#52525B] dark:text-slate-300">
                         {activePackage.treatmentSummary}
                       </p>
                       {activePackage.flavoursApplied?.length > 0 && (
@@ -1366,12 +1366,12 @@ export function ScriptProductionEngine({
 
                     {/* Hooks & Alternate Titles */}
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                      <div className="rounded-lg border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C]">
-                        <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                      <div className="rounded-lg border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A]">
+                        <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                           <Sparkles className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                           <span>High-Retention Opening Hooks</span>
                         </div>
-                        <ul className="mt-2 space-y-1.5 text-[#4B5563] dark:text-slate-300">
+                        <ul className="mt-2 space-y-1.5 text-[#52525B] dark:text-slate-300">
                           {activePackage.ideaHooks.map((hk, i) => (
                             <li key={i}>
                               <span className="font-mono text-amber-700 dark:text-amber-400">0{i + 1}.</span> {hk}
@@ -1379,12 +1379,12 @@ export function ScriptProductionEngine({
                           ))}
                         </ul>
                       </div>
-                      <div className="rounded-lg border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C]">
-                        <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                      <div className="rounded-lg border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A]">
+                        <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                           <Clapperboard className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                           <span>Alternate Working Titles</span>
                         </div>
-                        <ul className="mt-2 space-y-1.5 text-[#4B5563] dark:text-slate-300">
+                        <ul className="mt-2 space-y-1.5 text-[#52525B] dark:text-slate-300">
                           {activePackage.alternateTitles.map((t, i) => (
                             <li key={i}>
                               <span className="font-mono text-[11px] text-slate-400">#{i + 1}</span> {t}
@@ -1396,12 +1396,12 @@ export function ScriptProductionEngine({
 
                     {/* Research Dossier */}
                     <div className="rounded-lg border border-blue-200/80 bg-blue-50/40 p-4 dark:border-blue-900/50 dark:bg-blue-950/20">
-                      <div className="flex items-center gap-1.5 font-semibold text-[#1E3A8A] dark:text-blue-300">
+                      <div className="flex items-center gap-1.5 font-semibold text-[#00268A] dark:text-blue-300">
                         <BookOpen className="h-4 w-4" />
                         <span>Smart Research Team Dossier & Brain Knowledge Applied</span>
                       </div>
                       <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <ul className="space-y-1.5 text-[#374151] dark:text-slate-300">
+                        <ul className="space-y-1.5 text-[#3F3F46] dark:text-slate-300">
                           {activePackage.researchDossier.researchInsights.map((ins, i) => (
                             <li key={i}>• {ins}</li>
                           ))}
@@ -1412,7 +1412,7 @@ export function ScriptProductionEngine({
                               <li key={i}>{kn}</li>
                             ))}
                           </ul>
-                          <ul className="space-y-1 text-[11px] text-[#4B5563] dark:text-slate-300">
+                          <ul className="space-y-1 text-[11px] text-[#52525B] dark:text-slate-300">
                             {activePackage.researchDossier.verificationChecklist.map((chk, i) => (
                               <li key={i} className="flex items-start gap-1.5">
                                 <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -1429,12 +1429,12 @@ export function ScriptProductionEngine({
                       {activePackage.beatSheet.map((b, i) => (
                         <div
                           key={i}
-                          className="rounded border border-[#E2E5EA] p-3 dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                          className="rounded border border-[#E4E4E7] p-3 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                         >
                           <div className="font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                             {b.act}
                           </div>
-                          <p className="mt-1 text-[#111827] dark:text-slate-200">{b.beat}</p>
+                          <p className="mt-1 text-[#0A0A0A] dark:text-slate-200">{b.beat}</p>
                           <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                             Direction: {b.directorNote}
                           </p>
@@ -1445,7 +1445,7 @@ export function ScriptProductionEngine({
                     {/* Scenes + Storyboard & Voice Prompts */}
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                        <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                           Formatted Script Scenes ({activePackage.scenes.length})
                         </span>
                         <motion.button
@@ -1465,9 +1465,9 @@ export function ScriptProductionEngine({
                           initial={{ opacity: 0, y: 8 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: idx * 0.04 }}
-                          className="rounded-lg border border-[#E2E5EA] p-4 dark:border-[#1F2A3C] dark:bg-[#0B0F17]/60"
+                          className="rounded-lg border border-[#E4E4E7] p-4 dark:border-[#2A2A2A] dark:bg-[#0A0A0A]/60"
                         >
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E5EA]/70 pb-2 dark:border-[#1F2A3C]">
+                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E4E7]/70 pb-2 dark:border-[#2A2A2A]">
                             <span className="font-mono font-semibold text-amber-700 dark:text-amber-400">
                               {sc.sceneHeading}
                             </span>
@@ -1475,20 +1475,20 @@ export function ScriptProductionEngine({
                               {sc.contextTag}
                             </span>
                           </div>
-                          <p className="mt-2 italic text-[#4B5563] dark:text-slate-300">
+                          <p className="mt-2 italic text-[#52525B] dark:text-slate-300">
                             [Direction] {sc.visualOrDirectionCue}
                           </p>
-                          <div className="mt-2.5 rounded border border-[#E2E5EA] bg-white p-3 dark:border-[#1F2A3C] dark:bg-[#121824]">
+                          <div className="mt-2.5 rounded border border-[#E4E4E7] bg-white p-3 dark:border-[#2A2A2A] dark:bg-[#111111]">
                             <div className="font-mono text-[11px] font-semibold text-blue-700 dark:text-blue-400">
                               {sc.speakerOrCharacter}
                             </div>
-                            <p className="mt-1 text-sm text-[#111827] dark:text-[#F3F4F6]">
+                            <p className="mt-1 text-sm text-[#0A0A0A] dark:text-[#F5F5F5]">
                               {sc.dialogueOrNarration}
                             </p>
                           </div>
 
                           <div className="mt-2.5 grid grid-cols-1 gap-2.5 md:grid-cols-2">
-                            <div className="rounded border border-[#E2E5EA] bg-[#F9FAFB] p-2.5 dark:border-[#1F2A3C] dark:bg-[#172030]/60">
+                            <div className="rounded border border-[#E4E4E7] bg-[#FAFAFA] p-2.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/60">
                               <div className="flex items-center justify-between">
                                 <span className="font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">
                                   AI Video / Storyboard Prompt
@@ -1511,16 +1511,16 @@ export function ScriptProductionEngine({
                                   )}
                                 </button>
                               </div>
-                              <p className="mt-1 text-[11px] text-[#374151] dark:text-slate-300">
+                              <p className="mt-1 text-[11px] text-[#3F3F46] dark:text-slate-300">
                                 {sc.videoGenerationPrompt}
                               </p>
                             </div>
-                            <div className="rounded border border-[#E2E5EA] bg-[#F9FAFB] p-2.5 dark:border-[#1F2A3C] dark:bg-[#172030]/60">
+                            <div className="rounded border border-[#E4E4E7] bg-[#FAFAFA] p-2.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/60">
                               <div className="flex items-center gap-1 font-mono text-[10px] font-semibold text-slate-500 dark:text-slate-400">
                                 <Mic className="h-3 w-3" />
                                 <span>Voice / TTS Direction Cue</span>
                               </div>
-                              <p className="mt-1 text-[11px] text-[#374151] dark:text-slate-300">
+                              <p className="mt-1 text-[11px] text-[#3F3F46] dark:text-slate-300">
                                 {sc.voiceoverDirection}
                               </p>
                             </div>
@@ -1545,7 +1545,7 @@ export function ScriptProductionEngine({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300/70 bg-amber-50/50 p-4 dark:border-amber-800/50 dark:bg-amber-950/20">
                       <div>
-                        <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                        <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                           <Flame className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                           <span>
                             Viral & Retention Engine Diagnostic:{' '}
@@ -1554,7 +1554,7 @@ export function ScriptProductionEngine({
                             </span>
                           </span>
                         </div>
-                        <p className="mt-1 text-[#4B5563] dark:text-slate-300">
+                        <p className="mt-1 text-[#52525B] dark:text-slate-300">
                           {activePackage.viralCheck.verdictSummary}
                         </p>
                       </div>
@@ -1581,10 +1581,10 @@ export function ScriptProductionEngine({
                       ].map(([label, score]) => (
                         <div
                           key={String(label)}
-                          className="rounded border border-[#E2E5EA] p-3 dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                          className="rounded border border-[#E4E4E7] p-3 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-medium text-[#111827] dark:text-slate-200">{label}</span>
+                            <span className="font-medium text-[#0A0A0A] dark:text-slate-200">{label}</span>
                             <span className="font-mono font-semibold tabular-nums">{score}/100</span>
                           </div>
                           <AnimatedProgressBar pct={Number(score)} className="mt-1.5" />
@@ -1595,7 +1595,7 @@ export function ScriptProductionEngine({
                     {/* Engine Suggestions Awaiting Approval -> Fine Tune */}
                     <div className="rounded-lg border border-blue-200 bg-blue-50/40 p-4 dark:border-blue-900/50 dark:bg-blue-950/20">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                        <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                           Engine Improvement Suggestions — Your Approval Required to Fine-Tune
                         </div>
                         <StatusText
@@ -1615,7 +1615,7 @@ export function ScriptProductionEngine({
                           return (
                             <label
                               key={sug.id}
-                              className="flex cursor-pointer items-start gap-2.5 rounded-md border border-[#E2E5EA] bg-white p-3 transition-colors hover:border-blue-400 dark:border-[#1F2A3C] dark:bg-[#121824]"
+                              className="flex cursor-pointer items-start gap-2.5 rounded-md border border-[#E4E4E7] bg-white p-3 transition-colors hover:border-blue-400 dark:border-[#2A2A2A] dark:bg-[#111111]"
                             >
                               <input
                                 type="checkbox"
@@ -1631,14 +1631,14 @@ export function ScriptProductionEngine({
                               />
                               <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                                  <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                                     {sug.title}
                                   </span>
                                   <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
                                     {sug.projectedLiftNote}
                                   </span>
                                 </div>
-                                <p className="mt-0.5 text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">
+                                <p className="mt-0.5 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                                   {sug.suggestion}
                                 </p>
                               </div>
@@ -1648,7 +1648,7 @@ export function ScriptProductionEngine({
                       </div>
 
                       <div className="mt-3">
-                        <label className="block font-medium text-[#111827] dark:text-slate-200">
+                        <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">
                           Optional Fine-Tune Wish (Tell the Engine Anything Extra)
                         </label>
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -1661,7 +1661,7 @@ export function ScriptProductionEngine({
                               key={wish}
                               type="button"
                               onClick={() => setCustomFineTuneNote(wish)}
-                              className="rounded border border-[#E2E5EA] bg-white px-2 py-1 text-[11px] text-blue-700 hover:bg-blue-50 dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-blue-400"
+                              className="rounded border border-[#E4E4E7] bg-white px-2 py-1 text-[11px] text-blue-700 hover:bg-blue-50 dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-blue-400"
                             >
                               + {wish}
                             </button>
@@ -1672,7 +1672,7 @@ export function ScriptProductionEngine({
                           value={customFineTuneNote}
                           onChange={(e) => setCustomFineTuneNote(e.target.value)}
                           placeholder="e.g., Make dialogue punchier and heighten mystery..."
-                          className="mt-2 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+                          className="mt-2 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
                         />
                       </div>
 
@@ -1697,7 +1697,7 @@ export function ScriptProductionEngine({
                           type="button"
                           disabled={fineTuning}
                           onClick={() => handleApproveAndFineTune(true)}
-                          className="rounded-md border border-[#E2E5EA] bg-white px-3.5 py-2 font-medium text-[#111827] hover:bg-slate-50 dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-slate-200"
+                          className="rounded-md border border-[#E4E4E7] bg-white px-3.5 py-2 font-medium text-[#0A0A0A] hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-slate-200"
                         >
                           Approve As-Is & Skip to Costing
                         </motion.button>
@@ -1715,13 +1715,13 @@ export function ScriptProductionEngine({
                     transition={{ duration: 0.18, ease: STUDIO_EASE }}
                     className="space-y-4"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2E5EA] bg-[#F9FAFB] p-4 dark:border-[#1F2A3C] dark:bg-[#172030]/50">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-4 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/50">
                       <div>
-                        <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                        <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                           <DollarSign className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                           <span>Costing Controller Estimate (DEMO Ledger)</span>
                         </div>
-                        <p className="mt-0.5 text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">
+                        <p className="mt-0.5 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                           {activePackage.costEstimate.estimatorAgent} · Project Remaining Cap:{' '}
                           <span className="font-mono font-semibold tabular-nums">
                             ${activePackage.costEstimate.projectRemainingBudgetUsd.toFixed(2)}
@@ -1733,7 +1733,7 @@ export function ScriptProductionEngine({
                         type="button"
                         onClick={handleRefreshCost}
                         disabled={estimatingCost}
-                        className="rounded-md border border-[#E2E5EA] bg-white px-3 py-1.5 font-medium text-[#111827] hover:bg-slate-50 dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-slate-200"
+                        className="rounded-md border border-[#E4E4E7] bg-white px-3 py-1.5 font-medium text-[#0A0A0A] hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-slate-200"
                       >
                         {estimatingCost ? 'Calculating…' : 'Recalculate Cost'}
                       </motion.button>
@@ -1741,13 +1741,13 @@ export function ScriptProductionEngine({
 
                     {/* Budget Summary Numbers */}
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <div className="rounded-lg border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C]">
+                      <div className="rounded-lg border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A]">
                         <div className="text-[11px] text-slate-500">Original Estimate</div>
                         <div className="mt-1 font-mono text-xl font-bold tabular-nums">
                           ${activePackage.costEstimate.baseCostUsd.toFixed(2)}
                         </div>
                       </div>
-                      <div className="rounded-lg border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C]">
+                      <div className="rounded-lg border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A]">
                         <div className="text-[11px] text-emerald-700 dark:text-emerald-400">
                           Cost Savings Applied
                         </div>
@@ -1755,7 +1755,7 @@ export function ScriptProductionEngine({
                           -${activePackage.costEstimate.appliedSavingsUsd.toFixed(2)}
                         </div>
                       </div>
-                      <div className="rounded-lg border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C]">
+                      <div className="rounded-lg border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A]">
                         <div className="text-[11px] text-slate-500">Net Est. Cost to Produce</div>
                         <div className="mt-1 font-mono text-xl font-bold tabular-nums text-blue-700 dark:text-blue-400">
                           ${activePackage.costEstimate.finalEstimatedCostUsd.toFixed(2)}
@@ -1774,15 +1774,15 @@ export function ScriptProductionEngine({
                     </div>
 
                     {/* Itemized Cost Breakdown */}
-                    <div className="rounded-lg border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C]">
-                      <div className="mb-2 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                    <div className="rounded-lg border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A]">
+                      <div className="mb-2 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                         Itemized Pre-Shoot Production Cost Breakdown
                       </div>
-                      <div className="divide-y divide-[#E2E5EA]/70 dark:divide-[#1F2A3C]">
+                      <div className="divide-y divide-[#E4E4E7]/70 dark:divide-[#2A2A2A]">
                         {activePackage.costEstimate.lineItems.map((item) => (
                           <div key={item.category} className="flex items-center justify-between py-2">
                             <div>
-                              <div className="font-medium text-[#111827] dark:text-slate-200">
+                              <div className="font-medium text-[#0A0A0A] dark:text-slate-200">
                                 {item.category}
                               </div>
                               <div className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -1812,19 +1812,19 @@ export function ScriptProductionEngine({
                             onClick={() => onToggleCostSaving(activePackage.id, sav.id)}
                             className={`rounded-md border p-3 text-left transition-colors ${
                               sav.applied
-                                ? 'border-emerald-600 bg-white ring-1 ring-emerald-500 dark:bg-[#121824]'
-                                : 'border-[#E2E5EA] bg-white hover:border-emerald-400 dark:border-[#1F2A3C] dark:bg-[#121824]'
+                                ? 'border-emerald-600 bg-white ring-1 ring-emerald-500 dark:bg-[#111111]'
+                                : 'border-[#E4E4E7] bg-white hover:border-emerald-400 dark:border-[#2A2A2A] dark:bg-[#111111]'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                              <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                                 {sav.title}
                               </span>
                               <span className="font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
                                 -${sav.estimatedSavingsUsd.toFixed(2)}
                               </span>
                             </div>
-                            <p className="mt-1 text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">
+                            <p className="mt-1 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                               {sav.description}
                             </p>
                             <div className="mt-1.5 flex items-center justify-between text-[10px]">
@@ -1874,7 +1874,7 @@ export function ScriptProductionEngine({
                           <div className="font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                             {activePackage.directorTakeover.directorAgent}
                           </div>
-                          <h3 className="mt-1 text-base font-bold text-[#111827] dark:text-[#F3F4F6]">
+                          <h3 className="mt-1 text-base font-bold text-[#0A0A0A] dark:text-[#F5F5F5]">
                             {activePackage.directorTakeover.takenOver
                               ? 'Approved! Autonomous Director Has Taken Charge'
                               : 'Ready for Your Final Approval — Director Standing By'}
@@ -1886,7 +1886,7 @@ export function ScriptProductionEngine({
                         />
                       </div>
 
-                      <p className="mt-2 text-xs text-[#374151] dark:text-slate-300">
+                      <p className="mt-2 text-xs text-[#3F3F46] dark:text-slate-300">
                         {activePackage.directorTakeover.assignedUnitSummary}
                       </p>
 
@@ -1910,10 +1910,10 @@ export function ScriptProductionEngine({
                         </div>
                       ) : (
                         <div className="mt-4 space-y-3 border-t border-emerald-200/70 pt-3 dark:border-emerald-900/50">
-                          <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                          <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                             What Happens Next (Dispatched Live by Director):
                           </div>
-                          <ul className="space-y-1.5 text-xs text-[#374151] dark:text-slate-200">
+                          <ul className="space-y-1.5 text-xs text-[#3F3F46] dark:text-slate-200">
                             {activePackage.directorTakeover.nextActions.map((act, i) => (
                               <li key={i} className="flex items-center gap-2">
                                 <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
@@ -1932,7 +1932,7 @@ export function ScriptProductionEngine({
                             <button
                               type="button"
                               onClick={() => onNavigate('team-tasks')}
-                              className="rounded-md border border-[#E2E5EA] bg-white px-3.5 py-2 text-xs font-medium text-[#111827] hover:bg-slate-50 dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-slate-200"
+                              className="rounded-md border border-[#E4E4E7] bg-white px-3.5 py-2 text-xs font-medium text-[#0A0A0A] hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-slate-200"
                             >
                               Open Dispatched Tasks Queue
                             </button>
@@ -1956,33 +1956,33 @@ export function ScriptProductionEngine({
       >
         <form onSubmit={handleAddScene} className="grid grid-cols-1 gap-3 text-xs md:grid-cols-12">
           <div className="md:col-span-4">
-            <label className="block font-medium text-[#111827] dark:text-slate-200">Scene Heading</label>
+            <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">Scene Heading</label>
             <input
               type="text"
               value={manualHeading}
               onChange={(e) => setManualHeading(e.target.value)}
               required
-              className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+              className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
             />
           </div>
           <div className="md:col-span-4">
-            <label className="block font-medium text-[#111827] dark:text-slate-200">Who Is Speaking</label>
+            <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">Who Is Speaking</label>
             <input
               type="text"
               value={manualSpeaker}
               onChange={(e) => setManualSpeaker(e.target.value)}
               required
-              className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+              className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
             />
           </div>
           <div className="md:col-span-4">
-            <label className="block font-medium text-[#111827] dark:text-slate-200">Line Type</label>
+            <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">Line Type</label>
             <select
               value={manualTag}
               onChange={(e) =>
                 setManualTag(e.target.value as 'dialogue' | 'narration' | 'evidence_quote')
               }
-              className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+              className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
             >
               <option value="dialogue">Character Dialogue</option>
               <option value="narration">Narrator / Action Cue</option>
@@ -1990,33 +1990,33 @@ export function ScriptProductionEngine({
             </select>
           </div>
           <div className="md:col-span-6">
-            <label className="block font-medium text-[#111827] dark:text-slate-200">Camera & Visual Hint</label>
+            <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">Camera & Visual Hint</label>
             <input
               type="text"
               value={manualCue}
               onChange={(e) => setManualCue(e.target.value)}
-              className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+              className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
             />
           </div>
           <div className="md:col-span-6">
-            <label className="block font-medium text-[#111827] dark:text-slate-200">AI Video Prompt (Optional)</label>
+            <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">AI Video Prompt (Optional)</label>
             <input
               type="text"
               value={manualVideoPrompt}
               onChange={(e) => setManualVideoPrompt(e.target.value)}
               placeholder="Camera movement, mood, lighting prompt..."
-              className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+              className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
             />
           </div>
           <div className="md:col-span-9">
-            <label className="block font-medium text-[#111827] dark:text-slate-200">What Happens or Gets Said</label>
+            <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">What Happens or Gets Said</label>
             <input
               type="text"
               value={manualLine}
               onChange={(e) => setManualLine(e.target.value)}
               required
               placeholder="Write dialogue, action, or verified quote..."
-              className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+              className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
             />
           </div>
           <div className="flex items-end md:col-span-3">
@@ -2024,7 +2024,7 @@ export function ScriptProductionEngine({
               whileTap={{ scale: 0.97 }}
               type="submit"
               disabled={savingScene}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-[#111827] px-3 py-2 font-medium text-white hover:bg-slate-800 disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-[#0A0A0A] px-3 py-2 font-medium text-white hover:bg-slate-800 disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>{savingScene ? 'Saving…' : 'Add Scene to Script'}</span>

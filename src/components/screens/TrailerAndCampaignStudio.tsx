@@ -140,13 +140,13 @@ export function TrailerAndCampaignStudio({
           maturity="Implemented (Demo)"
           actions={
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1 rounded-md bg-slate-100 p-1 dark:bg-[#172030]">
+              <div className="flex items-center gap-1 rounded-md bg-slate-100 p-1 dark:bg-[#1A1A1A]">
                 <button
                   type="button"
                   onClick={() => setCampaignView('kanban')}
                   className={`inline-flex items-center gap-1.5 rounded px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                     campaignView === 'kanban'
-                      ? 'bg-white text-[#111827] shadow-sm dark:bg-[#121824] dark:text-white'
+                      ? 'bg-white text-[#0A0A0A] shadow-sm dark:bg-[#111111] dark:text-white'
                       : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
@@ -158,7 +158,7 @@ export function TrailerAndCampaignStudio({
                   onClick={() => setCampaignView('calendar')}
                   className={`inline-flex items-center gap-1.5 rounded px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                     campaignView === 'calendar'
-                      ? 'bg-white text-[#111827] shadow-sm dark:bg-[#121824] dark:text-white'
+                      ? 'bg-white text-[#0A0A0A] shadow-sm dark:bg-[#111111] dark:text-white'
                       : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
@@ -178,36 +178,36 @@ export function TrailerAndCampaignStudio({
         />
 
         {/* Safeguard Notice */}
-        <div className="rounded-lg border border-[#E2E5EA] bg-white px-4 py-3 text-xs text-[#4B5563] dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-[#9CA3AF]">
-          <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">Campaign Governance Safeguard:</span>{' '}
+        <div className="rounded-lg border border-[#E4E4E7] bg-white px-4 py-3 text-xs text-[#52525B] dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-[#A1A1AA]">
+          <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">Campaign Governance Safeguard:</span>{' '}
           Stage 4 supporting promos accept <strong>genuine behind-the-scenes material only</strong> (never fabricate BTS footage). External publishing is never implied automatically—approved packs hand off to the Content Team. No guaranteed views, virality, growth, or revenue.
         </div>
 
         {/* Summary Strip */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
           <SectionCard>
-            <div className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">Target Premiere Date</div>
-            <div className="mt-1 font-mono text-xl font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">
+            <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Target Premiere Date</div>
+            <div className="mt-1 font-mono text-xl font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">
               2027-02-14
             </div>
             <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Lagos Midnight Express</div>
           </SectionCard>
           <SectionCard>
-            <div className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">Campaign Stages</div>
-            <div className="mt-1 font-mono text-xl font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">
+            <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Campaign Stages</div>
+            <div className="mt-1 font-mono text-xl font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">
               {workspace.campaignItems.length} / 7
             </div>
             <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Mystery teaser to post-release</div>
           </SectionCard>
           <SectionCard>
-            <div className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">Content-Team Ready</div>
+            <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Content-Team Ready</div>
             <div className="mt-1 font-mono text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
               {readyCount}
             </div>
             <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Approved & packaged</div>
           </SectionCard>
           <SectionCard>
-            <div className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">Missing Asset Alerts</div>
+            <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Missing Asset Alerts</div>
             <div className="mt-1 font-mono text-xl font-semibold tabular-nums text-amber-700 dark:text-amber-400">
               {missingCount}
             </div>
@@ -229,7 +229,7 @@ export function TrailerAndCampaignStudio({
                     {items.map((item) => (
                       <div
                         key={item.id}
-                        className="rounded-md border border-[#E2E5EA] p-3.5 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                        className="rounded-md border border-[#E4E4E7] p-3.5 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
@@ -252,10 +252,10 @@ export function TrailerAndCampaignStudio({
                             }
                           />
                         </div>
-                        <h3 className="mt-1.5 text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                        <h3 className="mt-1.5 text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                           {item.title}
                         </h3>
-                        <p className="mt-1 text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">
+                        <p className="mt-1 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                           Owner: {item.owner} · Languages: {item.languageVariants.join(', ')}
                         </p>
                         <div className="mt-2 space-y-1 text-[11px] text-slate-600 dark:text-slate-300">
@@ -275,7 +275,7 @@ export function TrailerAndCampaignStudio({
                         <div className="mt-2 text-[11px] italic text-slate-500 dark:text-slate-400">
                           {item.genuineMaterialOnlyNote}
                         </div>
-                        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E2E5EA]/70 pt-2.5 dark:border-[#1F2A3C]">
+                        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E4E4E7]/70 pt-2.5 dark:border-[#2A2A2A]">
                           {item.approvalStatus !== 'approved' && (
                             <button
                               type="button"
@@ -310,7 +310,7 @@ export function TrailerAndCampaignStudio({
                                   setBusyId(null);
                                 }
                               }}
-                              className="rounded border border-[#E2E5EA] px-2.5 py-1 text-[11px] font-medium text-[#111827] hover:bg-slate-50 dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#172030]"
+                              className="rounded border border-[#E4E4E7] px-2.5 py-1 text-[11px] font-medium text-[#0A0A0A] hover:bg-slate-50 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
                             >
                               Deliver to Content Team
                             </button>
@@ -339,7 +339,7 @@ export function TrailerAndCampaignStudio({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E2E5EA] text-[#4B5563] dark:border-[#1F2A3C] dark:text-[#9CA3AF]">
+                  <tr className="border-b border-[#E4E4E7] text-[#52525B] dark:border-[#2A2A2A] dark:text-[#A1A1AA]">
                     <th className="py-2 pr-4 font-medium">Planned Date</th>
                     <th className="py-2 pr-4 font-medium">Stage & Deliverable</th>
                     <th className="py-2 pr-4 font-medium">Channels & Languages</th>
@@ -348,21 +348,21 @@ export function TrailerAndCampaignStudio({
                     <th className="py-2 text-right font-medium">Gate Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E5EA]/70 dark:divide-[#1F2A3C]">
+                <tbody className="divide-y divide-[#E4E4E7]/70 dark:divide-[#2A2A2A]">
                   {workspace.campaignItems.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-[#172030]/40">
-                      <td className="py-3 pr-4 font-mono tabular-nums text-[#111827] dark:text-slate-200">
+                    <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-[#1A1A1A]/40">
+                      <td className="py-3 pr-4 font-mono tabular-nums text-[#0A0A0A] dark:text-slate-200">
                         {item.plannedDate}
                       </td>
                       <td className="py-3 pr-4">
-                        <div className="font-medium text-[#111827] dark:text-[#F3F4F6]">{item.title}</div>
+                        <div className="font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">{item.title}</div>
                         <div className="text-[11px] text-slate-500 dark:text-slate-400">{item.stage}</div>
                       </td>
-                      <td className="py-3 pr-4 text-[#4B5563] dark:text-[#9CA3AF]">
+                      <td className="py-3 pr-4 text-[#52525B] dark:text-[#A1A1AA]">
                         <div>{item.channel}</div>
                         <div className="text-[11px]">{item.languageVariants.join(' · ')}</div>
                       </td>
-                      <td className="py-3 pr-4 text-[#4B5563] dark:text-[#9CA3AF]">{item.owner}</td>
+                      <td className="py-3 pr-4 text-[#52525B] dark:text-[#A1A1AA]">{item.owner}</td>
                       <td className="py-3 pr-4">
                         <StatusText
                           tone={
@@ -426,7 +426,7 @@ export function TrailerAndCampaignStudio({
                 setConfirmPublishReady(false);
                 setLifecycleError(null);
               }}
-              className="rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs font-medium text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+              className="rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs font-medium text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
             >
               {workspace.trailerCuts.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -437,7 +437,7 @@ export function TrailerAndCampaignStudio({
             <button
               type="button"
               onClick={() => onNavigate('production-campaign')}
-              className="rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs font-medium text-[#111827] hover:bg-slate-50 whitespace-nowrap dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-200 dark:hover:bg-[#1E293B]"
+              className="rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs font-medium text-[#0A0A0A] hover:bg-slate-50 whitespace-nowrap dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-200 dark:hover:bg-[#222222]"
             >
               Anticipation Campaign
             </button>
@@ -450,8 +450,8 @@ export function TrailerAndCampaignStudio({
           {/* SITE Telemetry & Resolution Honesty Strip */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <SectionCard>
-              <div className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">Trailer Lifecycle State</div>
-              <div className="mt-1.5 text-base font-semibold text-[#111827] dark:text-[#F3F4F6]">
+              <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Trailer Lifecycle State</div>
+              <div className="mt-1.5 text-base font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                 {selectedTrailer.lifecycleState}
               </div>
               <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
@@ -459,9 +459,9 @@ export function TrailerAndCampaignStudio({
               </div>
             </SectionCard>
             <SectionCard>
-              <div className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">Output & Source Resolution</div>
+              <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Output & Source Resolution</div>
               <div className="mt-1.5 flex items-baseline gap-2">
-                <span className="font-mono text-lg font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                <span className="font-mono text-lg font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                   {selectedTrailer.targetResolution}
                 </span>
                 <span className="text-[11px] text-emerald-700 dark:text-emerald-400">
@@ -473,8 +473,8 @@ export function TrailerAndCampaignStudio({
               </div>
             </SectionCard>
             <SectionCard>
-              <div className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">Assembled Cut Timing</div>
-              <div className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">
+              <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Assembled Cut Timing</div>
+              <div className="mt-1.5 font-mono text-lg font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">
                 {totalSelectedDuration}s ({includedMoments.length}/{selectedTrailer.moments.length} moments)
               </div>
               <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
@@ -482,7 +482,7 @@ export function TrailerAndCampaignStudio({
               </div>
             </SectionCard>
             <SectionCard>
-              <div className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">Audio & Rights Readiness</div>
+              <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Audio & Rights Readiness</div>
               <div className="mt-1.5 flex items-center gap-2">
                 <StatusText
                   tone={
@@ -495,7 +495,7 @@ export function TrailerAndCampaignStudio({
                   label={`Rights ${selectedTrailer.rightsState}`}
                 />
                 <span className="text-slate-300 dark:text-slate-700">·</span>
-                <span className="font-mono text-xs tabular-nums text-[#111827] dark:text-slate-200">
+                <span className="font-mono text-xs tabular-nums text-[#0A0A0A] dark:text-slate-200">
                   {selectedTrailer.loudnessLufs} LUFS
                 </span>
               </div>
@@ -506,7 +506,7 @@ export function TrailerAndCampaignStudio({
           </div>
 
           {/* 14-Section SITE Navigation Tabs */}
-          <div className="flex flex-wrap gap-1.5 border-b border-[#E2E5EA] pb-3 dark:border-[#1F2A3C]">
+          <div className="flex flex-wrap gap-1.5 border-b border-[#E4E4E7] pb-3 dark:border-[#2A2A2A]">
             {TRAILER_SECTIONS.map((sec) => {
               const active = activeSection === sec;
               return (
@@ -517,7 +517,7 @@ export function TrailerAndCampaignStudio({
                   className={`relative rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                     active
                       ? 'bg-blue-700 text-white dark:bg-blue-600'
-                      : 'border border-[#E2E5EA] bg-white text-slate-700 hover:bg-slate-50 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-300 dark:hover:bg-[#1E293B]'
+                      : 'border border-[#E4E4E7] bg-white text-slate-700 hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-300 dark:hover:bg-[#222222]'
                   }`}
                 >
                   {sec}
@@ -544,12 +544,12 @@ export function TrailerAndCampaignStudio({
                         className={`rounded-md border p-4 text-xs transition-colors ${
                           moment.includedInCut
                             ? 'border-blue-300 bg-blue-50/40 dark:border-blue-800/60 dark:bg-blue-950/20'
-                            : 'border-[#E2E5EA] dark:border-[#1F2A3C]'
+                            : 'border-[#E4E4E7] dark:border-[#2A2A2A]'
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                            <span className="font-mono font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                               #{moment.sequenceOrder} · {moment.sourceTimecode}
                             </span>
                             <span className="text-slate-300 dark:text-slate-700">·</span>
@@ -586,7 +586,7 @@ export function TrailerAndCampaignStudio({
                               className={`rounded px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap ${
                                 moment.includedInCut
                                   ? 'bg-blue-700 text-white hover:bg-blue-800 dark:bg-blue-600'
-                                  : 'border border-[#E2E5EA] bg-white text-slate-700 hover:bg-slate-50 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-200'
+                                  : 'border border-[#E4E4E7] bg-white text-slate-700 hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-200'
                               }`}
                             >
                               {moment.includedInCut ? 'Included in Cut' : 'Include Moment'}
@@ -594,10 +594,10 @@ export function TrailerAndCampaignStudio({
                           </div>
                         </div>
 
-                        <div className="mt-2 font-medium text-[#111827] dark:text-[#F3F4F6]">
+                        <div className="mt-2 font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
                           {moment.sourceSceneRef} ({moment.sourceAssetVersion}) · {moment.durationSec}s
                         </div>
-                        <p className="mt-1 text-[#4B5563] dark:text-[#9CA3AF]">{moment.description}</p>
+                        <p className="mt-1 text-[#52525B] dark:text-[#A1A1AA]">{moment.description}</p>
                         <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
                           <span>Spoiler Risk: {moment.spoilerRisk}</span>
                           <span aria-hidden="true">·</span>
@@ -617,7 +617,7 @@ export function TrailerAndCampaignStudio({
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[620px] text-left text-xs">
                       <thead>
-                        <tr className="border-b border-[#E2E5EA] text-[#4B5563] dark:border-[#1F2A3C] dark:text-[#9CA3AF]">
+                        <tr className="border-b border-[#E4E4E7] text-[#52525B] dark:border-[#2A2A2A] dark:text-[#A1A1AA]">
                           <th className="py-2 pr-3 font-medium">Platform</th>
                           <th className="py-2 pr-3 font-medium">Aspect & Resolution</th>
                           <th className="py-2 pr-3 font-medium">Duration</th>
@@ -625,10 +625,10 @@ export function TrailerAndCampaignStudio({
                           <th className="py-2 font-medium">Verified CTA Copy</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E2E5EA]/70 dark:divide-[#1F2A3C]">
+                      <tbody className="divide-y divide-[#E4E4E7]/70 dark:divide-[#2A2A2A]">
                         {selectedTrailer.platformVersions.map((pv) => (
                           <tr key={pv.platform}>
-                            <td className="py-2.5 pr-3 font-medium text-[#111827] dark:text-[#F3F4F6]">
+                            <td className="py-2.5 pr-3 font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
                               {pv.platform}
                             </td>
                             <td className="py-2.5 pr-3 font-mono text-[11px] text-slate-600 dark:text-slate-300">
@@ -641,7 +641,7 @@ export function TrailerAndCampaignStudio({
                                 label={pv.safeZoneStatus}
                               />
                             </td>
-                            <td className="py-2.5 text-[#4B5563] dark:text-[#9CA3AF]">{pv.ctaCopy}</td>
+                            <td className="py-2.5 text-[#52525B] dark:text-[#A1A1AA]">{pv.ctaCopy}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -665,21 +665,21 @@ export function TrailerAndCampaignStudio({
                 >
                   <div className="space-y-4 text-xs">
                     <div>
-                      <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                      <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                         Creative Direction & Story Structure
                       </div>
-                      <p className="mt-1 text-[#4B5563] dark:text-[#9CA3AF]">
+                      <p className="mt-1 text-[#52525B] dark:text-[#A1A1AA]">
                         {selectedTrailer.creativeDirection}
                       </p>
                     </div>
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div className="rounded-md border border-[#E2E5EA] p-3 dark:border-[#1F2A3C]">
-                        <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                      <div className="rounded-md border border-[#E4E4E7] p-3 dark:border-[#2A2A2A]">
+                        <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                           <Volume2 className="h-3.5 w-3.5 text-blue-600" aria-hidden="true" />
                           <span>Audio & Loudness Profile</span>
                         </div>
-                        <p className="mt-1 text-[#4B5563] dark:text-[#9CA3AF]">
+                        <p className="mt-1 text-[#52525B] dark:text-[#A1A1AA]">
                           Integrated loudness: <span className="font-mono">{selectedTrailer.loudnessLufs} LUFS</span> · Dialogue intelligibility: {selectedTrailer.dialogueIntelligibilityOk ? 'Pass (Clean Separation)' : 'Check Mix'}
                         </p>
                         <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
@@ -687,12 +687,12 @@ export function TrailerAndCampaignStudio({
                         </p>
                       </div>
 
-                      <div className="rounded-md border border-[#E2E5EA] p-3 dark:border-[#1F2A3C]">
-                        <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                      <div className="rounded-md border border-[#E4E4E7] p-3 dark:border-[#2A2A2A]">
+                        <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                           <Film className="h-3.5 w-3.5 text-blue-600" aria-hidden="true" />
                           <span>Master & Export Honesty</span>
                         </div>
-                        <p className="mt-1 text-[#4B5563] dark:text-[#9CA3AF]">
+                        <p className="mt-1 text-[#52525B] dark:text-[#A1A1AA]">
                           Target: {selectedTrailer.targetResolution} · Source: {selectedTrailer.sourceNativeResolution}
                         </p>
                         <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
@@ -701,14 +701,14 @@ export function TrailerAndCampaignStudio({
                       </div>
                     </div>
 
-                    <div className="rounded-md border border-[#E2E5EA] p-3 dark:border-[#1F2A3C]">
-                      <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                    <div className="rounded-md border border-[#E4E4E7] p-3 dark:border-[#2A2A2A]">
+                      <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                         Included Trailer Sequence ({includedMoments.length} scenes · {totalSelectedDuration}s)
                       </div>
-                      <ol className="mt-2 list-decimal space-y-1 pl-4 text-[#4B5563] dark:text-[#9CA3AF]">
+                      <ol className="mt-2 list-decimal space-y-1 pl-4 text-[#52525B] dark:text-[#A1A1AA]">
                         {includedMoments.map((m) => (
                           <li key={m.id}>
-                            <span className="font-medium text-[#111827] dark:text-slate-200">{m.sourceSceneRef}</span> ({m.sourceTimecode}) — {m.category}
+                            <span className="font-medium text-[#0A0A0A] dark:text-slate-200">{m.sourceSceneRef}</span> ({m.sourceTimecode}) — {m.category}
                           </li>
                         ))}
                       </ol>
@@ -741,7 +741,7 @@ export function TrailerAndCampaignStudio({
                         className={`flex w-full items-center justify-between rounded-md border px-3 py-2 text-left text-xs font-medium transition-colors ${
                           active
                             ? 'border-blue-600 bg-blue-50 text-blue-800 dark:border-blue-500 dark:bg-blue-950/40 dark:text-blue-300'
-                            : 'border-[#E2E5EA] text-slate-700 hover:bg-slate-50 dark:border-[#1F2A3C] dark:text-slate-300 dark:hover:bg-[#172030]'
+                            : 'border-[#E4E4E7] text-slate-700 hover:bg-slate-50 dark:border-[#2A2A2A] dark:text-slate-300 dark:hover:bg-[#1A1A1A]'
                         }`}
                       >
                         <span>{ceiling}</span>
@@ -784,7 +784,7 @@ export function TrailerAndCampaignStudio({
                   })}
                 </div>
 
-                <div className="mt-4 space-y-2 border-t border-[#E2E5EA] pt-3 dark:border-[#1F2A3C]">
+                <div className="mt-4 space-y-2 border-t border-[#E4E4E7] pt-3 dark:border-[#2A2A2A]">
                   {lifecycleError && (
                     <div className="rounded border border-rose-200 bg-rose-50 px-2.5 py-2 text-[11px] text-rose-700 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-300">
                       {lifecycleError}
@@ -805,7 +805,7 @@ export function TrailerAndCampaignStudio({
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleLifecycleTransition(selectedTrailer.id, nextStage)}
-                            className="flex w-full items-center justify-center gap-1.5 rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs font-medium text-[#111827] hover:bg-slate-50 disabled:opacity-50 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-200 dark:hover:bg-[#1E293B]"
+                            className="flex w-full items-center justify-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs font-medium text-[#0A0A0A] hover:bg-slate-50 disabled:opacity-50 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-200 dark:hover:bg-[#222222]"
                           >
                             <span>Move to Next Stage: {nextStage}</span>
                           </button>
@@ -851,8 +851,8 @@ export function TrailerAndCampaignStudio({
                         )}
 
                         {selectedTrailer.lifecycleState === 'Delivered to Content Team' && (
-                          <div className="space-y-2 rounded border border-[#E2E5EA] bg-[#F9FAFB] p-3 text-[11px] dark:border-[#1F2A3C] dark:bg-[#172030]/50">
-                            <label className="flex cursor-pointer items-start gap-2 text-[#111827] dark:text-slate-200">
+                          <div className="space-y-2 rounded border border-[#E4E4E7] bg-[#FAFAFA] p-3 text-[11px] dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/50">
+                            <label className="flex cursor-pointer items-start gap-2 text-[#0A0A0A] dark:text-slate-200">
                               <input
                                 type="checkbox"
                                 checked={confirmPublishReady}

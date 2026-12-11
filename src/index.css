@@ -1,31 +1,101 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Design system: Swiss / International.
+ * One sans family, neutral greys with no colour cast, hairline rules instead of shadows,
+ * near-square corners, and one accent — International Klein Blue — used for action and
+ * selection only. Amber, rose and emerald stay as status colours (warning, risk, cleared).
+ */
+@theme {
+  --font-sans: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Neutral greys replace the blue-tinted slate ramp everywhere it is used. */
+  --color-slate-50: #fafafa;
+  --color-slate-100: #f4f4f5;
+  --color-slate-200: #e4e4e7;
+  --color-slate-300: #d4d4d8;
+  --color-slate-400: #a1a1aa;
+  --color-slate-500: #71717a;
+  --color-slate-600: #52525b;
+  --color-slate-700: #3f3f46;
+  --color-slate-800: #27272a;
+  --color-slate-900: #18181b;
+  --color-slate-950: #0a0a0a;
+
+  /* International Klein Blue, the single accent. */
+  --color-blue-50: #eef1fb;
+  --color-blue-100: #dce3f7;
+  --color-blue-200: #b6c4ef;
+  --color-blue-300: #8098e2;
+  --color-blue-400: #6582dc;
+  --color-blue-500: #2348c4;
+  --color-blue-600: #0a36b5;
+  --color-blue-700: #002fa7;
+  --color-blue-800: #00268a;
+  --color-blue-900: #001d6b;
+  --color-blue-950: #001247;
+
+  /* Near-square corners; pills stay round. */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 6px;
+
+  /* Structure comes from 1 px rules; only floating layers keep a shadow. */
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: none;
+  --shadow-lg: 0 12px 32px -12px rgb(0 0 0 / 0.25);
+  --shadow-xl: 0 16px 40px -12px rgb(0 0 0 / 0.3);
+  --shadow-2xl: 0 24px 56px -16px rgb(0 0 0 / 0.35);
+}
+
 @layer base {
   :root {
-    --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-    --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-
-    /* Studio Alabaster (Light) */
-    --studio-canvas: #F4F5F7;
-    --studio-surface: #FFFFFF;
-    --studio-surface-elevated: #F9FAFB;
-    --studio-border: #E2E5EA;
-    --studio-ink: #111827;
-    --studio-ink-muted: #4B5563;
-    --studio-accent: #1E40AF;
+    --studio-canvas: #f7f7f8;
+    --studio-surface: #ffffff;
+    --studio-surface-elevated: #fafafa;
+    --studio-border: #e4e4e7;
+    --studio-ink: #0a0a0a;
+    --studio-ink-muted: #52525b;
+    --studio-accent: #002fa7;
+    color-scheme: light;
   }
 
   .dark {
-    /* Obsidian Control Room (Dark) */
-    --studio-canvas: #0B0F17;
-    --studio-surface: #121824;
-    --studio-surface-elevated: #172030;
-    --studio-border: #1F2A3C;
-    --studio-ink: #F3F4F6;
-    --studio-ink-muted: #9CA3AF;
-    --studio-accent: #3B82F6;
+    --studio-canvas: #0a0a0a;
+    --studio-surface: #111111;
+    --studio-surface-elevated: #1a1a1a;
+    --studio-border: #2a2a2a;
+    --studio-ink: #f5f5f5;
+    --studio-ink-muted: #a1a1aa;
+    --studio-accent: #6582dc;
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  /* One visible, consistent focus ring for keyboard users. */
+  :focus-visible {
+    outline: 2px solid var(--studio-accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: #002fa7;
+    color: #ffffff;
   }
 
   html {
@@ -35,6 +105,7 @@
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 
   .font-mono, code, pre, .tabular-nums {
@@ -58,12 +129,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.3);
-  border-radius: 3px;
+  background: rgba(113, 113, 122, 0.35);
+  border-radius: 0;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.5);
+  background: rgba(113, 113, 122, 0.6);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -72,4 +143,13 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Folio numerals: division numbers set as composition, Swiss call-sheet style. */
+.folio {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
 }

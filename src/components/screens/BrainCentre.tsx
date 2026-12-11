@@ -319,7 +319,7 @@ export function BrainCentre({
                 whileTap={{ scale: 0.98 }}
                 type="button"
                 onClick={() => onNavigate('brain-distribution')}
-                className="rounded-md border border-[#E2E5EA] bg-white px-3.5 py-2 text-xs font-medium text-[#111827] hover:bg-slate-50 whitespace-nowrap dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-200 dark:hover:bg-[#1E293B]"
+                className="rounded-md border border-[#E4E4E7] bg-white px-3.5 py-2 text-xs font-medium text-[#0A0A0A] hover:bg-slate-50 whitespace-nowrap dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-200 dark:hover:bg-[#222222]"
               >
                 Distribution Rules
               </motion.button>
@@ -332,26 +332,26 @@ export function BrainCentre({
         <>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <TiltCard3D delay={0.04}>
-              <h2 className="text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+              <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                 1. Knowledge Update
               </h2>
-              <p className="mt-2 text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+              <p className="mt-2 text-xs text-[#52525B] dark:text-[#A1A1AA]">
                 Adds a fact, reference, technique, workflow, or source-backed guidance. Control: validate provenance, version, approve, and distribute by scope.
               </p>
             </TiltCard3D>
             <TiltCard3D delay={0.08}>
-              <h2 className="text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+              <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                 2. Intelligence Improvement
               </h2>
-              <p className="mt-2 text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+              <p className="mt-2 text-xs text-[#52525B] dark:text-[#A1A1AA]">
                 Changes retrieval, reasoning guidance, scoring, evaluation, or agent decision policy. Control: test against baseline, review regressions, retain rollback.
               </p>
             </TiltCard3D>
             <TiltCard3D delay={0.12}>
-              <h2 className="text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+              <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                 3. System Capability Expansion
               </h2>
-              <p className="mt-2 text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+              <p className="mt-2 text-xs text-[#52525B] dark:text-[#A1A1AA]">
                 Adds code, integration, provider, automation, or infrastructure capability. Control: requires engineering design, security/cost review, tests, and Owner approval.
               </p>
             </TiltCard3D>
@@ -369,10 +369,10 @@ export function BrainCentre({
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.16, delay: 0.15 + idx * 0.015 }}
-                  className="rounded border border-[#E2E5EA] px-2.5 py-2 dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                  className="rounded border border-[#E4E4E7] px-2.5 py-2 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                 >
                   <span className="font-mono text-[11px] text-amber-700 dark:text-amber-400">{idx + 1}.</span>{' '}
-                  <span className="font-medium text-[#111827] dark:text-slate-200">{step}</span>
+                  <span className="font-medium text-[#0A0A0A] dark:text-slate-200">{step}</span>
                 </motion.li>
               ))}
             </ol>
@@ -390,7 +390,7 @@ export function BrainCentre({
             className="lg:col-span-5"
           >
             <div className="space-y-4">
-              <div className="flex items-center gap-1 rounded-md bg-slate-100 p-1 dark:bg-[#172030]">
+              <div className="flex items-center gap-1 rounded-md bg-slate-100 p-1 dark:bg-[#1A1A1A]">
                 {(['text', 'url', 'file'] as const).map((t) => (
                   <button
                     key={t}
@@ -398,7 +398,7 @@ export function BrainCentre({
                     onClick={() => setInputType(t)}
                     className={`relative flex-1 rounded px-3 py-1.5 text-xs font-medium capitalize ${
                       inputType === t
-                        ? 'text-[#111827] dark:text-white'
+                        ? 'text-[#0A0A0A] dark:text-white'
                         : 'text-slate-600 dark:text-slate-400'
                     }`}
                   >
@@ -406,7 +406,7 @@ export function BrainCentre({
                       <motion.div
                         layoutId="brain-input-type"
                         transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                        className="absolute inset-0 rounded bg-white shadow-sm dark:bg-[#121824]"
+                        className="absolute inset-0 rounded bg-white shadow-sm dark:bg-[#111111]"
                         aria-hidden="true"
                       />
                     )}
@@ -427,7 +427,7 @@ export function BrainCentre({
                   value={feedTitle}
                   onChange={(e) => setFeedTitle(e.target.value)}
                   placeholder="e.g., YouTube Shorts 2026 Safe-Zone Margins"
-                  className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                  className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                 />
               </div>
 
@@ -442,7 +442,7 @@ export function BrainCentre({
                     value={feedRef}
                     onChange={(e) => setFeedRef(e.target.value)}
                     placeholder="https://example.org/specification"
-                    className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                    className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                   />
                 </div>
               )}
@@ -452,7 +452,7 @@ export function BrainCentre({
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                     Attach Document / Transcript
                   </label>
-                  <label className="mt-1 flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-[#E2E5EA] px-4 py-3 text-xs text-slate-600 transition-colors hover:border-blue-600 dark:border-[#1F2A3C] dark:text-slate-300 dark:hover:border-blue-500">
+                  <label className="mt-1 flex cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-[#E4E4E7] px-4 py-3 text-xs text-slate-600 transition-colors hover:border-blue-600 dark:border-[#2A2A2A] dark:text-slate-300 dark:hover:border-blue-500">
                     <Upload className="h-4 w-4" />
                     <span>{feedRef ? feedRef : 'Choose TXT, MD, SRT, JSON, or PDF reference'}</span>
                     <input type="file" className="sr-only" onChange={handleFileAttach} />
@@ -470,7 +470,7 @@ export function BrainCentre({
                   value={feedContent}
                   onChange={(e) => setFeedContent(e.target.value)}
                   placeholder="Paste research findings, guidelines, or instructions to extract claims and check conflicts..."
-                  className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                  className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                 />
               </div>
 
@@ -486,7 +486,7 @@ export function BrainCentre({
                   type="button"
                   disabled={feedLoading || !feedTitle.trim() || feedContent.trim().length < 10}
                   onClick={() => handleFeedSubmit('demo')}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E5EA] bg-white px-3.5 py-2 text-xs font-medium text-[#111827] hover:bg-slate-50 disabled:opacity-40 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6] dark:hover:bg-[#1E293B]"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-3.5 py-2 text-xs font-medium text-[#0A0A0A] hover:bg-slate-50 disabled:opacity-40 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5] dark:hover:bg-[#222222]"
                 >
                   <Send className="h-3.5 w-3.5" />
                   <span>{feedLoading ? 'Extracting…' : 'Submit via Demo Parser'}</span>
@@ -529,8 +529,8 @@ export function BrainCentre({
                   }}
                   className={`rounded-md border px-3 py-1.5 text-left text-xs transition-colors ${
                     activeProposal?.id === prop.id
-                      ? 'border-blue-700 bg-blue-50/50 text-[#111827] dark:border-blue-500 dark:bg-blue-950/30 dark:text-[#F3F4F6]'
-                      : 'border-[#E2E5EA] text-slate-600 hover:border-slate-300 dark:border-[#1F2A3C] dark:text-slate-300'
+                      ? 'border-blue-700 bg-blue-50/50 text-[#0A0A0A] dark:border-blue-500 dark:bg-blue-950/30 dark:text-[#F5F5F5]'
+                      : 'border-[#E4E4E7] text-slate-600 hover:border-slate-300 dark:border-[#2A2A2A] dark:text-slate-300'
                   }`}
                 >
                   <div className="font-medium">
@@ -552,14 +552,14 @@ export function BrainCentre({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.16, ease: STUDIO_EASE }}
-                  className="space-y-4 border-t border-[#E2E5EA] pt-4 text-xs dark:border-[#1F2A3C]"
+                  className="space-y-4 border-t border-[#E4E4E7] pt-4 text-xs dark:border-[#2A2A2A]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="text-slate-500 dark:text-slate-400">
                         {activeProposal.changeType} · {activeProposal.category} · {activeProposal.proposedScope}
                       </div>
-                      <h3 className="mt-0.5 text-base font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                      <h3 className="mt-0.5 text-base font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                         {activeProposal.title}
                       </h3>
                     </div>
@@ -575,11 +575,11 @@ export function BrainCentre({
                     />
                   </div>
 
-                  <div className="rounded-md border border-[#E2E5EA] p-3 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
-                    <div className="font-semibold text-[#111827] dark:text-slate-200">
+                  <div className="rounded-md border border-[#E4E4E7] p-3 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
+                    <div className="font-semibold text-[#0A0A0A] dark:text-slate-200">
                       Source Provenance & Extraction Limitations
                     </div>
-                    <div className="mt-1 text-[#4B5563] dark:text-slate-300">
+                    <div className="mt-1 text-[#52525B] dark:text-slate-300">
                       Provenance: <span className="font-mono">{activeProposal.sourceProvenance}</span>
                     </div>
                     {workspace.submissions
@@ -603,30 +603,30 @@ export function BrainCentre({
                   <div
                     className={`rounded-md border p-3 ${
                       activeProposal.duplicateOrConflictCheck.status === 'no_conflict'
-                        ? 'border-[#E2E5EA] dark:border-[#1F2A3C]'
+                        ? 'border-[#E4E4E7] dark:border-[#2A2A2A]'
                         : 'border-amber-300 bg-amber-50/50 dark:border-amber-800 dark:bg-amber-950/20'
                     }`}
                   >
-                    <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                    <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                       {activeProposal.duplicateOrConflictCheck.status !== 'no_conflict' && (
                         <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                       )}
                       <span>Verification & Conflict Check</span>
                     </div>
-                    <p className="mt-1 text-[#4B5563] dark:text-slate-300">
+                    <p className="mt-1 text-[#52525B] dark:text-slate-300">
                       {activeProposal.duplicateOrConflictCheck.details}
                     </p>
                   </div>
 
                   <div>
-                    <div className="mb-2 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                    <div className="mb-2 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                       Extracted Claims (Fact vs Opinion vs Hypothesis vs Instruction)
                     </div>
                     <div className="space-y-2">
                       {activeProposal.extractedClaims.map((claim) => (
                         <div
                           key={claim.id}
-                          className="rounded border border-[#E2E5EA] p-2.5 dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                          className="rounded border border-[#E4E4E7] p-2.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                         >
                           <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                             <span className="font-mono uppercase text-amber-700 dark:text-amber-400">
@@ -634,14 +634,14 @@ export function BrainCentre({
                             </span>
                             <span className="font-mono tabular-nums">Confidence: {claim.confidence}%</span>
                           </div>
-                          <p className="mt-1 text-[#111827] dark:text-slate-200">{claim.claim}</p>
+                          <p className="mt-1 text-[#0A0A0A] dark:text-slate-200">{claim.claim}</p>
                           <div className="mt-0.5 text-[11px] text-slate-400">Ref: {claim.provenanceRef}</div>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="border-t border-[#E2E5EA] pt-3 dark:border-[#1F2A3C]">
+                  <div className="border-t border-[#E4E4E7] pt-3 dark:border-[#2A2A2A]">
                     <label htmlFor="prop-note" className="block font-medium text-slate-700 dark:text-slate-300">
                       Reviewer Decision Note
                     </label>
@@ -651,7 +651,7 @@ export function BrainCentre({
                       value={proposalNote}
                       onChange={(e) => setProposalNote(e.target.value)}
                       placeholder="Reason for approval, rejection, or requested revision..."
-                      className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                      className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                     />
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <motion.button
@@ -673,7 +673,7 @@ export function BrainCentre({
                             proposalNote || 'Returned for additional provenance check.'
                           )
                         }
-                        className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E5EA] px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#172030]"
+                        className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         <span>Return for Revision</span>
@@ -720,7 +720,7 @@ export function BrainCentre({
               aria-label="Filter discovery findings by division"
               value={discoveryFilter}
               onChange={(e) => setDiscoveryFilter(e.target.value)}
-              className="rounded-md border border-[#E2E5EA] bg-white px-2.5 py-1.5 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+              className="rounded-md border border-[#E4E4E7] bg-white px-2.5 py-1.5 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
             >
               <option value="all">All Divisions</option>
               <option value="Production Studio">Production Studio</option>
@@ -738,18 +738,18 @@ export function BrainCentre({
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.18, delay: idx * 0.04 }}
-                  className="flex flex-col justify-between gap-3 rounded-lg border border-[#E2E5EA] p-4 sm:flex-row sm:items-center dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                  className="flex flex-col justify-between gap-3 rounded-lg border border-[#E4E4E7] p-4 sm:flex-row sm:items-center dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                 >
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                    <div className="flex flex-wrap items-center gap-2 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                       <Globe className="h-3.5 w-3.5 shrink-0 text-blue-700 dark:text-blue-400" />
                       <span>{item.sourceTitle}</span>
                       <span className="font-mono text-[11px] font-normal text-amber-700 dark:text-amber-400">
                         {item.divisionFocus}
                       </span>
                     </div>
-                    <p className="mt-1 text-[#374151] dark:text-slate-300">{item.summary}</p>
-                    <p className="mt-1 text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">
+                    <p className="mt-1 text-[#3F3F46] dark:text-slate-300">{item.summary}</p>
+                    <p className="mt-1 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                       Source: <span className="font-mono">{item.sourceUrl}</span> · {item.verificationNote}
                     </p>
                   </div>
@@ -778,7 +778,7 @@ export function BrainCentre({
                           if (item.linkedProposalId) setSelectedProposalId(item.linkedProposalId);
                           onNavigate('brain-feeding');
                         }}
-                        className="rounded-md border border-[#E2E5EA] px-3 py-1.5 font-medium text-blue-700 hover:bg-slate-50 whitespace-nowrap dark:border-[#1F2A3C] dark:text-blue-400 dark:hover:bg-[#172030]"
+                        className="rounded-md border border-[#E4E4E7] px-3 py-1.5 font-medium text-blue-700 hover:bg-slate-50 whitespace-nowrap dark:border-[#2A2A2A] dark:text-blue-400 dark:hover:bg-[#1A1A1A]"
                       >
                         Inspect Proposal
                       </button>
@@ -809,7 +809,7 @@ export function BrainCentre({
                   value={skillName}
                   onChange={(e) => setSkillName(e.target.value)}
                   placeholder="e.g., Nigerian Pidgin Idiom Preservation in Subtitles"
-                  className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                  className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                 />
               </div>
               <div>
@@ -824,7 +824,7 @@ export function BrainCentre({
                       e.target.value as 'Production Studio' | 'Clipping Studio' | 'Both Divisions'
                     )
                   }
-                  className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                  className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                 >
                   <option value="Both Divisions">Both Divisions</option>
                   <option value="Production Studio">Production Studio</option>
@@ -841,7 +841,7 @@ export function BrainCentre({
                   value={skillObjective}
                   onChange={(e) => setSkillObjective(e.target.value)}
                   placeholder="Describe what the engine should learn and what errors it must avoid..."
-                  className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                  className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                 />
               </div>
               <div>
@@ -853,7 +853,7 @@ export function BrainCentre({
                   type="text"
                   value={skillMetrics}
                   onChange={(e) => setSkillMetrics(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                  className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                 />
               </div>
               <motion.button
@@ -873,15 +873,15 @@ export function BrainCentre({
           >
             <div className="space-y-3 text-xs">
               {workspace.skillPlans.map((plan) => (
-                <div key={plan.id} className="rounded-lg border border-[#E2E5EA] p-4 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
+                <div key={plan.id} className="rounded-lg border border-[#E4E4E7] p-4 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">{plan.skillName}</span>
+                    <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">{plan.skillName}</span>
                     <StatusText tone="amber" label={plan.status.replace(/_/g, ' ')} />
                   </div>
                   <div className="mt-0.5 text-slate-500 dark:text-slate-400">
                     {plan.targetDivision} · {plan.targetEngines.join(', ')}
                   </div>
-                  <p className="mt-2 text-[#4B5563] dark:text-slate-300">{plan.objective}</p>
+                  <p className="mt-2 text-[#52525B] dark:text-slate-300">{plan.objective}</p>
                   <div className="mt-2 text-[11px] text-slate-500">
                     Metrics: {plan.evaluationMetrics.join(' · ')}
                   </div>
@@ -895,7 +895,7 @@ export function BrainCentre({
       {screen === 'brain-library' && (
         <div className="space-y-6">
           {/* Sub-navigation across Library, Verification/Conflicts, Version Control, Learning Analytics */}
-          <div className="flex flex-wrap items-center gap-1 rounded-md bg-slate-200/70 p-1 dark:bg-[#172030]">
+          <div className="flex flex-wrap items-center gap-1 rounded-md bg-slate-200/70 p-1 dark:bg-[#1A1A1A]">
             {[
               { id: 'records' as const, label: 'Knowledge Library & Records', icon: BookOpen },
               { id: 'conflicts' as const, label: 'Verification & Conflict Centre', icon: AlertTriangle },
@@ -910,14 +910,14 @@ export function BrainCentre({
                   type="button"
                   onClick={() => setLibrarySubTab(tab.id)}
                   className={`relative inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
-                    active ? 'text-[#111827] dark:text-white' : 'text-slate-600 dark:text-slate-400'
+                    active ? 'text-[#0A0A0A] dark:text-white' : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
                   {active && (
                     <motion.div
                       layoutId="brain-lib-subtab"
                       transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                      className="absolute inset-0 rounded bg-white shadow-sm dark:bg-[#121824]"
+                      className="absolute inset-0 rounded bg-white shadow-sm dark:bg-[#111111]"
                       aria-hidden="true"
                     />
                   )}
@@ -943,14 +943,14 @@ export function BrainCentre({
                         value={libraryQuery}
                         onChange={(e) => setLibraryQuery(e.target.value)}
                         placeholder="Filter knowledge…"
-                        className="rounded-md border border-[#E2E5EA] bg-white py-1.5 pr-3 pl-8 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+                        className="rounded-md border border-[#E4E4E7] bg-white py-1.5 pr-3 pl-8 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
                       />
                     </div>
                     <select
                       aria-label="Filter by scope"
                       value={libraryScopeFilter}
                       onChange={(e) => setLibraryScopeFilter(e.target.value)}
-                      className="rounded-md border border-[#E2E5EA] bg-white px-2.5 py-1.5 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+                      className="rounded-md border border-[#E4E4E7] bg-white px-2.5 py-1.5 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
                     >
                       <option value="all">All Scopes</option>
                       <option value="Global Brain">Global Brain</option>
@@ -963,14 +963,14 @@ export function BrainCentre({
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[540px] text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#E2E5EA] text-slate-500 dark:border-[#1F2A3C]">
+                      <tr className="border-b border-[#E4E4E7] text-slate-500 dark:border-[#2A2A2A]">
                         <th className="py-2 pr-4 font-medium">Knowledge Item</th>
                         <th className="py-2 pr-4 font-medium">Version</th>
                         <th className="py-2 pr-4 font-medium">State</th>
                         <th className="py-2 text-right font-medium">Retrievals</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E5EA]/70 dark:divide-[#1F2A3C]">
+                    <tbody className="divide-y divide-[#E4E4E7]/70 dark:divide-[#2A2A2A]">
                       {workspace.knowledgeLibrary
                         .filter((k) => {
                           const matchesQ =
@@ -989,11 +989,11 @@ export function BrainCentre({
                             className={`cursor-pointer transition-colors ${
                               selectedKnowledgeId === item.id
                                 ? 'bg-blue-50/60 dark:bg-blue-950/30'
-                                : 'hover:bg-slate-50 dark:hover:bg-[#172030]/60'
+                                : 'hover:bg-slate-50 dark:hover:bg-[#1A1A1A]/60'
                             }`}
                           >
                             <td className="py-3 pr-4">
-                              <div className="flex items-center gap-1.5 font-medium text-[#111827] dark:text-[#F3F4F6]">
+                              <div className="flex items-center gap-1.5 font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
                                 <BookOpen className="h-3.5 w-3.5 shrink-0 text-blue-700 dark:text-blue-400" />
                                 <span>{item.title}</span>
                               </div>
@@ -1032,32 +1032,32 @@ export function BrainCentre({
                   if (!rec) return <p className="text-xs text-slate-500">No record selected.</p>;
                   return (
                     <dl className="space-y-2.5 text-xs">
-                      <div className="flex justify-between border-b border-[#E2E5EA]/70 pb-2 dark:border-[#1F2A3C]">
+                      <div className="flex justify-between border-b border-[#E4E4E7]/70 pb-2 dark:border-[#2A2A2A]">
                         <dt className="text-slate-500">Record ID & Version</dt>
                         <dd className="font-mono font-semibold text-amber-700 dark:text-amber-400">
                           {rec.id.toUpperCase()} · {rec.version}
                         </dd>
                       </div>
-                      <div className="border-b border-[#E2E5EA]/70 pb-2 dark:border-[#1F2A3C]">
+                      <div className="border-b border-[#E4E4E7]/70 pb-2 dark:border-[#2A2A2A]">
                         <dt className="text-slate-500">Title & Change Type</dt>
-                        <dd className="mt-0.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">{rec.title}</dd>
+                        <dd className="mt-0.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">{rec.title}</dd>
                         <dd className="text-[11px] text-slate-500">{rec.changeType} · {rec.category}</dd>
                       </div>
-                      <div className="border-b border-[#E2E5EA]/70 pb-2 dark:border-[#1F2A3C]">
+                      <div className="border-b border-[#E4E4E7]/70 pb-2 dark:border-[#2A2A2A]">
                         <dt className="text-slate-500">Source Provenance</dt>
-                        <dd className="mt-0.5 font-mono text-[11px] text-[#374151] dark:text-slate-300">
+                        <dd className="mt-0.5 font-mono text-[11px] text-[#3F3F46] dark:text-slate-300">
                           {rec.sourceProvenance}
                         </dd>
                       </div>
-                      <div className="flex justify-between border-b border-[#E2E5EA]/70 pb-2 dark:border-[#1F2A3C]">
+                      <div className="flex justify-between border-b border-[#E4E4E7]/70 pb-2 dark:border-[#2A2A2A]">
                         <dt className="text-slate-500">Confidence & Approved By</dt>
-                        <dd className="font-mono tabular-nums text-[#111827] dark:text-slate-200">
+                        <dd className="font-mono tabular-nums text-[#0A0A0A] dark:text-slate-200">
                           {rec.confidence}% · {rec.approvedBy}
                         </dd>
                       </div>
-                      <div className="border-b border-[#E2E5EA]/70 pb-2 dark:border-[#1F2A3C]">
+                      <div className="border-b border-[#E4E4E7]/70 pb-2 dark:border-[#2A2A2A]">
                         <dt className="text-slate-500">Scope & Target Engines</dt>
-                        <dd className="mt-0.5 text-[#111827] dark:text-slate-200">
+                        <dd className="mt-0.5 text-[#0A0A0A] dark:text-slate-200">
                           {rec.scope} ({rec.targetDivisions.join(', ')})
                         </dd>
                         <dd className="mt-0.5 text-[11px] text-slate-500">{rec.targetEngines.join(' · ')}</dd>
@@ -1088,11 +1088,11 @@ export function BrainCentre({
                       className="flex flex-col justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50/40 p-4 sm:flex-row sm:items-center dark:border-amber-800 dark:bg-amber-950/20"
                     >
                       <div>
-                        <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                        <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                           <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                           <span>{p.title}</span>
                         </div>
-                        <p className="mt-1 text-[#4B5563] dark:text-slate-300">
+                        <p className="mt-1 text-[#52525B] dark:text-slate-300">
                           {p.duplicateOrConflictCheck.details}
                         </p>
                       </div>
@@ -1113,20 +1113,20 @@ export function BrainCentre({
                   .map((k) => (
                     <div
                       key={k.id}
-                      className="flex flex-col justify-between gap-3 rounded-lg border border-[#E2E5EA] p-4 sm:flex-row sm:items-center dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                      className="flex flex-col justify-between gap-3 rounded-lg border border-[#E4E4E7] p-4 sm:flex-row sm:items-center dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                     >
                       <div>
-                        <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                        <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                           Low-Confidence / Legacy Baseline: {k.title} ({k.confidence}%)
                         </div>
-                        <p className="mt-1 text-[#4B5563] dark:text-slate-300">
+                        <p className="mt-1 text-[#52525B] dark:text-slate-300">
                           Approved {k.approvedAt.slice(0, 10)} · {k.usageCount} retrievals. Consider superseding or retiring in Version Control.
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => setLibrarySubTab('versions')}
-                        className="shrink-0 rounded-md border border-[#E2E5EA] px-3 py-1.5 font-medium text-[#111827] hover:bg-slate-50 dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#172030]"
+                        className="shrink-0 rounded-md border border-[#E4E4E7] px-3 py-1.5 font-medium text-[#0A0A0A] hover:bg-slate-50 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
                       >
                         Open Version Control
                       </button>
@@ -1151,21 +1151,21 @@ export function BrainCentre({
                   value={retireReasonDraft}
                   onChange={(e) => setRetireReasonDraft(e.target.value)}
                   placeholder="e.g., Superseded by 17 CPS subtitle standard or verified regression rollback"
-                  className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                  className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                 />
               </div>
               <div className="space-y-3 text-xs">
                 {workspace.knowledgeLibrary.map((item) => (
                   <div
                     key={item.id}
-                    className="flex flex-col justify-between gap-3 rounded-lg border border-[#E2E5EA] p-4 sm:flex-row sm:items-center dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                    className="flex flex-col justify-between gap-3 rounded-lg border border-[#E4E4E7] p-4 sm:flex-row sm:items-center dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                   >
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-mono font-semibold text-amber-700 dark:text-amber-400">
                           {item.version}
                         </span>
-                        <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">{item.title}</span>
+                        <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">{item.title}</span>
                       </div>
                       <div className="mt-1 text-slate-500 dark:text-slate-400">
                         Approved by {item.approvedBy} · {item.approvedAt.slice(0, 10)} · {item.scope}
@@ -1191,7 +1191,7 @@ export function BrainCentre({
                               retireReasonDraft || 'Retired in Brain Version Control.'
                             )
                           }
-                          className="inline-flex items-center gap-1 rounded-md border border-[#E2E5EA] px-3 py-1.5 font-medium text-rose-700 hover:bg-rose-50 dark:border-[#1F2A3C] dark:text-rose-400 dark:hover:bg-rose-950/30"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#E4E4E7] px-3 py-1.5 font-medium text-rose-700 hover:bg-rose-50 dark:border-[#2A2A2A] dark:text-rose-400 dark:hover:bg-rose-950/30"
                         >
                           <Archive className="h-3.5 w-3.5" />
                           <span>Retire</span>
@@ -1217,8 +1217,8 @@ export function BrainCentre({
             <div className="space-y-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <TiltCard3D delay={0.04}>
-                  <div className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">Active Core Brain Rules (DEMO)</div>
-                  <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">
+                  <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Active Core Brain Rules (DEMO)</div>
+                  <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">
                     {workspace.knowledgeLibrary.filter((k) => k.status === 'approved_active').length}
                   </div>
                   <div className="mt-1 text-[11px] text-slate-500">
@@ -1226,7 +1226,7 @@ export function BrainCentre({
                   </div>
                 </TiltCard3D>
                 <TiltCard3D delay={0.08}>
-                  <div className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">Total Scoped Retrievals (DEMO)</div>
+                  <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Total Scoped Retrievals (DEMO)</div>
                   <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-blue-700 dark:text-blue-400">
                     {workspace.knowledgeLibrary.reduce((sum, k) => sum + k.usageCount, 0)}
                   </div>
@@ -1235,7 +1235,7 @@ export function BrainCentre({
                   </div>
                 </TiltCard3D>
                 <TiltCard3D delay={0.12}>
-                  <div className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">Mean Source Confidence (DEMO)</div>
+                  <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Mean Source Confidence (DEMO)</div>
                   <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
                     {Math.round(
                       workspace.knowledgeLibrary.reduce((sum, k) => sum + k.confidence, 0) /
@@ -1260,7 +1260,7 @@ export function BrainCentre({
                     return (
                       <div key={k.id} className="space-y-1">
                         <div className="flex items-center justify-between">
-                          <span className="font-medium text-[#111827] dark:text-slate-200">{k.title}</span>
+                          <span className="font-medium text-[#0A0A0A] dark:text-slate-200">{k.title}</span>
                           <span className="font-mono tabular-nums text-slate-500">
                             {k.usageCount} retrievals · {k.confidence}% conf.
                           </span>
@@ -1283,9 +1283,9 @@ export function BrainCentre({
         >
           <div className="space-y-4 text-xs">
             {workspace.proposals.map((prop) => (
-              <div key={prop.id} className="rounded-lg border border-[#E2E5EA] p-4 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
+              <div key={prop.id} className="rounded-lg border border-[#E4E4E7] p-4 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                  <div className="flex items-center gap-2 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                     <FlaskConical className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                     <span>{prop.title}</span>
                   </div>
@@ -1294,7 +1294,7 @@ export function BrainCentre({
                     label={prop.version}
                   />
                 </div>
-                <p className="mt-2 text-[#4B5563] dark:text-slate-300">
+                <p className="mt-2 text-[#52525B] dark:text-slate-300">
                   Evaluation Result: {prop.labTestSummary}
                 </p>
               </div>
@@ -1316,10 +1316,10 @@ export function BrainCentre({
                   className={`w-full rounded-md border p-3 text-left transition-colors ${
                     distTargetId === p.id
                       ? 'border-blue-700 bg-blue-50/40 dark:border-blue-500 dark:bg-blue-950/30'
-                      : 'border-[#E2E5EA] dark:border-[#1F2A3C] dark:bg-[#172030]/40'
+                      : 'border-[#E4E4E7] dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40'
                   }`}
                 >
-                  <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">{p.title}</div>
+                  <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">{p.title}</div>
                   <div className="mt-0.5 text-[11px] text-slate-500">
                     Proposal · {p.proposedScope} · {p.targetDivisions.join(', ')}
                   </div>
@@ -1334,10 +1334,10 @@ export function BrainCentre({
                   className={`w-full rounded-md border p-3 text-left transition-colors ${
                     distTargetId === k.id
                       ? 'border-blue-700 bg-blue-50/40 dark:border-blue-500 dark:bg-blue-950/30'
-                      : 'border-[#E2E5EA] dark:border-[#1F2A3C] dark:bg-[#172030]/40'
+                      : 'border-[#E4E4E7] dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40'
                   }`}
                 >
-                  <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">{k.title}</div>
+                  <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">{k.title}</div>
                   <div className="mt-0.5 text-[11px] text-slate-500">
                     Active {k.version} · {k.scope} · {k.targetDivisions.join(', ')}
                   </div>
@@ -1353,7 +1353,7 @@ export function BrainCentre({
           >
             <div className="space-y-5 text-xs">
               <div>
-                <label htmlFor="dist-scope" className="block font-semibold text-[#111827] dark:text-slate-200">
+                <label htmlFor="dist-scope" className="block font-semibold text-[#0A0A0A] dark:text-slate-200">
                   Access & Isolation Scope
                 </label>
                 <select
@@ -1368,7 +1368,7 @@ export function BrainCentre({
                         | 'Project-Scoped'
                     )
                   }
-                  className="mt-1.5 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                  className="mt-1.5 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                 >
                   <option value="Global Brain">Global Brain (Cross-Division Approved)</option>
                   <option value="Production Only">Production Only</option>
@@ -1378,7 +1378,7 @@ export function BrainCentre({
               </div>
 
               <div>
-                <div className="mb-2 font-semibold text-[#111827] dark:text-slate-200">
+                <div className="mb-2 font-semibold text-[#0A0A0A] dark:text-slate-200">
                   Target Divisions
                 </div>
                 <div className="flex flex-wrap gap-3">
@@ -1387,7 +1387,7 @@ export function BrainCentre({
                     return (
                       <label
                         key={div}
-                        className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-[#E2E5EA] px-3 py-2 dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-[#E4E4E7] px-3 py-2 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                       >
                         <input
                           type="checkbox"
@@ -1406,7 +1406,7 @@ export function BrainCentre({
               </div>
 
               <div>
-                <div className="mb-2 flex items-center gap-1.5 font-semibold text-[#111827] dark:text-slate-200">
+                <div className="mb-2 flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-slate-200">
                   <SlidersHorizontal className="h-3.5 w-3.5" />
                   <span>Target Specialist Engines</span>
                 </div>
@@ -1416,7 +1416,7 @@ export function BrainCentre({
                     return (
                       <label
                         key={engine}
-                        className="inline-flex cursor-pointer items-center gap-2 rounded border border-[#E2E5EA] px-3 py-2 dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                        className="inline-flex cursor-pointer items-center gap-2 rounded border border-[#E4E4E7] px-3 py-2 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                       >
                         <input
                           type="checkbox"
@@ -1438,7 +1438,7 @@ export function BrainCentre({
 
               {distScope === 'Project-Scoped' && (
                 <div>
-                  <div className="mb-2 font-semibold text-[#111827] dark:text-slate-200">
+                  <div className="mb-2 font-semibold text-[#0A0A0A] dark:text-slate-200">
                     Target Isolated Projects (Strict Project-Scoped Boundary)
                   </div>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -1447,7 +1447,7 @@ export function BrainCentre({
                       return (
                         <label
                           key={proj.id}
-                          className="inline-flex cursor-pointer items-center gap-2 rounded border border-[#E2E5EA] px-3 py-2 dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                          className="inline-flex cursor-pointer items-center gap-2 rounded border border-[#E4E4E7] px-3 py-2 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                         >
                           <input
                             type="checkbox"
@@ -1471,7 +1471,7 @@ export function BrainCentre({
                 </div>
               )}
 
-              <div className="flex items-center justify-between border-t border-[#E2E5EA] pt-4 dark:border-[#1F2A3C]">
+              <div className="flex items-center justify-between border-t border-[#E4E4E7] pt-4 dark:border-[#2A2A2A]">
                 <span className="text-[11px] text-slate-500">
                   <ShieldAlert className="mr-1 inline h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                   Project-confidential rules are blocked from Global Brain promotion.

@@ -14,6 +14,7 @@ import { TrailerAndCampaignStudio } from './components/screens/TrailerAndCampaig
 import { ToastNotice } from './components/ui/Primitives';
 import { aiposApi } from './lib/api';
 import { useAppRoute } from './lib/appRoute';
+import { useDarkMode } from './lib/theme';
 import type {
   AiScriptProviderId,
   CampaignItem,
@@ -55,17 +56,13 @@ export default function App() {
   };
   const [scriptEngineVertical, setScriptEngineVertical] = useState<ProductionVertical>('movie');
   const [seedFacelessTopic, setSeedFacelessTopic] = useState<FacelessTopicItem | null>(null);
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, toggleDarkMode] = useDarkMode();
   const [notice, setNotice] = useState<{
     id: string;
     message: string;
     tone: 'success' | 'error' | 'info';
     onUndo?: () => void;
   } | null>(null);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', darkMode);
-  }, [darkMode]);
 
   useEffect(() => {
     let active = true;
@@ -584,11 +581,11 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F4F5F7] p-6 dark:bg-[#0B0F17]">
-        <div className="w-full max-w-md space-y-3 rounded-lg border border-[#E2E5EA] bg-white p-6 dark:border-[#1F2A3C] dark:bg-[#121824]">
-          <div className="h-4 w-40 animate-pulse rounded bg-slate-200 dark:bg-[#1E293B]" />
-          <div className="h-3 w-full animate-pulse rounded bg-slate-100 dark:bg-[#172030]" />
-          <div className="h-3 w-3/4 animate-pulse rounded bg-slate-100 dark:bg-[#172030]" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F7F8] p-6 dark:bg-[#0A0A0A]">
+        <div className="w-full max-w-md space-y-3 rounded-lg border border-[#E4E4E7] bg-white p-6 dark:border-[#2A2A2A] dark:bg-[#111111]">
+          <div className="h-4 w-40 animate-pulse rounded bg-slate-200 dark:bg-[#222222]" />
+          <div className="h-3 w-full animate-pulse rounded bg-slate-100 dark:bg-[#1A1A1A]" />
+          <div className="h-3 w-3/4 animate-pulse rounded bg-slate-100 dark:bg-[#1A1A1A]" />
         </div>
       </div>
     );
@@ -596,8 +593,8 @@ export default function App() {
 
   if (loadError || !workspace) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F4F5F7] p-6 dark:bg-[#0B0F17]">
-        <div className="max-w-md rounded-lg border border-rose-200 bg-white p-6 text-sm text-rose-700 dark:border-rose-900 dark:bg-[#121824] dark:text-rose-300">
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F7F8] p-6 dark:bg-[#0A0A0A]">
+        <div className="max-w-md rounded-lg border border-rose-200 bg-white p-6 text-sm text-rose-700 dark:border-rose-900 dark:bg-[#111111] dark:text-rose-300">
           <div className="font-semibold">Unable to initialize AIPOS STUDIOS server state</div>
           <p className="mt-1 text-xs">{loadError}</p>
         </div>
@@ -615,7 +612,7 @@ export default function App() {
         activeScreen={activeScreen}
         selectedProjectId={selectedProjectId}
         darkMode={darkMode}
-        onToggleDark={() => setDarkMode((d) => !d)}
+        onToggleDark={toggleDarkMode}
         onNavigate={(screen) => setActiveScreen(screen)}
         onOpenProject={handleOpenProject}
         onApprovalDecision={handleApprovalDecision}

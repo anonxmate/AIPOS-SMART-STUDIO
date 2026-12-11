@@ -105,7 +105,7 @@ export function CommandCentre({
               whileTap={{ scale: 0.98 }}
               type="button"
               onClick={() => onNavigate('brain-feeding')}
-              className="rounded-md border border-[#E2E5EA] bg-white px-3.5 py-2 text-xs font-medium text-[#111827] transition-colors hover:bg-slate-50 whitespace-nowrap dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6] dark:hover:bg-[#1E293B]"
+              className="rounded-md border border-[#E4E4E7] bg-white px-3.5 py-2 text-xs font-medium text-[#0A0A0A] transition-colors hover:bg-slate-50 whitespace-nowrap dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5] dark:hover:bg-[#222222]"
             >
               Feed Brain Centre
             </motion.button>
@@ -113,7 +113,7 @@ export function CommandCentre({
               whileTap={{ scale: 0.98 }}
               type="button"
               onClick={onResetDemo}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs font-medium text-[#4B5563] transition-colors hover:bg-slate-50 whitespace-nowrap dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-300 dark:hover:bg-[#1E293B]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs font-medium text-[#52525B] transition-colors hover:bg-slate-50 whitespace-nowrap dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-300 dark:hover:bg-[#222222]"
               title="Reset sample DEMO dataset to baseline"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -128,14 +128,18 @@ export function CommandCentre({
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2, delay: 0.04, ease: STUDIO_EASE }}
-        className="rounded-lg border border-[#E2E5EA] bg-white px-4 py-3 text-xs text-[#4B5563] dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-[#9CA3AF]"
+        role="note"
+        className="max-w-4xl border-l-2 border-amber-600 py-1 pl-4 text-[13px] leading-relaxed text-[#52525B] dark:border-amber-400 dark:text-[#A1A1AA]"
       >
-        <span className="font-semibold text-amber-700 dark:text-amber-400">DEMO ENVIRONMENT NOTICE:</span>{' '}
+        <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">Sample data.</span>{' '}
         All project counts, cost estimates, queue depths, and provider records shown below use sample demonstration data and mock adapters. External providers are explicitly marked unverified until credentials, terms, and Owner approvals are recorded.
       </motion.div>
 
       {/* Start Here — 1-Click Studio Launchpad */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <nav
+        aria-label="Start here"
+        className="grid grid-cols-1 border-y border-[#0A0A0A] sm:grid-cols-2 xl:grid-cols-4 dark:border-[#F5F5F5]"
+      >
         {[
           {
             step: '01. Scripting',
@@ -167,33 +171,35 @@ export function CommandCentre({
           },
         ].map((card) => {
           const Icon = card.icon;
+          const [folio, stepName] = card.step.split('. ');
           return (
-            <motion.button
+            <button
               key={card.screen}
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.985 }}
               type="button"
               onClick={() => onNavigate(card.screen)}
-              className="flex items-start gap-3 rounded-lg border border-[#E2E5EA] bg-white p-4 text-left transition-colors hover:border-blue-500 dark:border-[#1F2A3C] dark:bg-[#121824] dark:hover:border-blue-500"
+              className="group relative flex flex-col gap-3 border-[#E4E4E7] p-5 text-left transition-colors hover:bg-white focus-visible:z-10 sm:border-l sm:first:border-l-0 sm:[&:nth-child(3)]:border-l-0 xl:[&:nth-child(3)]:border-l dark:border-[#2A2A2A] dark:hover:bg-[#111111] max-sm:border-t max-sm:first:border-t-0 sm:max-xl:[&:nth-child(n+3)]:border-t"
             >
-              <div className="rounded-md bg-[#F4F5F7] p-2.5 text-blue-700 dark:bg-[#172030] dark:text-blue-400">
-                <Icon className="h-4 w-4" aria-hidden="true" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="font-mono text-[10px] font-semibold text-amber-700 dark:text-amber-400">
-                  {card.step}
-                </div>
-                <div className="mt-0.5 text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
-                  {card.title}
-                </div>
-                <p className="mt-1 text-[11px] leading-snug text-[#4B5563] dark:text-[#9CA3AF]">
-                  {card.desc}
-                </p>
-              </div>
-            </motion.button>
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-blue-700 transition-transform duration-300 ease-out group-hover:scale-x-100 dark:bg-blue-400"
+              />
+              <span className="flex items-start justify-between">
+                <span className="folio text-5xl text-[#0A0A0A] transition-colors group-hover:text-blue-700 dark:text-[#F5F5F5] dark:group-hover:text-blue-400">
+                  {folio}
+                </span>
+                <Icon className="mt-1 h-4 w-4 text-slate-400 group-hover:text-blue-700 dark:group-hover:text-blue-400" aria-hidden="true" />
+              </span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
+                {stepName}
+              </span>
+              <span className="text-base font-semibold leading-snug tracking-[-0.01em] text-[#0A0A0A] dark:text-[#F5F5F5]">
+                {card.title}
+              </span>
+              <span className="text-[13px] leading-snug text-[#52525B] dark:text-[#A1A1AA]">{card.desc}</span>
+            </button>
           );
         })}
-      </div>
+      </nav>
 
       {/* Interactive 3D Spatial Orchestration Stage */}
       <StudioOrchestrationStage3D
@@ -211,33 +217,33 @@ export function CommandCentre({
             delay: 0.05,
             content: (
               <>
-                <div className="text-xs font-medium text-[#4B5563] dark:text-[#9CA3AF]">
+                <div className="text-xs font-medium text-[#52525B] dark:text-[#A1A1AA]">
                   Active Projects by Vertical (DEMO)
                 </div>
                 <div className="mt-2.5 grid grid-cols-3 gap-x-3 gap-y-1.5 text-xs">
                   <div>
-                    <span className="font-mono font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">{movieCount}</span>{' '}
-                    <span className="text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">Movies</span>
+                    <span className="font-mono font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">{movieCount}</span>{' '}
+                    <span className="text-[11px] text-[#52525B] dark:text-[#A1A1AA]">Movies</span>
                   </div>
                   <div>
-                    <span className="font-mono font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">{docCount}</span>{' '}
-                    <span className="text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">Docs</span>
+                    <span className="font-mono font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">{docCount}</span>{' '}
+                    <span className="text-[11px] text-[#52525B] dark:text-[#A1A1AA]">Docs</span>
                   </div>
                   <div>
-                    <span className="font-mono font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">{cartoonCount}</span>{' '}
-                    <span className="text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">Cartoons</span>
+                    <span className="font-mono font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">{cartoonCount}</span>{' '}
+                    <span className="text-[11px] text-[#52525B] dark:text-[#A1A1AA]">Cartoons</span>
                   </div>
                   <div>
-                    <span className="font-mono font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">{realEstateCount}</span>{' '}
-                    <span className="text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">Real Est.</span>
+                    <span className="font-mono font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">{realEstateCount}</span>{' '}
+                    <span className="text-[11px] text-[#52525B] dark:text-[#A1A1AA]">Real Est.</span>
                   </div>
                   <div>
-                    <span className="font-mono font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">{facelessCount}</span>{' '}
-                    <span className="text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">Faceless</span>
+                    <span className="font-mono font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">{facelessCount}</span>{' '}
+                    <span className="text-[11px] text-[#52525B] dark:text-[#A1A1AA]">Faceless</span>
                   </div>
                   <div>
                     <span className="font-mono font-semibold tabular-nums text-teal-700 dark:text-teal-400">{clippingCount}</span>{' '}
-                    <span className="text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">Clipping</span>
+                    <span className="text-[11px] text-[#52525B] dark:text-[#A1A1AA]">Clipping</span>
                   </div>
                 </div>
               </>
@@ -247,25 +253,25 @@ export function CommandCentre({
             delay: 0.09,
             content: (
               <>
-                <div className="text-xs font-medium text-[#4B5563] dark:text-[#9CA3AF]">
+                <div className="text-xs font-medium text-[#52525B] dark:text-[#A1A1AA]">
                   Task Queue States (DEMO)
                 </div>
                 <div className="mt-2 grid grid-cols-4 gap-1.5 text-center">
                   <div>
                     <div className="font-mono text-base font-semibold tabular-nums text-blue-700 dark:text-blue-400">{runningTasks}</div>
-                    <div className="text-[10px] text-[#4B5563] dark:text-[#9CA3AF]">Running</div>
+                    <div className="text-[10px] text-[#52525B] dark:text-[#A1A1AA]">Running</div>
                   </div>
                   <div>
-                    <div className="font-mono text-base font-semibold tabular-nums text-[#111827] dark:text-slate-200">{queuedTasks}</div>
-                    <div className="text-[10px] text-[#4B5563] dark:text-[#9CA3AF]">Queued</div>
+                    <div className="font-mono text-base font-semibold tabular-nums text-[#0A0A0A] dark:text-slate-200">{queuedTasks}</div>
+                    <div className="text-[10px] text-[#52525B] dark:text-[#A1A1AA]">Queued</div>
                   </div>
                   <div>
                     <div className="font-mono text-base font-semibold tabular-nums text-rose-700 dark:text-rose-400">{blockedTasks + failedTasks}</div>
-                    <div className="text-[10px] text-[#4B5563] dark:text-[#9CA3AF]">Blk/Fail</div>
+                    <div className="text-[10px] text-[#52525B] dark:text-[#A1A1AA]">Blk/Fail</div>
                   </div>
                   <div>
                     <div className="font-mono text-base font-semibold tabular-nums text-amber-700 dark:text-amber-400">{reviewTasks + approvalTasks}</div>
-                    <div className="text-[10px] text-[#4B5563] dark:text-[#9CA3AF]">Rev/Gate</div>
+                    <div className="text-[10px] text-[#52525B] dark:text-[#A1A1AA]">Rev/Gate</div>
                   </div>
                 </div>
                 <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
@@ -278,18 +284,18 @@ export function CommandCentre({
             delay: 0.13,
             content: (
               <>
-                <div className="text-xs font-medium text-[#4B5563] dark:text-[#9CA3AF]">
+                <div className="text-xs font-medium text-[#52525B] dark:text-[#A1A1AA]">
                   Cost Snapshot (DEMO)
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="font-mono text-2xl font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">
+                  <span className="font-mono text-2xl font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">
                     ${totalSpent.toFixed(2)}
                   </span>
-                  <span className="font-mono text-xs tabular-nums text-[#4B5563] dark:text-[#9CA3AF]">
+                  <span className="font-mono text-xs tabular-nums text-[#52525B] dark:text-[#A1A1AA]">
                     / ${totalCap.toFixed(0)} cap
                   </span>
                 </div>
-                <div className="mt-2 text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+                <div className="mt-2 text-xs text-[#52525B] dark:text-[#A1A1AA]">
                   Reserved: <span className="font-mono tabular-nums">${totalReserved.toFixed(0)}</span> · Rem:{' '}
                   <span className="font-mono tabular-nums">${totalRemaining.toFixed(0)}</span>
                 </div>
@@ -300,14 +306,14 @@ export function CommandCentre({
             delay: 0.17,
             content: (
               <>
-                <div className="text-xs font-medium text-[#4B5563] dark:text-[#9CA3AF]">
+                <div className="text-xs font-medium text-[#52525B] dark:text-[#A1A1AA]">
                   Resource Utilisation (DEMO)
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="font-mono text-2xl font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">
+                  <span className="font-mono text-2xl font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">
                     {workerPct}%
                   </span>
-                  <span className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+                  <span className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                     {telemetry.workerSlotsUsed} / {telemetry.workerSlotsTotal} worker slots
                   </span>
                 </div>
@@ -323,7 +329,7 @@ export function CommandCentre({
       </div>
 
       {/* Structured Command Centre Section Tabs */}
-      <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#E2E5EA] bg-white p-1 dark:border-[#1F2A3C] dark:bg-[#121824]">
+      <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#E4E4E7] bg-white p-1 dark:border-[#2A2A2A] dark:bg-[#111111]">
         {(
           [
             {
@@ -349,7 +355,7 @@ export function CommandCentre({
               className={`relative rounded-md px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
                 active
                   ? 'text-white'
-                  : 'text-[#4B5563] hover:text-[#111827] dark:text-slate-400 dark:hover:text-white'
+                  : 'text-[#52525B] hover:text-[#0A0A0A] dark:text-slate-400 dark:hover:text-white'
               }`}
             >
               {active && (
@@ -374,38 +380,38 @@ export function CommandCentre({
         >
           <div className="grid grid-cols-2 gap-4 text-xs sm:grid-cols-3 lg:grid-cols-6">
             <div>
-              <div className="text-[#4B5563] dark:text-[#9CA3AF]">Queue Depth</div>
-              <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">
+              <div className="text-[#52525B] dark:text-[#A1A1AA]">Queue Depth</div>
+              <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">
                 {telemetry.queueDepth} jobs
               </div>
             </div>
             <div>
-              <div className="text-[#4B5563] dark:text-[#9CA3AF]">Worker Capacity</div>
-              <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">
+              <div className="text-[#52525B] dark:text-[#A1A1AA]">Worker Capacity</div>
+              <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">
                 {telemetry.workerSlotsUsed} / {telemetry.workerSlotsTotal}
               </div>
             </div>
             <div>
-              <div className="text-[#4B5563] dark:text-[#9CA3AF]">Transcription Backlog</div>
-              <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">
+              <div className="text-[#52525B] dark:text-[#A1A1AA]">Transcription Backlog</div>
+              <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">
                 {telemetry.transcriptionBacklogJobs} pending
               </div>
             </div>
             <div>
-              <div className="text-[#4B5563] dark:text-[#9CA3AF]">Media Processing</div>
-              <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">
+              <div className="text-[#52525B] dark:text-[#A1A1AA]">Media Processing</div>
+              <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">
                 {telemetry.mediaProcessingJobs} active
               </div>
             </div>
             <div>
-              <div className="text-[#4B5563] dark:text-[#9CA3AF]">Storage Used ({storagePct}%)</div>
-              <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">
+              <div className="text-[#52525B] dark:text-[#A1A1AA]">Storage Used ({storagePct}%)</div>
+              <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">
                 {telemetry.storageUsedGb} / {telemetry.storageQuotaGb} GB
               </div>
             </div>
             <div>
-              <div className="text-[#4B5563] dark:text-[#9CA3AF]">Export Backlog</div>
-              <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">
+              <div className="text-[#52525B] dark:text-[#A1A1AA]">Export Backlog</div>
+              <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">
                 {telemetry.exportBacklogJobs} queued
               </div>
             </div>
@@ -431,7 +437,7 @@ export function CommandCentre({
                 </button>
               }
             >
-              <div className="divide-y divide-[#E2E5EA] dark:divide-[#1F2A3C]">
+              <div className="divide-y divide-[#E4E4E7] dark:divide-[#2A2A2A]">
                 {workspace.projects
                   .filter((p) => p.status === 'blocked' || p.rightsState === 'Red')
                   .map((p) => (
@@ -445,9 +451,9 @@ export function CommandCentre({
                           <span className="text-slate-300 dark:text-slate-700">·</span>
                           <span className="font-mono text-slate-500 dark:text-slate-400">{p.code}</span>
                           <span className="text-slate-300 dark:text-slate-700">·</span>
-                          <span className="font-medium text-[#111827] dark:text-[#F3F4F6]">{p.title}</span>
+                          <span className="font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">{p.title}</span>
                         </div>
-                        <p className="mt-1 text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+                        <p className="mt-1 text-xs text-[#52525B] dark:text-[#A1A1AA]">
                           <AlertTriangle
                             className="mr-1 inline h-3.5 w-3.5 text-rose-600 dark:text-rose-400"
                             aria-hidden="true"
@@ -459,7 +465,7 @@ export function CommandCentre({
                         whileTap={{ scale: 0.98 }}
                         type="button"
                         onClick={() => onOpenProject(p.id)}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#E2E5EA] px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-slate-50 whitespace-nowrap dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#172030]"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#E4E4E7] px-3 py-1.5 text-xs font-medium text-[#0A0A0A] hover:bg-slate-50 whitespace-nowrap dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
                       >
                         <span>Inspect Project</span>
                         <ArrowUpRight className="h-3.5 w-3.5" />
@@ -481,7 +487,7 @@ export function CommandCentre({
                   aria-label="Filter by vertical"
                   value={verticalFilter}
                   onChange={(e) => setVerticalFilter(e.target.value)}
-                  className="rounded border border-[#E2E5EA] bg-white px-2.5 py-1 text-xs text-slate-700 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-200"
+                  className="rounded border border-[#E4E4E7] bg-white px-2.5 py-1 text-xs text-slate-700 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-200"
                 >
                   <option value="all">All Types</option>
                   <option value="movie">Movies</option>
@@ -495,7 +501,7 @@ export function CommandCentre({
                   aria-label="Filter by priority"
                   value={priorityFilter}
                   onChange={(e) => setPriorityFilter(e.target.value)}
-                  className="rounded border border-[#E2E5EA] bg-white px-2.5 py-1 text-xs text-slate-700 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-200"
+                  className="rounded border border-[#E4E4E7] bg-white px-2.5 py-1 text-xs text-slate-700 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-200"
                 >
                   <option value="all">All Priorities</option>
                   <option value="high">High Priority</option>
@@ -506,7 +512,7 @@ export function CommandCentre({
                   aria-label="Filter by state"
                   value={stateFilter}
                   onChange={(e) => setStateFilter(e.target.value)}
-                  className="rounded border border-[#E2E5EA] bg-white px-2.5 py-1 text-xs text-slate-700 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-200"
+                  className="rounded border border-[#E4E4E7] bg-white px-2.5 py-1 text-xs text-slate-700 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-200"
                 >
                   <option value="all">All States</option>
                   <option value="running">Running</option>
@@ -520,12 +526,12 @@ export function CommandCentre({
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="rounded border border-[#E2E5EA] px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-slate-50 whitespace-nowrap dark:border-[#1F2A3C] dark:text-blue-400 dark:hover:bg-[#172030]"
+                    className="rounded border border-[#E4E4E7] px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-slate-50 whitespace-nowrap dark:border-[#2A2A2A] dark:text-blue-400 dark:hover:bg-[#1A1A1A]"
                   >
                     Reset Filters
                   </button>
                 )}
-                <div className="flex items-center gap-1 rounded-md bg-slate-100 p-1 dark:bg-[#172030]">
+                <div className="flex items-center gap-1 rounded-md bg-slate-100 p-1 dark:bg-[#1A1A1A]">
                   {(['all', 'production', 'clipping'] as const).map((tab) => (
                     <button
                       key={tab}
@@ -533,7 +539,7 @@ export function CommandCentre({
                       onClick={() => setDivisionFilter(tab)}
                       className={`relative rounded px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                         divisionFilter === tab
-                          ? 'text-[#111827] dark:text-white'
+                          ? 'text-[#0A0A0A] dark:text-white'
                           : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                       }`}
                     >
@@ -541,7 +547,7 @@ export function CommandCentre({
                         <motion.div
                           layoutId="cmd-division-filter"
                           transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                          className="absolute inset-0 rounded bg-white shadow-sm dark:bg-[#121824]"
+                          className="absolute inset-0 rounded bg-white shadow-sm dark:bg-[#111111]"
                           aria-hidden="true"
                         />
                       )}
@@ -555,7 +561,7 @@ export function CommandCentre({
             }
           >
             {filteredProjects.length === 0 ? (
-              <div className="py-10 text-center text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+              <div className="py-10 text-center text-xs text-[#52525B] dark:text-[#A1A1AA]">
                 <div>No projects match your current filters.</div>
                 <button
                   type="button"
@@ -569,7 +575,7 @@ export function CommandCentre({
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[820px] text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E2E5EA] text-[#4B5563] dark:border-[#1F2A3C] dark:text-[#9CA3AF]">
+                    <tr className="border-b border-[#E4E4E7] text-[#52525B] dark:border-[#2A2A2A] dark:text-[#A1A1AA]">
                       <th className="py-2.5 pr-4 font-medium">Project & Division</th>
                       <th className="py-2.5 pr-4 font-medium">Stage & Progress</th>
                       <th className="py-2.5 pr-4 font-medium">Status</th>
@@ -579,30 +585,30 @@ export function CommandCentre({
                       <th className="py-2.5 text-right font-medium">Orchestration Controls</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E5EA]/70 dark:divide-[#1F2A3C]">
+                  <tbody className="divide-y divide-[#E4E4E7]/70 dark:divide-[#2A2A2A]">
                     {filteredProjects.map((project, idx) => (
                       <motion.tr
                         key={project.id}
                         initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.18, delay: idx * 0.03 }}
-                        className="transition-colors hover:bg-slate-50/70 dark:hover:bg-[#172030]/60"
+                        className="transition-colors hover:bg-slate-50/70 dark:hover:bg-[#1A1A1A]/60"
                       >
                         <td className="py-3 pr-4">
                           <button
                             type="button"
                             onClick={() => onOpenProject(project.id)}
-                            className="text-left font-medium text-[#111827] hover:text-blue-700 hover:underline dark:text-[#F3F4F6] dark:hover:text-blue-400"
+                            className="text-left font-medium text-[#0A0A0A] hover:text-blue-700 hover:underline dark:text-[#F5F5F5] dark:hover:text-blue-400"
                           >
                             {project.title}
                           </button>
-                          <div className="mt-0.5 text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">
+                          <div className="mt-0.5 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                             <span className="font-mono">{project.code}</span> ·{' '}
                             {project.division === 'production' ? 'Production' : 'Clipping'} · {project.vertical}
                           </div>
                         </td>
                         <td className="py-3 pr-4">
-                          <div className="text-[#111827] dark:text-slate-200">{project.currentStage}</div>
+                          <div className="text-[#0A0A0A] dark:text-slate-200">{project.currentStage}</div>
                           <div className="mt-1 flex items-center gap-2">
                             <AnimatedProgressBar
                               pct={project.progressPct}
@@ -640,7 +646,7 @@ export function CommandCentre({
                             label={project.rightsState}
                           />
                         </td>
-                        <td className="py-3 pr-4 text-right font-mono tabular-nums text-[#111827] dark:text-slate-200">
+                        <td className="py-3 pr-4 text-right font-mono tabular-nums text-[#0A0A0A] dark:text-slate-200">
                           ${project.spentUsd.toFixed(0)} / ${project.budgetCapUsd.toFixed(0)}
                         </td>
                         <td className="py-3 pr-4">
@@ -652,7 +658,7 @@ export function CommandCentre({
                                 priority: e.target.value as 'high' | 'normal' | 'low',
                               })
                             }
-                            className="rounded border border-[#E2E5EA] bg-white px-2 py-1 text-xs text-slate-700 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-200"
+                            className="rounded border border-[#E4E4E7] bg-white px-2 py-1 text-xs text-slate-700 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-200"
                           >
                             <option value="high">High</option>
                             <option value="normal">Normal</option>
@@ -665,7 +671,7 @@ export function CommandCentre({
                               <button
                                 type="button"
                                 onClick={() => onControlProject(project.id, { status: 'paused' })}
-                                className="inline-flex items-center gap-1 rounded border border-[#E2E5EA] px-2 py-1 text-xs text-slate-700 transition-colors hover:bg-slate-100 dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#1E293B]"
+                                className="inline-flex items-center gap-1 rounded border border-[#E4E4E7] px-2 py-1 text-xs text-slate-700 transition-colors hover:bg-slate-100 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#222222]"
                                 title="Pause project"
                               >
                                 <Pause className="h-3 w-3" />
@@ -675,7 +681,7 @@ export function CommandCentre({
                               <button
                                 type="button"
                                 onClick={() => onControlProject(project.id, { status: 'running' })}
-                                className="inline-flex items-center gap-1 rounded border border-[#E2E5EA] px-2 py-1 text-xs text-slate-700 transition-colors hover:bg-slate-100 dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#1E293B]"
+                                className="inline-flex items-center gap-1 rounded border border-[#E4E4E7] px-2 py-1 text-xs text-slate-700 transition-colors hover:bg-slate-100 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#222222]"
                                 title="Resume project"
                               >
                                 <Play className="h-3 w-3" />
@@ -686,7 +692,7 @@ export function CommandCentre({
                               <button
                                 type="button"
                                 onClick={() => setConfirmCancelId(project.id)}
-                                className="inline-flex items-center gap-1 rounded border border-[#E2E5EA] px-2 py-1 text-xs text-rose-700 transition-colors hover:bg-rose-50 dark:border-[#1F2A3C] dark:text-rose-400 dark:hover:bg-rose-950/30"
+                                className="inline-flex items-center gap-1 rounded border border-[#E4E4E7] px-2 py-1 text-xs text-rose-700 transition-colors hover:bg-rose-50 dark:border-[#2A2A2A] dark:text-rose-400 dark:hover:bg-rose-950/30"
                                 title="Cancel project"
                               >
                                 <XCircle className="h-3 w-3" />
@@ -729,13 +735,13 @@ export function CommandCentre({
               </button>
             }
           >
-            <div className="divide-y divide-[#E2E5EA]/70 dark:divide-[#1F2A3C]">
+            <div className="divide-y divide-[#E4E4E7]/70 dark:divide-[#2A2A2A]">
               {workspace.providers.slice(0, 6).map((prov) => (
                 <div key={prov.id} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0 text-xs">
                   <div>
-                    <div className="font-medium text-[#111827] dark:text-[#F3F4F6]">
+                    <div className="font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
                       {prov.name}{' '}
-                      <span className="font-normal text-[#4B5563] dark:text-[#9CA3AF]">
+                      <span className="font-normal text-[#52525B] dark:text-[#A1A1AA]">
                         · {prov.modality} (Pref #{prov.preferenceRank})
                       </span>
                     </div>
@@ -764,14 +770,14 @@ export function CommandCentre({
               </button>
             }
           >
-            <div className="divide-y divide-[#E2E5EA]/70 dark:divide-[#1F2A3C]">
+            <div className="divide-y divide-[#E4E4E7]/70 dark:divide-[#2A2A2A]">
               {workspace.auditEvents.slice(0, 5).map((ev) => (
                 <div key={ev.id} className="py-2.5 first:pt-0 last:pb-0 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono font-medium text-[#111827] dark:text-slate-200">{ev.action}</span>
+                    <span className="font-mono font-medium text-[#0A0A0A] dark:text-slate-200">{ev.action}</span>
                     <span className="font-mono text-[11px] text-slate-400">{ev.timestamp.slice(11, 19)} UTC</span>
                   </div>
-                  <p className="mt-0.5 text-[#4B5563] dark:text-[#9CA3AF]">{ev.detail}</p>
+                  <p className="mt-0.5 text-[#52525B] dark:text-[#A1A1AA]">{ev.detail}</p>
                   <div className="mt-0.5 text-[11px] text-slate-400">
                     {ev.actor} · {ev.scope} · {ev.correlationId}
                   </div>

@@ -131,7 +131,7 @@ export function FacelessContentStudio({
             <button
               type="button"
               onClick={() => setShowChannelForm((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs font-medium text-[#111827] hover:bg-slate-50 whitespace-nowrap dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-200 dark:hover:bg-[#1E293B]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs font-medium text-[#0A0A0A] hover:bg-slate-50 whitespace-nowrap dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-200 dark:hover:bg-[#222222]"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>New Channel Profile</span>
@@ -139,7 +139,7 @@ export function FacelessContentStudio({
             <button
               type="button"
               onClick={() => setShowTopicForm((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs font-medium text-[#111827] hover:bg-slate-50 whitespace-nowrap dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-200 dark:hover:bg-[#1E293B]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs font-medium text-[#0A0A0A] hover:bg-slate-50 whitespace-nowrap dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-200 dark:hover:bg-[#222222]"
             >
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Add Topic</span>
@@ -157,8 +157,8 @@ export function FacelessContentStudio({
       />
 
       {/* Analytics Integrity Notice */}
-      <div className="rounded-lg border border-[#E2E5EA] bg-white px-4 py-3 text-xs text-[#4B5563] dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-[#9CA3AF]">
-        <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">Editorial & Format Discipline:</span>{' '}
+      <div className="rounded-lg border border-[#E4E4E7] bg-white px-4 py-3 text-xs text-[#52525B] dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-[#A1A1AA]">
+        <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">Editorial & Format Discipline:</span>{' '}
         Topic scores measure relevance, originality, audience fit, evidence, and channel fit as <strong>pre-production estimates only</strong> (no promised virality). Native versions are engineered per platform (16:9 YouTube vs 9:16 Shorts/TikTok/Reels) — never lazy center-crops.
       </div>
 
@@ -172,35 +172,35 @@ export function FacelessContentStudio({
               value={chName}
               onChange={(e) => setChName(e.target.value)}
               placeholder="Channel name (e.g., Lagos Architectural Mysteries)"
-              className="rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+              className="rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
             />
             <input
               type="text"
               value={chNiche}
               onChange={(e) => setChNiche(e.target.value)}
               placeholder="Niche & content pillars"
-              className="rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+              className="rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
             />
             <input
               type="text"
               value={chLang}
               onChange={(e) => setChLang(e.target.value)}
               placeholder="Languages"
-              className="rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+              className="rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
             />
             <input
               type="text"
               value={chAudience}
               onChange={(e) => setChAudience(e.target.value)}
               placeholder="Target audience"
-              className="rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+              className="rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
             />
             <input
               type="text"
               value={chVoice}
               onChange={(e) => setChVoice(e.target.value)}
               placeholder="Narrator voice profile"
-              className="rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+              className="rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
             />
             <div className="flex items-center gap-2">
               <button
@@ -213,7 +213,7 @@ export function FacelessContentStudio({
               <button
                 type="button"
                 onClick={() => setShowChannelForm(false)}
-                className="rounded-md border border-[#E2E5EA] px-3 py-2 text-slate-600 dark:border-[#1F2A3C] dark:text-slate-300"
+                className="rounded-md border border-[#E4E4E7] px-3 py-2 text-slate-600 dark:border-[#2A2A2A] dark:text-slate-300"
               >
                 Cancel
               </button>
@@ -229,7 +229,7 @@ export function FacelessContentStudio({
             <select
               value={topChannelId}
               onChange={(e) => setTopChannelId(e.target.value)}
-              className="rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+              className="rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
             >
               {workspace.facelessChannels.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -243,14 +243,14 @@ export function FacelessContentStudio({
               value={topTitle}
               onChange={(e) => setTopTitle(e.target.value)}
               placeholder="Topic working title..."
-              className="rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-[#111827] sm:col-span-2 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+              className="rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-[#0A0A0A] sm:col-span-2 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
             />
             <input
               type="text"
               value={topEvidence}
               onChange={(e) => setTopEvidence(e.target.value)}
               placeholder="Primary source / citation reference"
-              className="rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-[#111827] sm:col-span-3 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+              className="rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-[#0A0A0A] sm:col-span-3 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
             />
             <div className="flex items-center gap-2">
               <button
@@ -263,7 +263,7 @@ export function FacelessContentStudio({
               <button
                 type="button"
                 onClick={() => setShowTopicForm(false)}
-                className="rounded-md border border-[#E2E5EA] px-3 py-2 text-slate-600 dark:border-[#1F2A3C] dark:text-slate-300"
+                className="rounded-md border border-[#E4E4E7] px-3 py-2 text-slate-600 dark:border-[#2A2A2A] dark:text-slate-300"
               >
                 Cancel
               </button>
@@ -288,28 +288,28 @@ export function FacelessContentStudio({
                   className={`rounded px-2.5 py-1 text-xs font-medium ${
                     isSelected
                       ? 'bg-blue-700 text-white dark:bg-blue-600'
-                      : 'border border-[#E2E5EA] text-slate-700 hover:bg-slate-50 dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#172030]'
+                      : 'border border-[#E4E4E7] text-slate-700 hover:bg-slate-50 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]'
                   }`}
                 >
                   {isSelected ? 'Showing Channel' : 'Filter Backlog'}
                 </button>
               }
             >
-              <div className="space-y-1.5 text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+              <div className="space-y-1.5 text-xs text-[#52525B] dark:text-[#A1A1AA]">
                 <div>
-                  <strong className="text-[#111827] dark:text-slate-200">Audience & Language:</strong>{' '}
+                  <strong className="text-[#0A0A0A] dark:text-slate-200">Audience & Language:</strong>{' '}
                   {channel.audience} · {channel.language}
                 </div>
                 <div>
-                  <strong className="text-[#111827] dark:text-slate-200">Brand Voice:</strong>{' '}
+                  <strong className="text-[#0A0A0A] dark:text-slate-200">Brand Voice:</strong>{' '}
                   {channel.brandVoice}
                 </div>
                 <div>
-                  <strong className="text-[#111827] dark:text-slate-200">Narrator & Visuals:</strong>{' '}
+                  <strong className="text-[#0A0A0A] dark:text-slate-200">Narrator & Visuals:</strong>{' '}
                   {channel.narratorVoice} · {channel.visualIdentity}
                 </div>
                 <div>
-                  <strong className="text-[#111827] dark:text-slate-200">Approval Rule:</strong>{' '}
+                  <strong className="text-[#0A0A0A] dark:text-slate-200">Approval Rule:</strong>{' '}
                   {channel.approvalRule}
                 </div>
               </div>
@@ -333,7 +333,7 @@ export function FacelessContentStudio({
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.16, ease: STUDIO_EASE }}
-                className="rounded-lg border border-[#E2E5EA] p-4 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]/35"
+                className="rounded-lg border border-[#E4E4E7] p-4 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/35"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
@@ -344,10 +344,10 @@ export function FacelessContentStudio({
                       <span aria-hidden="true">·</span>
                       <span className="font-mono tabular-nums">{pct}%</span>
                     </div>
-                    <h3 className="mt-1 text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                    <h3 className="mt-1 text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                       {topic.title}
                     </h3>
-                    <p className="mt-1 text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">
+                    <p className="mt-1 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                       Source Evidence: {topic.sourceEvidenceRef}
                     </p>
                   </div>
@@ -356,7 +356,7 @@ export function FacelessContentStudio({
                     <button
                       type="button"
                       onClick={() => onOpenScriptEngine('faceless', topic)}
-                      className="inline-flex items-center gap-1 rounded-md border border-[#E2E5EA] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#111827] hover:bg-slate-50 dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-slate-200 dark:hover:bg-[#1E293B]"
+                      className="inline-flex items-center gap-1 rounded-md border border-[#E4E4E7] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#0A0A0A] hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-slate-200 dark:hover:bg-[#222222]"
                     >
                       <PenTool className="h-3 w-3" aria-hidden="true" />
                       <span>Cook in Script Kitchen</span>
@@ -375,7 +375,7 @@ export function FacelessContentStudio({
                 </div>
 
                 {/* Diagnostic Fit Scores */}
-                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#E2E5EA]/70 pt-3 sm:grid-cols-5 dark:border-[#1F2A3C]">
+                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#E4E4E7]/70 pt-3 sm:grid-cols-5 dark:border-[#2A2A2A]">
                   <div>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400">Relevance</span>
                     <div className="font-mono font-semibold tabular-nums">{topic.relevanceScore}/100</div>
@@ -413,7 +413,7 @@ export function FacelessContentStudio({
                             ? 'bg-blue-700 font-semibold text-white dark:bg-blue-600'
                             : done
                               ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                              : 'bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-[#121824] dark:text-slate-400'
+                              : 'bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-[#111111] dark:text-slate-400'
                         }`}
                         title={`Set workflow step to ${st}`}
                       >

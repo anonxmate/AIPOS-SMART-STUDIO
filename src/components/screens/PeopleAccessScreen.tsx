@@ -11,9 +11,9 @@ interface RoleOption {
 }
 
 const inputClass =
-  'w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-sm text-[#111827] outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 dark:border-[#1F2A3C] dark:bg-[#0B1018] dark:text-[#F3F4F6]';
+  'w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-sm text-[#0A0A0A] outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 dark:border-[#2A2A2A] dark:bg-[#0A0A0A] dark:text-[#F5F5F5]';
 const smallButton =
-  'inline-flex items-center gap-1.5 rounded-md border border-[#E2E5EA] px-2.5 py-1.5 text-xs font-medium text-[#111827] transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50 dark:border-[#1F2A3C] dark:text-[#F3F4F6] dark:hover:bg-[#172030]';
+  'inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] px-2.5 py-1.5 text-xs font-medium text-[#0A0A0A] transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50 dark:border-[#2A2A2A] dark:text-[#F5F5F5] dark:hover:bg-[#1A1A1A]';
 const primaryButton =
   'inline-flex items-center justify-center gap-2 rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-60';
 
@@ -34,10 +34,10 @@ function ProjectPicker({
 }) {
   const toggle = (id: string) => onChange(selected.includes(id) ? selected.filter((p) => p !== id) : [...selected, id]);
   return (
-    <fieldset className="grid max-h-48 gap-1 overflow-y-auto rounded-md border border-[#E2E5EA] p-2 dark:border-[#1F2A3C] sm:grid-cols-2">
+    <fieldset className="grid max-h-48 gap-1 overflow-y-auto rounded-md border border-[#E4E4E7] p-2 dark:border-[#2A2A2A] sm:grid-cols-2">
       <legend className="sr-only">Projects</legend>
       {projects.map((p) => (
-        <label key={p.id} htmlFor={`${idPrefix}-${p.id}`} className="flex items-center gap-2 rounded px-1.5 py-1 text-xs hover:bg-slate-50 dark:hover:bg-[#172030]">
+        <label key={p.id} htmlFor={`${idPrefix}-${p.id}`} className="flex items-center gap-2 rounded px-1.5 py-1 text-xs hover:bg-slate-50 dark:hover:bg-[#1A1A1A]">
           <input id={`${idPrefix}-${p.id}`} type="checkbox" aria-label={`${p.code} ${p.title}`} checked={selected.includes(p.id)} onChange={() => toggle(p.id)} />
           <span className="font-mono text-slate-500">{p.code}</span>
           <span className="truncate">{p.title}</span>
@@ -109,13 +109,13 @@ function InviteForm({
     >
       <form className="grid gap-4 lg:grid-cols-[1fr_220px]" onSubmit={handleSubmit} noValidate>
         <div>
-          <label htmlFor="invite-email" className="mb-1 block text-xs font-medium text-[#4B5563] dark:text-[#9CA3AF]">
+          <label htmlFor="invite-email" className="mb-1 block text-xs font-medium text-[#52525B] dark:text-[#A1A1AA]">
             Email
           </label>
           <input id="invite-email" type="email" className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
         <div>
-          <label htmlFor="invite-role" className="mb-1 block text-xs font-medium text-[#4B5563] dark:text-[#9CA3AF]">
+          <label htmlFor="invite-role" className="mb-1 block text-xs font-medium text-[#52525B] dark:text-[#A1A1AA]">
             Role
           </label>
           <select id="invite-role" className={inputClass} value={role} onChange={(e) => setRole(e.target.value)}>
@@ -127,7 +127,7 @@ function InviteForm({
           </select>
         </div>
         <div className="lg:col-span-2">
-          <p className="mb-1 text-xs font-medium text-[#4B5563] dark:text-[#9CA3AF]">Projects they can open ({projectIds.length} selected)</p>
+          <p className="mb-1 text-xs font-medium text-[#52525B] dark:text-[#A1A1AA]">Projects they can open ({projectIds.length} selected)</p>
           <ProjectPicker projects={projects} selected={projectIds} onChange={setProjectIds} idPrefix="invite-project" />
         </div>
         {error && (
@@ -154,7 +154,7 @@ function InviteForm({
             Invitation link — shown only now. Expires {new Date(link.expiresAt).toLocaleString()}.
           </p>
           <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <code className="min-w-0 flex-1 select-all break-all rounded bg-white px-2 py-1.5 text-xs dark:bg-[#0B1018]">{link.url}</code>
+            <code className="min-w-0 flex-1 select-all break-all rounded bg-white px-2 py-1.5 text-xs dark:bg-[#0A0A0A]">{link.url}</code>
             <button type="button" className={smallButton} onClick={() => void copyLink()}>
               {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
               {copied ? 'Copied' : 'Copy link'}
@@ -205,10 +205,10 @@ function MemberRow({
   return (
     <tr className="align-top">
       <td className="py-3 pr-4">
-        <p className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+        <p className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
           {member.name} {isSelf && <span className="text-xs font-normal text-slate-500">(you)</span>}
         </p>
-        <p className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">{member.email}</p>
+        <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">{member.email}</p>
       </td>
       <td className="py-3 pr-4">
         {locked ? (
@@ -362,14 +362,14 @@ export function PeopleAccessScreen({ projects }: { projects: ProjectSummary[] })
 
       <SectionCard title="Pending invitations" meta="Links not yet used. Revoking makes a link stop working immediately.">
         {invitations.length === 0 ? (
-          <p className="text-sm text-[#4B5563] dark:text-[#9CA3AF]">No pending invitations.</p>
+          <p className="text-sm text-[#52525B] dark:text-[#A1A1AA]">No pending invitations.</p>
         ) : (
-          <ul className="divide-y divide-[#E2E5EA]/70 dark:divide-[#1F2A3C]">
+          <ul className="divide-y divide-[#E4E4E7]/70 dark:divide-[#2A2A2A]">
             {invitations.map((inv) => (
               <li key={inv.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm">
                 <div>
                   <p className="font-medium">{inv.email}</p>
-                  <p className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+                  <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                     {inv.roleLabel} · {inv.projectIds.length} project(s) · expires {new Date(inv.expiresAt).toLocaleDateString()}
                   </p>
                 </div>
@@ -401,7 +401,7 @@ export function PeopleAccessScreen({ projects }: { projects: ProjectSummary[] })
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E2E5EA] text-xs text-[#4B5563] dark:border-[#1F2A3C] dark:text-[#9CA3AF]">
+                <tr className="border-b border-[#E4E4E7] text-xs text-[#52525B] dark:border-[#2A2A2A] dark:text-[#A1A1AA]">
                   <th className="py-2 pr-4 font-medium">Person</th>
                   <th className="w-56 py-2 pr-4 font-medium">Role</th>
                   <th className="py-2 pr-4 font-medium">Projects</th>
@@ -413,7 +413,7 @@ export function PeopleAccessScreen({ projects }: { projects: ProjectSummary[] })
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E5EA]/70 dark:divide-[#1F2A3C]">
+              <tbody className="divide-y divide-[#E4E4E7]/70 dark:divide-[#2A2A2A]">
                 {members.map((m) => (
                   <MemberRow
                     key={m.userId}
