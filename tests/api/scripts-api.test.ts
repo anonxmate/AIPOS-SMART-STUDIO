@@ -69,7 +69,7 @@ describe('script generation (demo engine)', () => {
 
     const res = await generateDemoScript('movie');
 
-    const after = res.body.workspace.scripts.length;
+    const after = res.body.changes.scripts.length;
     expect(after - before).toBe(res.body.scriptPackage.scenes.length);
   });
 
@@ -132,7 +132,7 @@ describe('Script Kitchen review flow', () => {
       .post(`/api/production/scripts/${created.id}/fine-tune`)
       .send({ acceptedSuggestionIds: [`sug-${created.id}-1`], customNote: '' });
 
-    const packages = tuned.body.workspace.scriptPackages.filter((p: { id: string }) => p.id === created.id);
+    const packages = tuned.body.changes.scriptPackages.filter((p: { id: string }) => p.id === created.id);
     expect(packages).toHaveLength(1);
     expect(packages[0].version).not.toBe(created.version);
   });

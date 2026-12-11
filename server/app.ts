@@ -24,6 +24,7 @@ import { requireValidated, validationRouter } from './access/validation.ts';
 import { createInvitationRouter } from './routes/invitations.ts';
 import { WorkspacePersistence } from './persistence/workspaceState.ts';
 import { saveBeforeReply } from './persistence/saveMiddleware.ts';
+import { createAnswerWithChanges } from './access/answerWithChanges.ts';
 
 export interface AppOptions {
   db: AiposDatabase;
@@ -175,6 +176,7 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
     validationRouter,
     requireValidated,
     saveBeforeReply(persistence, aiposStore, reloadWorkspace),
+    createAnswerWithChanges(),
     apiRouter,
     collectionsRouter,
     createAdminRouter(db, options.baseURL)

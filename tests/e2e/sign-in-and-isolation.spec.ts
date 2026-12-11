@@ -124,6 +124,28 @@ test('screen and project addresses open the right page for the Owner', async ({ 
   await expectSignedIn(page);
 });
 
+test('a change made elsewhere shows up after the next change on this page', async ({ page }) => {
+  await signIn(page, OWNER.email, OWNER.password);
+  await enterSignInCode(page, ownerSecret);
+  await expectSignedIn(page);
+  await page.goto(`/projects/${MEMBER_PROJECT.id}`);
+  await expect(page.getByRole('button', { name: 'Notifications (3 unread)' })).toBeVisible();
+
+  // Another tab (same account) reads a notification; this page does not know yet.
+  const elsewhere = await page.request.post('/api/notifications/ntf-01/read');
+  expect(elsewhere.ok()).toBe(true);
+  await expect(page.getByRole('button', { name: 'Notifications (3 unread)' })).toBeVisible();
+
+  // A change here was built on a newer version than this page holds, so the page reloads
+  // its view instead of merging, and picks up the other tab's change too.
+  await page.getByRole('button', { name: 'Pause Project' }).click();
+  await expect(page.getByRole('button', { name: 'Resume Project' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Notifications (2 unread)' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Resume Project' }).click();
+  await expect(page.getByRole('button', { name: 'Pause Project' })).toBeVisible();
+});
+
 test('the Owner invites an Editor to one project', async ({ page }) => {
   await signIn(page, OWNER.email, OWNER.password);
   await enterSignInCode(page, ownerSecret);

@@ -207,7 +207,7 @@ describe('project isolation (ADR 0002)', () => {
     const ws = await manager.get('/api/workspace');
 
     expect(created.status).toBe(201);
-    expect(created.body.workspace.projects.map((p: { id: string }) => p.id)).toEqual([created.body.project.id]);
+    expect(created.body.changes.projects.map((p: { id: string }) => p.id)).toEqual([created.body.project.id]);
     expect(read.status).toBe(200);
     expect(ws.body.projects).toHaveLength(1);
   });
@@ -329,9 +329,9 @@ describe('audit trail', () => {
       .select({ actorLabel: auditEvent.actorLabel, action: auditEvent.action })
       .from(auditEvent);
 
-    expect(res.body.workspace.auditEvents[0].actor).toBe(OWNER.name);
+    expect(res.body.changes.auditEvents[0].actor).toBe(OWNER.name);
     expect(rows.map((r) => r.action)).toContain('OWNER_ACCOUNT_CREATED');
-    expect(rows).toContainEqual({ actorLabel: OWNER.name, action: res.body.workspace.auditEvents[0].action });
+    expect(rows).toContainEqual({ actorLabel: OWNER.name, action: res.body.changes.auditEvents[0].action });
   });
 
   it('blocks editing or deleting audit records', async () => {

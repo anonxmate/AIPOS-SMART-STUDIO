@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { AppShell } from './components/layout/AppShell';
 import { BrainCentre, BRAIN_CENTRE_LISTS } from './components/screens/BrainCentre';
@@ -12,7 +12,7 @@ import { ProjectWorkspaceLoader } from './components/screens/ProjectWorkspaceLoa
 import { ScriptProductionEngine, SCRIPT_ENGINE_LISTS } from './components/screens/ScriptProductionEngine';
 import { TrailerAndCampaignStudio, TRAILER_CAMPAIGN_LISTS } from './components/screens/TrailerAndCampaignStudio';
 import { ToastNotice } from './components/ui/Primitives';
-import { aiposApi } from './lib/api';
+import { aiposApi, type VersionedWorkspace, type WriteReply } from './lib/api';
 import { pickLists } from './lib/pickLists';
 import { useAppRoute } from './lib/appRoute';
 import { useDarkMode } from './lib/theme';
@@ -69,9 +69,9 @@ export default function App() {
     let active = true;
     aiposApi
       .fetchWorkspace()
-      .then((data) => {
+      .then((loaded) => {
         if (active) {
-          setWorkspace(data);
+          adoptWorkspace(loaded);
           setLoading(false);
         }
       })
@@ -85,6 +85,39 @@ export default function App() {
       active = false;
     };
   }, []);
+
+  // The workspace version this view was built at (see server/access/answerWithChanges.ts).
+  // null while a full reload is under way, so no change is merged into an unknown view.
+  const workspaceVersion = useRef<number | null>(null);
+
+  const adoptWorkspace = ({ snapshot, version }: VersionedWorkspace) => {
+    // A slower, older reload must not replace a newer view.
+    if (workspaceVersion.current !== null && version < workspaceVersion.current) return;
+    workspaceVersion.current = version;
+    setWorkspace(snapshot);
+  };
+
+  const reloadWorkspace = () => {
+    workspaceVersion.current = null;
+    aiposApi
+      .fetchWorkspace()
+      .then(adoptWorkspace)
+      .catch(() => showNotice('Could not refresh the workspace. Reload the page to see the latest.', 'error'));
+  };
+
+  /**
+   * A write answers with only what it altered. That is merged when it was built on the
+   * version this view holds; otherwise something else changed too (another person, another
+   * tab, an access change), so the full view is reloaded instead.
+   */
+  const applyChanges = (reply: WriteReply) => {
+    if (workspaceVersion.current !== null && reply.baseVersion === workspaceVersion.current) {
+      workspaceVersion.current = reply.version;
+      setWorkspace((current) => (current ? { ...current, ...reply.changes } : current));
+      return;
+    }
+    reloadWorkspace();
+  };
 
   const showNotice = (
     message: string,
@@ -135,7 +168,7 @@ export default function App() {
     providerId: AiScriptProviderId;
   }) => {
     const res = await aiposApi.generateProductionScript(payload);
-    setWorkspace(res.workspace);
+    applyChanges(res);
     showNotice(
       `Cooked "${payload.title}" (${payload.targetLength}) with Viral Score & Costing ready for review.`
     );
@@ -144,7 +177,7 @@ export default function App() {
   const handleEvaluateScript = async (scriptId: string) => {
     try {
       const res = await aiposApi.evaluateScript(scriptId);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice('Completed Viral & Retention stress-test — suggestions awaiting your approval.');
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Viral evaluation failed.', 'error');
@@ -157,7 +190,7 @@ export default function App() {
   ) => {
     try {
       const res = await aiposApi.fineTuneScript(scriptId, payload);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice(
         payload.approveAsIs
           ? 'Approved script as-is — ready for Costing review.'
@@ -171,7 +204,7 @@ export default function App() {
   const handleEstimateCost = async (scriptId: string) => {
     try {
       const res = await aiposApi.estimateScriptCost(scriptId);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice('Updated production cost estimate and cost-reduction options.');
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Cost estimate failed.', 'error');
@@ -181,7 +214,7 @@ export default function App() {
   const handleToggleCostSaving = async (scriptId: string, savingId: string) => {
     try {
       const res = await aiposApi.toggleScriptCostSaving(scriptId, savingId);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice('Updated cost-reduction strategy and recalculated total cost.');
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to toggle cost saving.', 'error');
@@ -191,7 +224,7 @@ export default function App() {
   const handleDirectorTakeover = async (scriptId: string) => {
     try {
       const res = await aiposApi.triggerDirectorTakeover(scriptId);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice('Approved! Autonomous Production Director has taken over and launched Storyboard & Voice tasks.');
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Director handover failed.', 'error');
@@ -208,7 +241,7 @@ export default function App() {
     contextTag: 'dialogue' | 'narration' | 'evidence_quote';
   }) => {
     const res = await aiposApi.appendScriptScene(payload);
-    setWorkspace(res.workspace);
+    applyChanges(res);
     showNotice('Appended writers-room scene block to active script package and project script.');
   };
 
@@ -223,11 +256,8 @@ export default function App() {
   }) => {
     try {
       const res = await aiposApi.createProject(payload);
-      setWorkspace(res.workspace);
-      const created = res.workspace.projects[0];
-      if (created) {
-        handleOpenProject(created.id);
-      }
+      applyChanges(res);
+      handleOpenProject(res.project.id);
       showNotice(`Created isolated project "${payload.title}" (DEMO).`);
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to create project.', 'error');
@@ -240,7 +270,7 @@ export default function App() {
   ) => {
     try {
       const res = await aiposApi.controlProject(projectId, payload);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice('Updated project orchestration state.');
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to update project.', 'error');
@@ -255,7 +285,7 @@ export default function App() {
     mode: 'demo' | 'gemini';
   }) => {
     const res = await aiposApi.feedBrain(payload);
-    setWorkspace(res.workspace);
+    applyChanges(res);
     showNotice('Submitted material to Brain Feeding Centre; proposal queued for review.');
   };
 
@@ -267,7 +297,7 @@ export default function App() {
     const previous = workspace?.proposals.find((p) => p.id === proposalId)?.status;
     try {
       const res = await aiposApi.decideProposal(proposalId, decision, note);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice(
         `Proposal marked "${decision.replace('_', ' ')}".`,
         'success',
@@ -293,7 +323,7 @@ export default function App() {
   ) => {
     try {
       const res = await aiposApi.updateDistribution(id, payload);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice('Updated Knowledge Distribution targets and scope.');
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to save distribution.', 'error');
@@ -307,7 +337,7 @@ export default function App() {
   ) => {
     try {
       const res = await aiposApi.updateKnowledgeStatus(id, status, reason);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice(`Knowledge version marked "${status.replace('_', ' ')}".`);
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to update knowledge status.', 'error');
@@ -317,7 +347,7 @@ export default function App() {
   const handlePromoteDiscovery = async (id: string) => {
     try {
       const res = await aiposApi.promoteDiscoveryFinding(id);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice('Discovery finding staged as a Knowledge Proposal for review.');
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to promote discovery finding.', 'error');
@@ -332,7 +362,7 @@ export default function App() {
     mode: 'demo' | 'gemini';
   }) => {
     const res = await aiposApi.analyzeClipSource(payload);
-    setWorkspace(res.workspace);
+    applyChanges(res);
     showNotice('Analysed source transcript; new clip candidate added to Clip Review Queue.');
   };
 
@@ -342,11 +372,10 @@ export default function App() {
   ) => {
     try {
       const res = await aiposApi.controlTask(taskId, action);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice(`Task orchestration updated (${action}).`);
     } catch (err) {
-      const refreshed = await aiposApi.fetchWorkspace().catch(() => null);
-      if (refreshed) setWorkspace(refreshed);
+      reloadWorkspace();
       showNotice(err instanceof Error ? err.message : 'Task control blocked.', 'error');
     }
   };
@@ -357,7 +386,7 @@ export default function App() {
   ) => {
     try {
       const res = await aiposApi.decideRightsRecord(rightsId, payload);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice(`Rights review saved (${payload.riskState}).`);
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to update rights record.', 'error');
@@ -367,7 +396,7 @@ export default function App() {
   const handleToggleProjectAdPolicy = async (projectId: string, enabled: boolean) => {
     try {
       const res = await aiposApi.toggleProjectAdPolicy(projectId, enabled);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice(`Project smart advertising markers ${enabled ? 'enabled' : 'disabled'}.`);
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Ad policy blocked by governance.', 'error');
@@ -383,7 +412,7 @@ export default function App() {
   }) => {
     try {
       const res = await aiposApi.createSkillPlan(payload);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice(`Created skill proposal "${payload.skillName}".`);
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to create skill plan.', 'error');
@@ -397,7 +426,7 @@ export default function App() {
     const prevStatus = workspace?.clipCandidates.find((c) => c.id === candidateId)?.status;
     try {
       const res = await aiposApi.decideClipCandidate(candidateId, payload);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice(
         `Clip candidate updated (${payload.status.replace('_', ' ')}).`,
         'success',
@@ -418,7 +447,7 @@ export default function App() {
   ) => {
     try {
       const res = await aiposApi.decideApproval(approvalId, decision);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice(`Approval gate updated to ${decision}.`);
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to process approval.', 'error');
@@ -428,7 +457,7 @@ export default function App() {
   const handleToggleProvider = async (providerId: string, enabled: boolean) => {
     try {
       const res = await aiposApi.toggleProvider(providerId, enabled);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice(`Provider mock approval ${enabled ? 'recorded' : 'revoked'}.`);
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to toggle provider.', 'error');
@@ -438,7 +467,7 @@ export default function App() {
   const handleMarkNotificationRead = async (id: string) => {
     try {
       const res = await aiposApi.markNotificationRead(id);
-      setWorkspace(res.workspace);
+      applyChanges(res);
     } catch {
       // Ignore silent read mark failure
     }
@@ -446,8 +475,8 @@ export default function App() {
 
   const handleResetDemo = async () => {
     try {
-      const fresh = await aiposApi.resetWorkspace();
-      setWorkspace(fresh);
+      workspaceVersion.current = null;
+      adoptWorkspace(await aiposApi.resetWorkspace());
       showNotice('Reset workspace to clean DEMO baseline.', 'info');
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to reset demo data.', 'error');
@@ -457,7 +486,7 @@ export default function App() {
   const handleToggleTrailerMoment = async (trailerId: string, momentId: string) => {
     try {
       const res = await aiposApi.toggleTrailerMoment(trailerId, momentId);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice('Updated trailer moment selection sequence (DEMO).');
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to toggle trailer moment.', 'error');
@@ -470,7 +499,7 @@ export default function App() {
   ) => {
     try {
       const res = await aiposApi.setTrailerSpoilerCeiling(trailerId, ceiling);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice(`Updated SITE spoiler ceiling to "${ceiling}".`);
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to update spoiler ceiling.', 'error');
@@ -488,7 +517,7 @@ export default function App() {
         nextState,
         verifiedPlatformConfirmation
       );
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice(`SITE cut transitioned to "${nextState}".`);
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Lifecycle transition blocked.', 'error');
@@ -505,7 +534,7 @@ export default function App() {
   ) => {
     try {
       const res = await aiposApi.updateCampaignItem(campaignId, payload);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice('Updated anticipation campaign milestone (DEMO).');
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Campaign update failed.', 'error');
@@ -523,7 +552,7 @@ export default function App() {
   }) => {
     try {
       const res = await aiposApi.createFacelessChannel(payload);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice(`Created faceless channel profile "${payload.name}" (DEMO).`);
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to create channel.', 'error');
@@ -539,7 +568,7 @@ export default function App() {
   }) => {
     try {
       const res = await aiposApi.createFacelessTopic(payload);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice(`Added faceless topic "${payload.title}" to backlog (DEMO).`);
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to create topic.', 'error');
@@ -552,7 +581,7 @@ export default function App() {
   ) => {
     try {
       const res = await aiposApi.advanceFacelessTopicStep(topicId, nextStep);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice('Advanced faceless production pipeline step.');
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to advance step.', 'error');
@@ -573,7 +602,7 @@ export default function App() {
   ) => {
     try {
       const res = await aiposApi.addDocumentarySource(projectId, payload);
-      setWorkspace(res.workspace);
+      applyChanges(res);
       showNotice('Added primary-source claim record to isolated project register.');
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to add source claim.', 'error');
