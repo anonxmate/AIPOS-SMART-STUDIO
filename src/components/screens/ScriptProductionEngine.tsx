@@ -352,6 +352,9 @@ function formatDurationHuman(seconds: number): string {
   return `${mins} min`;
 }
 
+/** The workspace lists this screen reads; its loader fetches exactly these (GET /api/collections). */
+export const SCRIPT_ENGINE_LISTS = ['aiProviders', 'projects', 'scriptPackages'] as const;
+
 export function ScriptProductionEngine({
   workspace,
   initialVertical = 'movie',
@@ -367,7 +370,8 @@ export function ScriptProductionEngine({
   onDirectorTakeover,
   onAppendScene,
 }: {
-  workspace: WorkspaceSnapshot;
+  /** Only the lists named in SCRIPT_ENGINE_LISTS plus geminiServerConfigured. */
+  workspace: Pick<WorkspaceSnapshot, (typeof SCRIPT_ENGINE_LISTS)[number] | 'geminiServerConfigured'>;
   initialVertical?: ProductionVertical;
   seedTopic?: FacelessTopicItem | null;
   onOpenProject: (projectId: string) => void;

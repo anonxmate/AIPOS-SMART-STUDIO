@@ -93,6 +93,7 @@ export const policyRouter = Router();
 policyRouter.get('/me', guard({ allowBeforeMfa: true }));
 policyRouter.get('/workspace', guard(member));
 // Scoping and the projectId check happen in the handler (server/routes/collections.ts).
+policyRouter.get('/collections', guard(member));
 policyRouter.get('/collections/:name', guard(member));
 policyRouter.post('/workspace/reset', guard({ permission: 'workspace:reset', devOnly: true }));
 

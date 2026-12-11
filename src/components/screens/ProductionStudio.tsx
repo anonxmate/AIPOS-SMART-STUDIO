@@ -227,6 +227,9 @@ const VERTICAL_CATALOGUE: Record<
   },
 };
 
+/** The workspace lists this screen reads; its loader fetches exactly these (GET /api/collections). */
+export const PRODUCTION_STUDIO_LISTS = ['campaignItems', 'projects', 'trailerCuts'] as const;
+
 export function ProductionStudio({
   screen,
   workspace,
@@ -240,7 +243,8 @@ export function ProductionStudio({
     | 'production-documentaries'
     | 'production-cartoons'
     | 'production-real-estate';
-  workspace: WorkspaceSnapshot;
+  /** Only the lists named in PRODUCTION_STUDIO_LISTS. */
+  workspace: Pick<WorkspaceSnapshot, (typeof PRODUCTION_STUDIO_LISTS)[number]>;
   onNavigate: (screen: ScreenId) => void;
   onOpenProject: (projectId: string) => void;
   onOpenScriptEngine: (vertical?: ProductionVertical) => void;

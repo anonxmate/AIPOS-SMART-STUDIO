@@ -229,6 +229,9 @@ function RightsReviewRow({
   );
 }
 
+/** The workspace lists this screen reads; its loader fetches exactly these (GET /api/collections). */
+export const OPERATIONS_LISTS = ['assets', 'auditEvents', 'costLedger', 'projects', 'providers', 'rightsRecords', 'roles', 'tasks'] as const;
+
 export function OperationsScreens({
   screen,
   workspace,
@@ -244,7 +247,8 @@ export function OperationsScreens({
     | 'quality-rights'
     | 'cost-usage'
     | 'settings';
-  workspace: WorkspaceSnapshot;
+  /** Only the lists named in OPERATIONS_LISTS. */
+  workspace: Pick<WorkspaceSnapshot, (typeof OPERATIONS_LISTS)[number]>;
   onOpenProject: (projectId: string) => void;
   onToggleProvider: (providerId: string, enabled: boolean) => void;
   onControlTask: (taskId: string, action: 'pause' | 'resume' | 'retry' | 'cancel') => void;

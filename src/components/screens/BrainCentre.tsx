@@ -65,6 +65,9 @@ const AVAILABLE_ENGINES = [
   'Quality & Rights Gate',
 ];
 
+/** The workspace lists this screen reads; its loader fetches exactly these (GET /api/collections). */
+export const BRAIN_CENTRE_LISTS = ['discoveryFindings', 'knowledgeLibrary', 'projects', 'proposals', 'skillPlans', 'submissions'] as const;
+
 export function BrainCentre({
   screen,
   workspace,
@@ -84,7 +87,8 @@ export function BrainCentre({
     | 'brain-library'
     | 'brain-lab'
     | 'brain-distribution';
-  workspace: WorkspaceSnapshot;
+  /** Only the lists named in BRAIN_CENTRE_LISTS plus geminiServerConfigured. */
+  workspace: Pick<WorkspaceSnapshot, (typeof BRAIN_CENTRE_LISTS)[number] | 'geminiServerConfigured'>;
   onNavigate: (screen: ScreenId) => void;
   onFeedBrain: (payload: {
     title: string;

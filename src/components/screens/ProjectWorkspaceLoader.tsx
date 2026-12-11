@@ -17,7 +17,8 @@ export function ProjectWorkspaceLoader({
 
   if (state.status === 'loading') {
     return (
-      <div role="status" aria-label="Loading project" className="space-y-3 py-10">
+      <div role="status" aria-busy="true" className="space-y-3 py-10">
+        <span className="sr-only">Loading project…</span>
         <div className="h-8 w-72 animate-pulse bg-[#E4E4E7] dark:bg-[#222222]" />
         <div className="h-px w-full bg-[#0A0A0A] dark:bg-[#F5F5F5]" />
         <div className="h-3 w-full animate-pulse bg-[#F0F0F2] dark:bg-[#1A1A1A]" />
@@ -33,16 +34,29 @@ export function ProjectWorkspaceLoader({
           Could not load this project
         </h1>
         <p className="mt-1 text-sm text-[#52525B] dark:text-[#A1A1AA]">{state.message}</p>
-        <button
-          type="button"
-          onClick={handlers.onBack}
-          className="mt-4 text-sm font-medium text-[var(--studio-accent)] underline underline-offset-4"
-        >
-          Go to Command Centre
-        </button>
+        <div className="mt-4 flex gap-6 text-sm font-medium">
+          <button type="button" onClick={state.retry} className="text-[var(--studio-accent)] underline underline-offset-4">
+            Try again
+          </button>
+          <button type="button" onClick={handlers.onBack} className="text-[#52525B] underline underline-offset-4 dark:text-[#A1A1AA]">
+            Go to Command Centre
+          </button>
+        </div>
       </section>
     );
   }
 
-  return <ProjectWorkspace project={state.records.project} records={state.records} {...handlers} />;
+  return (
+    <>
+      {state.refreshError && (
+        <p role="alert" className="mb-4 border-l-2 border-amber-500 py-1 pl-3 text-sm text-[#52525B] dark:text-[#A1A1AA]">
+          Could not refresh this project, so it may be out of date ({state.refreshError}).{' '}
+          <button type="button" onClick={state.retry} className="font-medium text-[var(--studio-accent)] underline underline-offset-4">
+            Refresh
+          </button>
+        </p>
+      )}
+      <ProjectWorkspace project={state.records.project} records={state.records} {...handlers} />
+    </>
+  );
 }

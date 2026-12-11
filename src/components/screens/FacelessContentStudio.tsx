@@ -32,6 +32,9 @@ const FACELESS_STEPS: FacelessWorkflowStep[] = [
   'Publishing Package',
 ];
 
+/** The workspace lists this screen reads; its loader fetches exactly these (GET /api/collections). */
+export const FACELESS_STUDIO_LISTS = ['facelessChannels', 'facelessTopics'] as const;
+
 export function FacelessContentStudio({
   workspace,
   onOpenScriptEngine,
@@ -39,7 +42,8 @@ export function FacelessContentStudio({
   onCreateTopic,
   onAdvanceTopicStep,
 }: {
-  workspace: WorkspaceSnapshot;
+  /** Only the lists named in FACELESS_STUDIO_LISTS. */
+  workspace: Pick<WorkspaceSnapshot, (typeof FACELESS_STUDIO_LISTS)[number]>;
   onOpenScriptEngine: (vertical: ProductionVertical, seedTopic?: FacelessTopicItem) => void;
   onCreateChannel: (payload: {
     name: string;

@@ -77,6 +77,9 @@ const DEFAULT_WEIGHTS = {
   standaloneStory: 10,
 };
 
+/** The workspace lists this screen reads; its loader fetches exactly these (GET /api/collections). */
+export const CLIPPING_STUDIO_LISTS = ['clipCandidates', 'projects'] as const;
+
 export function ClippingStudio({
   screen,
   workspace,
@@ -92,7 +95,8 @@ export function ClippingStudio({
     | 'clipping-hooks'
     | 'clipping-reactions'
     | 'clipping-queue';
-  workspace: WorkspaceSnapshot;
+  /** Only the lists named in CLIPPING_STUDIO_LISTS plus geminiServerConfigured. */
+  workspace: Pick<WorkspaceSnapshot, (typeof CLIPPING_STUDIO_LISTS)[number] | 'geminiServerConfigured'>;
   onNavigate: (screen: ScreenId) => void;
   onOpenProject: (projectId: string) => void;
   onAnalyzeClipSource: (payload: {

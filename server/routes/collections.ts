@@ -65,6 +65,29 @@ const NOT_FOUND = { error: 'Not found.' };
 
 export const collectionsRouter = Router();
 
+/** Longest names= value accepted; all list names together are well under this. */
+const MAX_NAMES_LENGTH = 512;
+
+/**
+ *   GET /api/collections?names=a,b,c   several whole lists in one request, as the caller
+ *   may see them: { lists: { a: [...], b: [...] } }. Each name once; unknown names refused.
+ */
+collectionsRouter.get('/collections', (req, res) => {
+  const raw = req.query.names;
+  if (typeof raw !== 'string' || raw.length === 0 || raw.length > MAX_NAMES_LENGTH) {
+    res.status(400).json({ error: 'Give names once, as a comma-separated list.' });
+    return;
+  }
+  const names = raw.split(',').map((n) => n.trim());
+  if (names.some((n) => !isListName(n)) || new Set(names).size !== names.length) {
+    res.status(400).json({ error: 'Each name must be a known list, given once.' });
+    return;
+  }
+  const snapshot = scopedSnapshot();
+  const lists = Object.fromEntries((names as ListName[]).map((n) => [n, snapshot[n]]));
+  res.json({ lists });
+});
+
 collectionsRouter.get('/collections/:name', (req, res) => {
   const name = String(req.params.name);
   if (!isListName(name)) {

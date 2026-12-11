@@ -52,6 +52,9 @@ export const aiposApi = {
     request<{ name: K; items: WorkspaceSnapshot[K] }>(
       `/api/collections/${encodeURIComponent(name)}${projectId ? `?projectId=${encodeURIComponent(projectId)}` : ''}`
     ),
+  /** Several whole lists in one request, scoped to what the user may see. */
+  fetchCollections: <K extends CollectionName>(names: readonly K[]) =>
+    request<{ lists: Pick<WorkspaceSnapshot, K> }>(`/api/collections?names=${names.map(encodeURIComponent).join(',')}`),
   /** One project and only its own records (404 when missing or not the caller's). */
   fetchProject: (projectId: string) => request<ProjectRecords>(`/api/projects/${encodeURIComponent(projectId)}`),
   resetWorkspace: () => request<WorkspaceSnapshot>('/api/workspace/reset', { method: 'POST' }),

@@ -1,18 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { AppShell } from './components/layout/AppShell';
-import { BrainCentre } from './components/screens/BrainCentre';
-import { ClippingStudio } from './components/screens/ClippingStudio';
-import { CommandCentre } from './components/screens/CommandCentre';
-import { FacelessContentStudio } from './components/screens/FacelessContentStudio';
-import { OperationsScreens } from './components/screens/OperationsScreens';
+import { BrainCentre, BRAIN_CENTRE_LISTS } from './components/screens/BrainCentre';
+import { ClippingStudio, CLIPPING_STUDIO_LISTS } from './components/screens/ClippingStudio';
+import { CommandCentre, COMMAND_CENTRE_LISTS } from './components/screens/CommandCentre';
+import { FacelessContentStudio, FACELESS_STUDIO_LISTS } from './components/screens/FacelessContentStudio';
+import { OperationsScreens, OPERATIONS_LISTS } from './components/screens/OperationsScreens';
 import { PeopleAccessScreen } from './components/screens/PeopleAccessScreen';
-import { ProductionStudio } from './components/screens/ProductionStudio';
+import { ProductionStudio, PRODUCTION_STUDIO_LISTS } from './components/screens/ProductionStudio';
 import { ProjectWorkspaceLoader } from './components/screens/ProjectWorkspaceLoader';
-import { ScriptProductionEngine } from './components/screens/ScriptProductionEngine';
-import { TrailerAndCampaignStudio } from './components/screens/TrailerAndCampaignStudio';
+import { ScriptProductionEngine, SCRIPT_ENGINE_LISTS } from './components/screens/ScriptProductionEngine';
+import { TrailerAndCampaignStudio, TRAILER_CAMPAIGN_LISTS } from './components/screens/TrailerAndCampaignStudio';
 import { ToastNotice } from './components/ui/Primitives';
 import { aiposApi } from './lib/api';
+import { pickLists } from './lib/pickLists';
 import { useAppRoute } from './lib/appRoute';
 import { useDarkMode } from './lib/theme';
 import type {
@@ -621,7 +622,7 @@ export default function App() {
       >
         {activeScreen === 'command-centre' && (
           <CommandCentre
-            workspace={workspace}
+            workspace={{ ...pickLists(workspace, COMMAND_CENTRE_LISTS), resourceTelemetry: workspace.resourceTelemetry }}
             darkMode={darkMode}
             onNavigate={setActiveScreen}
             onOpenProject={handleOpenProject}
@@ -637,7 +638,7 @@ export default function App() {
           activeScreen === 'production-real-estate') && (
           <ProductionStudio
             screen={activeScreen}
-            workspace={workspace}
+            workspace={pickLists(workspace, PRODUCTION_STUDIO_LISTS)}
             onNavigate={setActiveScreen}
             onOpenProject={handleOpenProject}
             onOpenScriptEngine={handleOpenScriptEngine}
@@ -646,7 +647,7 @@ export default function App() {
 
         {activeScreen === 'production-faceless' && (
           <FacelessContentStudio
-            workspace={workspace}
+            workspace={pickLists(workspace, FACELESS_STUDIO_LISTS)}
             onOpenScriptEngine={handleOpenScriptEngine}
             onCreateChannel={handleCreateFacelessChannel}
             onCreateTopic={handleCreateFacelessTopic}
@@ -657,7 +658,7 @@ export default function App() {
         {(activeScreen === 'production-trailer' || activeScreen === 'production-campaign') && (
           <TrailerAndCampaignStudio
             screen={activeScreen}
-            workspace={workspace}
+            workspace={pickLists(workspace, TRAILER_CAMPAIGN_LISTS)}
             onNavigate={setActiveScreen}
             onOpenProject={handleOpenProject}
             onToggleTrailerMoment={handleToggleTrailerMoment}
@@ -669,7 +670,7 @@ export default function App() {
 
         {activeScreen === 'production-script-engine' && (
           <ScriptProductionEngine
-            workspace={workspace}
+            workspace={{ ...pickLists(workspace, SCRIPT_ENGINE_LISTS), geminiServerConfigured: workspace.geminiServerConfigured }}
             initialVertical={scriptEngineVertical}
             seedTopic={seedFacelessTopic}
             onOpenProject={handleOpenProject}
@@ -693,7 +694,7 @@ export default function App() {
           activeScreen === 'clipping-queue') && (
           <ClippingStudio
             screen={activeScreen}
-            workspace={workspace}
+            workspace={{ ...pickLists(workspace, CLIPPING_STUDIO_LISTS), geminiServerConfigured: workspace.geminiServerConfigured }}
             onNavigate={setActiveScreen}
             onOpenProject={handleOpenProject}
             onAnalyzeClipSource={handleAnalyzeClipSource}
@@ -710,7 +711,7 @@ export default function App() {
           activeScreen === 'brain-distribution') && (
           <BrainCentre
             screen={activeScreen}
-            workspace={workspace}
+            workspace={{ ...pickLists(workspace, BRAIN_CENTRE_LISTS), geminiServerConfigured: workspace.geminiServerConfigured }}
             onNavigate={setActiveScreen}
             onFeedBrain={handleFeedBrain}
             onDecideProposal={handleDecideProposal}
@@ -729,7 +730,7 @@ export default function App() {
           activeScreen === 'settings') && (
           <OperationsScreens
             screen={activeScreen}
-            workspace={workspace}
+            workspace={pickLists(workspace, OPERATIONS_LISTS)}
             onOpenProject={handleOpenProject}
             onToggleProvider={handleToggleProvider}
             onControlTask={handleControlTask}

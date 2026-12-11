@@ -67,6 +67,9 @@ const CAMPAIGN_STAGES: CampaignStageKey[] = [
   'Stage 7: Post-Release Learning',
 ];
 
+/** The workspace lists this screen reads; its loader fetches exactly these (GET /api/collections). */
+export const TRAILER_CAMPAIGN_LISTS = ['campaignItems', 'trailerCuts'] as const;
+
 export function TrailerAndCampaignStudio({
   screen,
   workspace,
@@ -78,7 +81,8 @@ export function TrailerAndCampaignStudio({
   onUpdateCampaignItem,
 }: {
   screen: 'production-trailer' | 'production-campaign';
-  workspace: WorkspaceSnapshot;
+  /** Only the lists named in TRAILER_CAMPAIGN_LISTS. */
+  workspace: Pick<WorkspaceSnapshot, (typeof TRAILER_CAMPAIGN_LISTS)[number]>;
   onNavigate: (screen: ScreenId) => void;
   onOpenProject: (projectId: string) => void;
   onToggleTrailerMoment: (trailerId: string, momentId: string) => Promise<void>;

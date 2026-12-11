@@ -41,6 +41,9 @@ function StagePlaceholder() {
   );
 }
 
+/** The workspace lists this screen reads; its loader fetches exactly these (GET /api/collections). */
+export const COMMAND_CENTRE_LISTS = ['auditEvents', 'clipCandidates', 'projects', 'providers', 'tasks'] as const;
+
 export function CommandCentre({
   workspace,
   darkMode,
@@ -49,7 +52,8 @@ export function CommandCentre({
   onControlProject,
   onResetDemo,
 }: {
-  workspace: WorkspaceSnapshot;
+  /** Only the lists named in COMMAND_CENTRE_LISTS plus resourceTelemetry. */
+  workspace: Pick<WorkspaceSnapshot, (typeof COMMAND_CENTRE_LISTS)[number] | 'resourceTelemetry'>;
   darkMode: boolean;
   onNavigate: (screen: ScreenId) => void;
   onOpenProject: (projectId: string) => void;
