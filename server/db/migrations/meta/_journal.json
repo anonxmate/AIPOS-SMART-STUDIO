@@ -29,6 +29,13 @@
       "when": 1796973291116,
       "tag": "0003_workspace_records",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796991354916,
+      "tag": "0004_mfa_reenrolment",
+      "breakpoints": true
     }
   ]
 }

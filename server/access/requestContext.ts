@@ -16,6 +16,8 @@ export interface Principal {
   mfaEnrolled: boolean;
   /** Role requires two-step sign-in and it is not set up yet: only setup is allowed. */
   mfaSetupPending: boolean;
+  /** An operator reset the authenticator: linking a new one needs the re-enrolment code. */
+  mfaReenrolmentPending: boolean;
 }
 
 const storage = new AsyncLocalStorage<Principal>();

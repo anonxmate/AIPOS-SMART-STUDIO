@@ -17,6 +17,8 @@ import { requireSession, requireTrustedOrigin } from './access/session.ts';
 import { aiposStore, createFreshSeed } from './store.ts';
 import { apiRouter, healthHandler, type ApiServices } from './routes/api.ts';
 import { createAdminRouter } from './routes/admin.ts';
+import { rejectNonCanonicalPath } from './access/canonicalPath.ts';
+import { createReenrolmentGuard } from './auth/mfaReenrolment.ts';
 import { collectionsRouter } from './routes/collections.ts';
 import { requireValidated, validationRouter } from './access/validation.ts';
 import { createInvitationRouter } from './routes/invitations.ts';
@@ -132,6 +134,9 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
   if (rateLimitOn) {
     app.use('/api', rateLimit({ windowMs: 60_000, limit: API_REQUESTS_PER_MINUTE, standardHeaders: 'draft-8', legacyHeaders: false }));
   }
+  // Before every other /api check: Express routes match the path as sent, Better Auth
+  // resolves ./ and ../ itself, so a non-plain path could slip past a route-based guard.
+  app.use('/api', rejectNonCanonicalPath);
   app.use('/api', requireTrustedOrigin(options.trustedOrigins));
 
   // Better Auth keys its rate limits on this header; never let the client choose it.
@@ -140,6 +145,7 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
     next();
   });
   // Better Auth reads the raw body itself, so it is mounted before express.json().
+  app.use('/api/auth', createReenrolmentGuard(auth, db));
   app.all('/api/auth/*', toNodeHandler(auth));
   app.use(express.json({ limit: '1mb' }));
 

@@ -107,6 +107,8 @@ export function MfaCodeScreen({ onVerified, onCancel }: MfaCodeScreenProps) {
 }
 
 interface MfaSetupScreenProps {
+  /** The authenticator was reset by an operator, who gave the person a re-enrolment code. */
+  codeRequired: boolean;
   onDone: () => Promise<void>;
   onSignOut: () => Promise<void>;
 }
@@ -114,9 +116,10 @@ interface MfaSetupScreenProps {
 type SetupStep = { step: 'password' } | { step: 'scan'; totpURI: string; backupCodes: string[] };
 
 /** Required Owner setup: confirm password, scan the QR code, save backup codes, confirm a code. */
-export function MfaSetupScreen({ onDone, onSignOut }: MfaSetupScreenProps) {
+export function MfaSetupScreen({ codeRequired, onDone, onSignOut }: MfaSetupScreenProps) {
   const [state, setState] = useState<SetupStep>({ step: 'password' });
   const [password, setPassword] = useState('');
+  const [reenrolmentCode, setReenrolmentCode] = useState('');
   const [code, setCode] = useState('');
   const [savedCodes, setSavedCodes] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -137,8 +140,9 @@ export function MfaSetupScreen({ onDone, onSignOut }: MfaSetupScreenProps) {
     setError(null);
     setBusy(true);
     try {
-      const result = await startMfaSetup(password);
+      const result = await startMfaSetup(password, codeRequired ? reenrolmentCode : undefined);
       setPassword('');
+      setReenrolmentCode('');
       setState({ step: 'scan', ...result });
     } catch (err) {
       setError(errorText(err));
@@ -183,11 +187,36 @@ export function MfaSetupScreen({ onDone, onSignOut }: MfaSetupScreenProps) {
     return (
       <AuthLayout
         icon={ShieldCheck}
-        title="Set up two-step sign-in"
-        intro="The Owner account controls spend, providers and people, so it needs a code from an authenticator app (such as Google Authenticator, Microsoft Authenticator or 1Password) as well as the password. Confirm your password to start."
+        title={codeRequired ? 'Link a new authenticator' : 'Set up two-step sign-in'}
+        intro={
+          codeRequired
+            ? 'Your authenticator was reset. Enter your password and the re-enrolment code your administrator gave you, then scan the new QR code.'
+            : 'The Owner account controls spend, providers and people, so it needs a code from an authenticator app (such as Google Authenticator, Microsoft Authenticator or 1Password) as well as the password. Confirm your password to start.'
+        }
         footer={signOutLink}
       >
         <form className="mt-6 space-y-4" onSubmit={handlePassword} noValidate>
+          {codeRequired && (
+            <div>
+              <label htmlFor="mfa-reenrolment" className={labelClass}>
+                Re-enrolment code
+              </label>
+              <input
+                id="mfa-reenrolment"
+                className={`${fieldClass} font-mono uppercase tracking-[0.15em]`}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="XXXX-XXXX-XXXX"
+                value={reenrolmentCode}
+                onChange={(e) => setReenrolmentCode(e.target.value)}
+                required
+                aria-describedby="mfa-reenrolment-hint"
+              />
+              <p id="mfa-reenrolment-hint" className="mt-1.5 text-xs text-[var(--studio-ink-muted)]">
+                Twelve letters and numbers. Dashes and spaces do not matter.
+              </p>
+            </div>
+          )}
           <div>
             <label htmlFor="mfa-password" className={labelClass}>
               Password

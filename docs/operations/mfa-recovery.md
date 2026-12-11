@@ -1,6 +1,6 @@
 # Recovering a lost authenticator
 
-Use this when someone who must use two-step sign-in (today: the Owner) has lost both their authenticator app and their backup codes. Try a backup code first: each works once and needs no operator.
+Use this when someone who uses two-step sign-in has lost both their authenticator app and their backup codes. Try a backup code first: each works once and needs no operator.
 
 There is deliberately no web page or API for this. It needs shell access to the server, so a stolen password or session cannot turn two-step sign-in off.
 
@@ -21,17 +21,21 @@ The command:
 
 - removes the account's authenticator and backup codes;
 - ends every signed-in session of that account;
-- writes `MFA_RESET_BY_OPERATOR` to the audit log with the operator's OS user name and the reason (never secrets).
+- prints a one-time **re-enrolment code** (for example `K7QM-2XRP-H9TD`), shown only this once; the database keeps only its hash;
+- writes `MFA_RESET_BY_OPERATOR` to the audit log with the operator's OS user name and the reason (never secrets or the code).
 
 It uses `DATABASE_URL` when set, otherwise the local `.data/pglite` database.
 
 ## Afterwards
 
 1. Start the app again if you stopped it.
-2. The person signs in with their password and must scan a new QR code before they can see anything else.
-3. They save the new backup codes somewhere safe and offline.
-4. Check the audit log for `MFA_RESET_BY_OPERATOR` and their new `MFA_CODE_ACCEPTED` entry.
+2. Give the person the re-enrolment code **through the same channel you used to confirm who they are** (in person or on the video call). Never send it by email or chat: together with a stolen password it would be enough to take over the account.
+3. They sign in with their password. Before they can see anything else they enter the code, scan a new QR code and confirm it. Whatever their role, they must replace the authenticator before using the studio.
+4. They save the new backup codes somewhere safe and offline.
+5. Check the audit log for `MFA_RESET_BY_OPERATOR`, then `MFA_REENROLMENT_COMPLETED`.
 
-## Known limit
+The code works for 24 hours and is cancelled after 5 wrong tries; each wrong try is logged as `MFA_REENROLMENT_CODE_REJECTED`. If it is lost, expires or is cancelled, run the command again: that issues a new code and the old one stops working. Many rejected tries on an account mean someone else may know its password: change it, then reset again. (Someone with the password can use up the 5 tries to cancel the code; that blocks recovery until the next reset but cannot take the account.)
 
-Between the reset and the new setup, the account is protected by its password only (the same as the first enrolment). Complete step 2 straight away. Closing this window is tracked in the feature-status register.
+## Why the code exists
+
+Without it, anyone who knew the password could sign in after the reset and link **their own** authenticator before the real person did. With it, the password alone is not enough. First-time Owner setup is protected differently: it is only possible from the server itself, or with the setup token.

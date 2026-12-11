@@ -220,3 +220,18 @@ export const workspaceRecord = pgTable(
 );
 
 export const authSchema = { user, session, account, verification, twoFactor };
+
+/**
+ * One-time code an operator hands over after resetting a lost authenticator. While a row
+ * exists, linking a new authenticator also needs the code, so a known password alone is
+ * not enough. Only a hash is stored; the row is removed once the new authenticator works.
+ */
+export const mfaReenrolment = pgTable('mfa_reenrolment', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  codeHash: text('code_hash').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  failedAttempts: integer('failed_attempts').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});

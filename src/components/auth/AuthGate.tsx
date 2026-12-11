@@ -35,7 +35,7 @@ type GateState =
   | { status: 'sign-in' }
   | { status: 'invite'; token: string }
   | { status: 'mfa-code' }
-  | { status: 'mfa-setup' }
+  | { status: 'mfa-setup'; codeRequired: boolean }
   | { status: 'signed-in'; user: CurrentUser };
 
 function leaveInvitePath() {
@@ -53,7 +53,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
       const user = await fetchCurrentUser();
       if (user) {
         leaveInvitePath();
-        setState(user.mfaSetupPending ? { status: 'mfa-setup' } : { status: 'signed-in', user });
+        setState(
+          user.mfaSetupPending
+            ? { status: 'mfa-setup', codeRequired: user.mfaReenrolmentCodeRequired }
+            : { status: 'signed-in', user }
+        );
         return;
       }
       const token = invitationTokenFromPath(window.location.pathname);
@@ -71,7 +75,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     void refresh();
     const onExpired = () => setState({ status: 'sign-in' });
-    const onMfaRequired = () => setState({ status: 'mfa-setup' });
+    // Ask the server again: it knows whether a re-enrolment code is needed.
+    const onMfaRequired = () => void refresh();
     window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
     window.addEventListener(MFA_REQUIRED_EVENT, onMfaRequired);
     return () => {
@@ -135,7 +140,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     case 'mfa-code':
       return <MfaCodeScreen onVerified={refresh} onCancel={() => setState({ status: 'sign-in' })} />;
     case 'mfa-setup':
-      return <MfaSetupScreen onDone={refresh} onSignOut={handleSignOut} />;
+      return <MfaSetupScreen codeRequired={state.codeRequired} onDone={refresh} onSignOut={handleSignOut} />;
     case 'signed-in':
       return (
         <SessionContext.Provider value={{ user: state.user, signOut: handleSignOut }}>{children}</SessionContext.Provider>

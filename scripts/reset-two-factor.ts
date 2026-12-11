@@ -10,6 +10,7 @@ import os from 'node:os';
 import { parseArgs } from 'node:util';
 import { openDatabase, resolveDatabaseLocation } from '../server/db/client.ts';
 import { MfaResetError, resetTwoFactor } from '../server/auth/mfaRecovery.ts';
+import { REENROLMENT_MAX_FAILURES, REENROLMENT_TTL_HOURS } from '../server/auth/mfaReenrolment.ts';
 
 const { values } = parseArgs({
   options: { email: { type: 'string' }, reason: { type: 'string' } },
@@ -27,10 +28,12 @@ try {
     operator: os.userInfo().username,
   });
   process.stdout.write(
-    `Two-step sign-in removed for ${result.name}; ${result.sessionsEnded} session(s) ended. ` +
-      'They must set up a new authenticator at their next sign-in.\n\n' +
-      'IMPORTANT: until they do, the account is protected by its password only. Have them sign in and\n' +
-      'scan the new QR code now, and change the password too if it may also be known to someone else.\n'
+    `Two-step sign-in removed for ${result.name}; ${result.sessionsEnded} session(s) ended.\n\n` +
+      `  Re-enrolment code:  ${result.reenrolmentCode}\n\n` +
+      'Give this code to them through the channel you used to check their identity (in person, or on\n' +
+      'the video call), never by email. They need it, with their password, to link a new authenticator.\n' +
+      `It works for ${REENROLMENT_TTL_HOURS} hours and is cancelled after ${REENROLMENT_MAX_FAILURES} wrong tries; it is shown only now.\n` +
+      'If it is lost or expires, run this command again.\n'
   );
 } catch (err) {
   if (err instanceof MfaResetError) {

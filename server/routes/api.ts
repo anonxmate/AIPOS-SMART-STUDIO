@@ -62,6 +62,7 @@ apiRouter.get('/me', (_req, res) => {
     roleLabel: principal.roleLabel,
     mfaEnrolled: principal.mfaEnrolled,
     mfaSetupPending: principal.mfaSetupPending,
+    mfaReenrolmentCodeRequired: principal.mfaReenrolmentPending,
     canManageMembers: roleHas(principal.role, 'members:manage'),
   });
 });

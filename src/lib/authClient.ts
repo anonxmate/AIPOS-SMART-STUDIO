@@ -12,6 +12,8 @@ export interface CurrentUser {
   mfaEnrolled: boolean;
   /** The role needs two-step sign-in and it is not set up yet. */
   mfaSetupPending: boolean;
+  /** The authenticator was reset by an operator: setup needs the one-time re-enrolment code. */
+  mfaReenrolmentCodeRequired: boolean;
   canManageMembers: boolean;
 }
 
@@ -71,8 +73,23 @@ export async function verifySignInCode(code: string, kind: 'totp' | 'backup'): P
 }
 
 /** Starts authenticator setup; returns the otpauth URI (for the QR code) and one-time backup codes. */
-export async function startMfaSetup(password: string): Promise<{ totpURI: string; backupCodes: string[] }> {
-  const res = await postJson('/api/auth/two-factor/enable', { password });
+export async function startMfaSetup(
+  password: string,
+  reenrolmentCode?: string
+): Promise<{ totpURI: string; backupCodes: string[] }> {
+  const res = await fetch('/api/auth/two-factor/enable', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(reenrolmentCode ? { 'X-AIPOS-Reenrolment-Code': reenrolmentCode } : {}),
+    },
+    body: JSON.stringify({ password }),
+  });
+  if (res.status === 403) {
+    // The re-enrolment check explains itself; pass its message on.
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(body.error || 'Setup was refused.');
+  }
   if (!res.ok) throw new Error('Password is incorrect.');
   return readJson(res);
 }

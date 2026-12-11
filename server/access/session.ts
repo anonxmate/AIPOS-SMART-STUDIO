@@ -6,6 +6,7 @@ import type { AiposDatabase } from '../db/client.ts';
 import { findMembership, listProjectIdsForUser } from './directory.ts';
 import { runAsPrincipal, type Principal } from './requestContext.ts';
 import { ROLE_LABELS, roleHas, roleRequiresMfa } from './roles.ts';
+import { hasPendingReenrolment } from '../auth/mfaReenrolment.ts';
 
 /**
  * Requires a valid session and workspace membership, then runs the rest of the
@@ -25,6 +26,8 @@ export function requireSession(auth: AiposAuth, db: AiposDatabase): RequestHandl
         return;
       }
       const mfaEnrolled = (session.user as { twoFactorEnabled?: boolean | null }).twoFactorEnabled === true;
+      // Only accounts without an authenticator pay for this lookup.
+      const mfaReenrolmentPending = !mfaEnrolled && (await hasPendingReenrolment(db, session.user.id));
       const projectIds = roleHas(membership.role, 'project:all')
         ? 'all'
         : await listProjectIdsForUser(db, membership.workspaceId, session.user.id);
@@ -39,7 +42,9 @@ export function requireSession(auth: AiposAuth, db: AiposDatabase): RequestHandl
         projectIds,
         correlationId: `corr-${crypto.randomUUID()}`,
         mfaEnrolled,
-        mfaSetupPending: roleRequiresMfa(membership.role) && !mfaEnrolled,
+        // A reset authenticator must be replaced whatever the role, before anything else.
+        mfaSetupPending: (roleRequiresMfa(membership.role) || mfaReenrolmentPending) && !mfaEnrolled,
+        mfaReenrolmentPending,
       };
       res.setHeader('X-Correlation-Id', principal.correlationId);
       runAsPrincipal(principal, () => next());
