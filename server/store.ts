@@ -59,6 +59,11 @@ function actorName(): string {
   return currentPrincipal()?.name ?? 'System (no signed-in user)';
 }
 
+/** A clean copy of the DEMO workspace content. */
+export function createFreshSeed(): WorkspaceSnapshot {
+  return createInitialSeedData(isGeminiConfigured(), getConfiguredAiProviders());
+}
+
 class AiposStore {
   private state: WorkspaceSnapshot;
   private auditSink: AuditSink | null = null;
@@ -80,8 +85,20 @@ class AiposStore {
     return this.state;
   }
 
+  /** The state as held, without refreshing computed fields; for saving and loading. */
+  public rawState(): WorkspaceSnapshot {
+    return this.state;
+  }
+
+  /** Replaces the working copy, e.g. with what was loaded from the database. */
+  public replaceState(next: WorkspaceSnapshot) {
+    this.state = next;
+  }
+
   public resetDemoState(): WorkspaceSnapshot {
-    this.state = createInitialSeedData(isGeminiConfigured(), getConfiguredAiProviders());
+    // The audit trail is kept: a reset is itself an audited action, not a rewrite of history.
+    const auditEvents = this.state.auditEvents;
+    this.state = { ...createFreshSeed(), auditEvents };
     this.logAudit(actorName(), 'Owner / Super Admin', 'DEMO_WORKSPACE_RESET', 'global://workspace', 'allowed', 'Reset workspace to clean DEMO baseline.');
     return this.state;
   }

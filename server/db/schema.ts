@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { boolean, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 /*
  * Identity tables. Shapes follow Better Auth 1.7 core schema exactly
@@ -192,6 +192,30 @@ export const invitation = pgTable(
     uniqueIndex('invitation_pending_email_uq')
       .on(t.workspaceId, t.email)
       .where(sql`${t.acceptedAt} is null and ${t.revokedAt} is null`),
+  ]
+);
+
+/**
+ * Workspace content (projects' plans, scripts, clips, Brain items and so on), one row per record.
+ * `collection` names the list it belongs to in the workspace snapshot; `position` keeps list order.
+ * `project_id` is set for records that belong to one project, so isolation can be queried in SQL.
+ */
+export const workspaceRecord = pgTable(
+  'workspace_record',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspace.id, { onDelete: 'restrict' }),
+    collection: text('collection').notNull(),
+    id: text('id').notNull(),
+    projectId: text('project_id'),
+    position: integer('position').notNull(),
+    data: jsonb('data').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.collection, t.id] }),
+    index('workspace_record_project_idx').on(t.workspaceId, t.projectId),
   ]
 );
 

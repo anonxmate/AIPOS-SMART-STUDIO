@@ -14,11 +14,13 @@ import {
 } from './access/directory.ts';
 import { policyRouter, requireAuthorised } from './access/policy.ts';
 import { requireSession, requireTrustedOrigin } from './access/session.ts';
-import { aiposStore } from './store.ts';
+import { aiposStore, createFreshSeed } from './store.ts';
 import { apiRouter, healthHandler, type ApiServices } from './routes/api.ts';
 import { createAdminRouter } from './routes/admin.ts';
 import { requireValidated, validationRouter } from './access/validation.ts';
 import { createInvitationRouter } from './routes/invitations.ts';
+import { WorkspacePersistence } from './persistence/workspaceState.ts';
+import { saveBeforeReply } from './persistence/saveMiddleware.ts';
 
 export interface AppOptions {
   db: AiposDatabase;
@@ -62,6 +64,12 @@ export async function bootstrapDirectory(db: AiposDatabase) {
 export async function createApp(options: AppOptions): Promise<AiposApp> {
   const { db } = options;
   const rateLimitOn = options.rateLimit ?? true;
+  await ensureWorkspace(db);
+  const persistence = new WorkspacePersistence(db, DEFAULT_WORKSPACE_ID);
+  const reloadWorkspace = async () => {
+    aiposStore.replaceState(await persistence.load(aiposStore.rawState(), createFreshSeed));
+  };
+  await reloadWorkspace();
   await bootstrapDirectory(db);
 
   const auth = createAuth({
@@ -159,6 +167,7 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
     requireAuthorised,
     validationRouter,
     requireValidated,
+    saveBeforeReply(persistence, aiposStore, reloadWorkspace),
     apiRouter,
     createAdminRouter(db, options.baseURL)
   );

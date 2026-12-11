@@ -1,14 +1,15 @@
 # Feature status register
 
-Taxonomy (blueprint §2.2): **Implemented**, **Tested**, **Partially Implemented**, **Planned**, **Unavailable**. "Demo" means the behaviour exists only in the in-memory prototype store. Update this file in the same change that alters a status, with the test command that proves it.
+Taxonomy (blueprint §2.2): **Implemented**, **Tested**, **Partially Implemented**, **Planned**, **Unavailable**. "Demo" means the behaviour is prototype logic (stored, but simulated rather than real production work). Update this file in the same change that alters a status, with the test command that proves it.
 
 Baseline: tag `prototype-baseline-v0` (commit `93a9e46`). Evidence: `docs/audit/2026-12-10-engineering-audit-and-roadmap.md`.
 
 | Area | Feature | Status | Evidence / test |
 |---|---|---|---|
-| Platform | Persistence | Partially Implemented | Users, sessions, workspace, project registry, memberships and audit in PostgreSQL/PGlite (`server/db/`). Production content still in memory (`server/store.ts`). |
+| Platform | Persistence | Tested | All workspace content (projects, plans, scripts, clips, Brain, trailers, campaigns, tasks, approvals and so on) is stored in PostgreSQL/PGlite table `workspace_record` and loaded at start; every change is saved before the request is answered, and a failed save is rolled back (ADR 0006). Audit entries come from `audit_event`. One server process per database until M2. `tests/api/workspace-persistence.test.ts` |
+| Platform | API request validation | Tested | Zod contract for every write route; a write without a contract is refused (`server/contracts/apiRequests.ts`, `server/access/validation.ts`). `tests/api/request-validation.test.ts` |
 | Platform | Authentication and sessions | Tested | Better Auth email/password, HTTP-only cookies, no public sign-up, first-run Owner setup. `npm test` → `tests/api/auth-and-isolation.test.ts` |
-| Platform | MFA for Owner | Tested | Authenticator app (TOTP) plus one-time backup codes via the Better Auth two-factor plugin. The Owner can reach nothing but setup until enrolled; MFA cannot be turned off, read back or regenerated over HTTP for the Owner; no remember-this-device. `tests/api/mfa-and-members.test.ts`. Open: no MFA recovery procedure yet; the first-enrolment window is password-only; MFA events are not yet audited |
+| Platform | MFA for Owner | Tested | Authenticator app (TOTP) plus one-time backup codes via the Better Auth two-factor plugin. The Owner can reach nothing but setup until enrolled; MFA cannot be turned off, read back or regenerated over HTTP for the Owner; no remember-this-device. `tests/api/mfa-and-members.test.ts`. Setup, accepted and rejected codes and blocked changes are audited. Open: no MFA recovery procedure yet; the first-enrolment window is password-only |
 | Platform | Invite users / manage roles in the UI | Tested | People & Access screen (Owner only): one-time invitation links (7 days, hash stored), role and project changes, removal ends sessions, removed members restored directly; all audited. No email delivery: the Owner shares the link. `tests/api/mfa-and-members.test.ts` |
 | Platform | RBAC and project isolation | Tested | Server-side policy table with default deny (`server/access/policy.ts`); per-user snapshot scoping. `tests/api/auth-and-isolation.test.ts` |
 | Platform | Audit log with real actor | Tested | Signed-in user recorded; append-only `audit_event` table (trigger blocks update/delete) |
