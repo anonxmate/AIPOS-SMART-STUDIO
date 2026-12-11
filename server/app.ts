@@ -17,6 +17,7 @@ import { requireSession, requireTrustedOrigin } from './access/session.ts';
 import { aiposStore, createFreshSeed } from './store.ts';
 import { apiRouter, healthHandler, type ApiServices } from './routes/api.ts';
 import { createAdminRouter } from './routes/admin.ts';
+import { collectionsRouter } from './routes/collections.ts';
 import { requireValidated, validationRouter } from './access/validation.ts';
 import { createInvitationRouter } from './routes/invitations.ts';
 import { WorkspacePersistence } from './persistence/workspaceState.ts';
@@ -169,6 +170,7 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
     requireValidated,
     saveBeforeReply(persistence, aiposStore, reloadWorkspace),
     apiRouter,
+    collectionsRouter,
     createAdminRouter(db, options.baseURL)
   );
 

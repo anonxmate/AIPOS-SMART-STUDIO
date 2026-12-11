@@ -39,8 +39,18 @@ export async function request<T>(url: string, options?: RequestInit): Promise<T>
   return data as T;
 }
 
+/** Names of the workspace lists that GET /api/collections/:name serves. */
+export type CollectionName = {
+  [K in keyof WorkspaceSnapshot]: WorkspaceSnapshot[K] extends readonly unknown[] ? K : never;
+}[keyof WorkspaceSnapshot];
+
 export const aiposApi = {
   fetchWorkspace: () => request<WorkspaceSnapshot>('/api/workspace'),
+  /** One list, scoped to what the user may see; with projectId, only that project's records. */
+  fetchCollection: <K extends CollectionName>(name: K, projectId?: string) =>
+    request<{ name: K; items: WorkspaceSnapshot[K] }>(
+      `/api/collections/${encodeURIComponent(name)}${projectId ? `?projectId=${encodeURIComponent(projectId)}` : ''}`
+    ),
   resetWorkspace: () => request<WorkspaceSnapshot>('/api/workspace/reset', { method: 'POST' }),
   createProject: (payload: {
     title: string;

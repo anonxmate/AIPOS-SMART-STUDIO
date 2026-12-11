@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   AlertTriangle,
@@ -22,7 +22,24 @@ import {
   StatusText,
 } from '../ui/Primitives';
 import { TiltCard3D } from '../ui/TiltCard3D';
-import { StudioOrchestrationStage3D } from '../three/StudioOrchestrationStage3D';
+
+// The 3D stage and the Three.js library load in their own file, only when the Command
+// Centre is opened, so no other screen pays for them.
+const StudioOrchestrationStage3D = lazy(() =>
+  import('../three/StudioOrchestrationStage3D').then((m) => ({ default: m.StudioOrchestrationStage3D }))
+);
+
+/** Same size as the stage, so the page does not jump when it arrives. */
+function StagePlaceholder() {
+  return (
+    <div
+      role="status"
+      className="flex h-[460px] w-full items-center justify-center border border-[#E4E4E7] bg-[#EAECEF] text-sm text-[#52525B] dark:border-[#2A2A2A] dark:bg-[#0A0A0A] dark:text-[#A1A1AA] lg:h-[520px]"
+    >
+      Loading the 3D stage…
+    </div>
+  );
+}
 
 export function CommandCentre({
   workspace,
@@ -202,13 +219,15 @@ export function CommandCentre({
       </nav>
 
       {/* Interactive 3D Spatial Orchestration Stage */}
-      <StudioOrchestrationStage3D
-        projects={workspace.projects}
-        darkMode={darkMode}
-        onNavigate={onNavigate}
-        onOpenProject={onOpenProject}
-        onControlProject={onControlProject}
-      />
+      <Suspense fallback={<StagePlaceholder />}>
+        <StudioOrchestrationStage3D
+          projects={workspace.projects}
+          darkMode={darkMode}
+          onNavigate={onNavigate}
+          onOpenProject={onOpenProject}
+          onControlProject={onControlProject}
+        />
+      </Suspense>
 
       {/* Top KPI Strip (3D Perspective Tilt Cards) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
