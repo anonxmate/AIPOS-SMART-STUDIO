@@ -33,7 +33,9 @@ async function startServer() {
   } else {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      // AIPOS_HMR=off lets a second dev server (such as the browser tests) run beside the
+      // usual one without both claiming Vite's live-reload port.
+      server: { middlewareMode: true, hmr: process.env.AIPOS_HMR === 'off' ? false : undefined },
       appType: 'spa',
     });
     app.use(vite.middlewares);

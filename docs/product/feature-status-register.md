@@ -14,6 +14,7 @@ Baseline: tag `prototype-baseline-v0` (commit `93a9e46`). Evidence: `docs/audit/
 | Platform | RBAC and project isolation | Tested | Server-side policy table with default deny (`server/access/policy.ts`); per-user snapshot scoping. `tests/api/auth-and-isolation.test.ts` |
 | Platform | Audit log with real actor | Tested | Signed-in user recorded; append-only `audit_event` table (trigger blocks update/delete) |
 | Platform | Screen and project addresses (deep links, back/forward) | Tested | `/`, `/<screen-id>`, `/projects/<id>`; unknown addresses go to the Command Centre; a project the user cannot see shows "Project not available". Access is still decided by the server. `tests/client/app-route.test.ts`; checked in the browser |
+| Platform | Browser tests (sign-in, two-step, invitations, isolation) | Tested | 12 Playwright tests in Chromium against a throwaway server with an in-memory database: Owner setup with forced two-step enrolment, wrong password and code refused, sign-out, deep links, invitation acceptance, an Editor limited to one project in the UI and API, single-use invitation links, sign-in rate limit. `npm run test:e2e` (`tests/e2e/`). Chromium only; not yet in CI |
 | Platform | Durable jobs, workers, scheduler | Planned | — |
 | Platform | Uploads, object storage, media pipeline | Planned | — |
 | Platform | Cost ledger (reserve/settle/release) | Partially Implemented (Demo) | Reserve only, formula estimates |

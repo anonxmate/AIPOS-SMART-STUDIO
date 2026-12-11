@@ -231,7 +231,7 @@ export function MfaSetupScreen({ onDone, onSignOut }: MfaSetupScreenProps) {
             />
             <div className="min-w-0 text-xs text-[var(--studio-ink-muted)]">
               <p>Can’t scan? Add an account by hand with this key:</p>
-              <p className="mt-1 select-all break-all rounded bg-[var(--studio-surface-elevated)] px-2 py-1.5 font-mono text-[var(--studio-ink)]">
+              <p data-testid="mfa-manual-key" className="mt-1 select-all break-all rounded bg-[var(--studio-surface-elevated)] px-2 py-1.5 font-mono text-[var(--studio-ink)]">
                 {manualKey}
               </p>
             </div>

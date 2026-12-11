@@ -9,3 +9,7 @@ coverage/
 
 # Local PGlite database and dev auth secret
 .data/
+
+# Playwright output
+test-results/
+playwright-report/
