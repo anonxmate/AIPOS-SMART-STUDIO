@@ -1,0 +1,37 @@
+# Recovering a lost authenticator
+
+Use this when someone who must use two-step sign-in (today: the Owner) has lost both their authenticator app and their backup codes. Try a backup code first: each works once and needs no operator.
+
+There is deliberately no web page or API for this. It needs shell access to the server, so a stolen password or session cannot turn two-step sign-in off.
+
+## Before you run it
+
+1. **Confirm who is asking** through a channel an attacker is unlikely to control: in person, or a video call with someone who knows them. Do not rely on an email or chat message alone.
+2. Note how you confirmed it; that goes in `--reason` and is kept in the audit log. Describe the check, not personal details (the reason also lands in shell history).
+3. If the password may also be known to someone else, plan to change it at the same time: the reset does not change it.
+4. Stop the app if the database is the local PGlite folder. It allows one process at a time; running the command while the app is up can fail or damage the data. With a Postgres `DATABASE_URL` the app can keep running.
+
+## Run
+
+```powershell
+npm run auth:reset-mfa -- --email owner@example.com --reason "Phone lost; identity confirmed on a video call by <name>"
+```
+
+The command:
+
+- removes the account's authenticator and backup codes;
+- ends every signed-in session of that account;
+- writes `MFA_RESET_BY_OPERATOR` to the audit log with the operator's OS user name and the reason (never secrets).
+
+It uses `DATABASE_URL` when set, otherwise the local `.data/pglite` database.
+
+## Afterwards
+
+1. Start the app again if you stopped it.
+2. The person signs in with their password and must scan a new QR code before they can see anything else.
+3. They save the new backup codes somewhere safe and offline.
+4. Check the audit log for `MFA_RESET_BY_OPERATOR` and their new `MFA_CODE_ACCEPTED` entry.
+
+## Known limit
+
+Between the reset and the new setup, the account is protected by its password only (the same as the first enrolment). Complete step 2 straight away. Closing this window is tracked in the feature-status register.

@@ -13,6 +13,7 @@ import { ScriptProductionEngine } from './components/screens/ScriptProductionEng
 import { TrailerAndCampaignStudio } from './components/screens/TrailerAndCampaignStudio';
 import { ToastNotice } from './components/ui/Primitives';
 import { aiposApi } from './lib/api';
+import { useAppRoute } from './lib/appRoute';
 import type {
   AiScriptProviderId,
   CampaignItem,
@@ -37,8 +38,21 @@ export default function App() {
   const [workspace, setWorkspace] = useState<WorkspaceSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [activeScreen, setActiveScreen] = useState<ScreenId>('command-centre');
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [route, navigate] = useAppRoute();
+  const activeScreen = route.screen;
+  // The last project opened stays selected in the header while other screens are shown.
+  const [rememberedProjectId, setRememberedProjectId] = useState<string | null>(route.projectId);
+  useEffect(() => {
+    if (route.projectId) setRememberedProjectId(route.projectId);
+  }, [route.projectId]);
+  const selectedProjectId = route.projectId ?? rememberedProjectId;
+  const setActiveScreen = (screen: ScreenId) => {
+    if (screen === 'project-workspace') {
+      navigate(selectedProjectId ? { screen, projectId: selectedProjectId } : { screen: 'command-centre', projectId: null });
+    } else {
+      navigate({ screen, projectId: null });
+    }
+  };
   const [scriptEngineVertical, setScriptEngineVertical] = useState<ProductionVertical>('movie');
   const [seedFacelessTopic, setSeedFacelessTopic] = useState<FacelessTopicItem | null>(null);
   const [darkMode, setDarkMode] = useState(true);
@@ -83,8 +97,7 @@ export default function App() {
   };
 
   const handleOpenProject = (projectId: string) => {
-    setSelectedProjectId(projectId);
-    setActiveScreen('project-workspace');
+    navigate({ screen: 'project-workspace', projectId });
   };
 
   const handleOpenScriptEngine = (
@@ -215,8 +228,7 @@ export default function App() {
       setWorkspace(res.workspace);
       const created = res.workspace.projects[0];
       if (created) {
-        setSelectedProjectId(created.id);
-        setActiveScreen('project-workspace');
+        handleOpenProject(created.id);
       }
       showNotice(`Created isolated project "${payload.title}" (DEMO).`);
     } catch (err) {
@@ -743,6 +755,24 @@ export default function App() {
             onApprovalDecision={handleApprovalDecision}
             onAddDocumentarySource={handleAddDocumentarySource}
           />
+        )}
+
+        {activeScreen === 'project-workspace' && !activeProject && (
+          <section aria-labelledby="project-missing-heading" className="mx-auto max-w-lg py-24 text-center">
+            <h1 id="project-missing-heading" className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+              Project not available
+            </h1>
+            <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+              This project does not exist, or you have not been given access to it. Ask the Owner if you need it.
+            </p>
+            <button
+              type="button"
+              onClick={() => setActiveScreen('command-centre')}
+              className="mt-6 rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+            >
+              Go to Command Centre
+            </button>
+          </section>
         )}
 
         <ToastNotice notice={notice} onDismiss={() => setNotice(null)} />

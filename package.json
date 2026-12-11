@@ -15,7 +15,8 @@
     "test:coverage": "vitest run --coverage",
     "fixtures:scripting": "tsx scripts/capture-script-fixtures.ts",
     "db:generate": "drizzle-kit generate",
-    "db:check": "tsx scripts/check-database.ts"
+    "db:check": "tsx scripts/check-database.ts",
+    "auth:reset-mfa": "tsx scripts/reset-two-factor.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
