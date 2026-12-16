@@ -70,7 +70,7 @@ export type WorkspaceChanges = Partial<WorkspaceSnapshot>;
 /** What every write answers: its changes, and the workspace version before and after. */
 export interface WriteReply {
   changes: WorkspaceChanges;
-  /** The version the changes apply to; -1 when another change happened meanwhile. */
+  /** The version the changes apply to. */
   baseVersion: number;
   version: number;
 }

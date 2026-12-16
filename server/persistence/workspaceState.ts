@@ -1,13 +1,26 @@
 import { and, desc, eq, sql } from 'drizzle-orm';
 import type { AuditEvent, WorkspaceSnapshot } from '../../src/types/aipos.ts';
 import type { AiposDatabase } from '../db/client.ts';
-import { auditEvent, workspaceRecord } from '../db/schema.ts';
+import { auditEvent, workspace, workspaceRecord } from '../db/schema.ts';
+import type { AuditSinkEvent, RequestWorkspace } from './requestWorkspace.ts';
 
 /**
- * Postgres is the record of the workspace's content. The server keeps a working copy in memory for
- * reads, and every change is written to the database before the request that made it is answered.
- * One server process per database is assumed until the job queue and multi-instance work (M2).
+ * Postgres is the record of the workspace's content, shared by every server on the database. A
+ * server keeps a copy for speed and checks the version in the `workspace` row before using it. A
+ * save goes through only if that version has not moved since the change began, so two servers can
+ * never overwrite each other.
+ * shortcut: the whole workspace is one unit, so two people on two servers saving at the same moment
+ * conflict even on unrelated records; compare per record when that becomes common.
  */
+
+/** Another server saved first, so this change was based on an older workspace. */
+export class WorkspaceConflictError extends Error {}
+
+export interface WorkspaceView {
+  state: WorkspaceSnapshot;
+  contentVersion: number;
+  version: number;
+}
 
 /** Snapshot lists stored as one row per record. */
 export const PERSISTED_COLLECTIONS = [
@@ -103,37 +116,99 @@ function toAuditEvent(row: typeof auditEvent.$inferSelect): AuditEvent {
   };
 }
 
+const toAuditRow = (event: AuditSinkEvent) => ({
+  actorUserId: event.actorUserId,
+  actorLabel: event.actor,
+  role: event.role,
+  action: event.action,
+  scope: event.scope,
+  outcome: event.outcome,
+  detail: event.detail,
+  correlationId: event.correlationId,
+});
+
 export class WorkspacePersistence {
+  /** Rows as stored at the cached version, to find what a save has to write. */
   private saved = new Map<string, string>();
+  private cached: WorkspaceView | null = null;
   private queue: Promise<unknown> = Promise.resolve();
 
   constructor(
     private readonly db: AiposDatabase,
-    private readonly workspaceId: string
+    private readonly workspaceId: string,
+    /** Content for an empty database, and the values that are not stored. */
+    private readonly seed: () => WorkspaceSnapshot
   ) {}
 
-  /**
-   * Reads the workspace from the database. When it has no content yet, `seed` is written first.
-   * Values that are worked out at request time (`base`) are kept from the caller's state.
-   */
-  load(base: WorkspaceSnapshot, seed: () => WorkspaceSnapshot): Promise<WorkspaceSnapshot> {
-    return this.enqueue(() => this.loadNow(base, seed));
+  /** The newest saved workspace. Shared between requests: treat it as read-only, copy it to change it. */
+  async current(): Promise<WorkspaceView> {
+    const known = this.ifCurrent(await this.readVersions());
+    if (known) return known;
+    return this.enqueue(async () => {
+      const versions = await this.readVersions();
+      return this.ifCurrent(versions) ?? this.load(versions);
+    });
   }
 
-  private async loadNow(base: WorkspaceSnapshot, seed: () => WorkspaceSnapshot): Promise<WorkspaceSnapshot> {
-    let rows = await this.readRows();
+  /**
+   * Writes what a request changed, with its audit events, in one transaction. Rejects with
+   * WorkspaceConflictError, writing nothing, when the workspace moved on since the request read it.
+   * `succeeded` moves the version even if no record changed, as the reply already says it did.
+   */
+  save(change: RequestWorkspace, succeeded: boolean): Promise<void> {
+    return this.enqueue(async () => {
+      if (change.contentVersion !== this.cached?.contentVersion) throw new WorkspaceConflictError();
+      const wrote = await this.writeChanges(change.state, change.contentVersion, change.audit ?? [], succeeded);
+      if (wrote) {
+        const state = { ...change.state, auditEvents: change.state.auditEvents.slice(0, AUDIT_EVENTS_SHOWN) };
+        this.cached = { state, contentVersion: change.contentVersion + 1, version: change.version + 1 };
+      }
+    });
+  }
+
+  /** Tells every server and browser that who can see what has changed. Returns the new version. */
+  async recordAccessChange(): Promise<number> {
+    const [row] = await this.db
+      .update(workspace)
+      .set({ accessVersion: sql`${workspace.accessVersion} + 1` })
+      .where(eq(workspace.id, this.workspaceId))
+      .returning({ content: workspace.contentVersion, access: workspace.accessVersion });
+    if (!row) throw new Error(`Workspace ${this.workspaceId} does not exist.`);
+    return row.content + row.access;
+  }
+
+  private async readVersions(): Promise<{ contentVersion: number; version: number }> {
+    const [row] = await this.db
+      .select({ content: workspace.contentVersion, access: workspace.accessVersion })
+      .from(workspace)
+      .where(eq(workspace.id, this.workspaceId));
+    if (!row) throw new Error(`Workspace ${this.workspaceId} does not exist.`);
+    return { contentVersion: row.content, version: row.content + row.access };
+  }
+
+  /** The cached copy, if it is at least as new as the versions just read (both only ever grow). */
+  private ifCurrent(versions: { contentVersion: number; version: number }): WorkspaceView | null {
+    const { cached } = this;
+    return cached && cached.contentVersion >= versions.contentVersion && cached.version >= versions.version ? cached : null;
+  }
+
+  /** `versions` must be read before the rows: rows may then be newer, which only causes another load. */
+  private async load(versions: { contentVersion: number; version: number }): Promise<WorkspaceView> {
+    const rows = await this.readRows();
     if (rows.length === 0) {
       this.saved.clear();
-      await this.writeChanges(seed());
-      rows = await this.readRows();
+      await this.writeChanges(this.seed(), versions.contentVersion, [], true).catch((err: unknown) => {
+        if (!(err instanceof WorkspaceConflictError)) throw err; // another server has just seeded it
+      });
+      return this.load(await this.readVersions());
     }
-    const state: WorkspaceSnapshot = { ...base };
+    const state = this.seed();
     for (const collection of PERSISTED_COLLECTIONS) {
       (state[collection] as unknown[]) = [];
     }
-    this.saved.clear();
+    const saved = new Map<string, string>();
     for (const row of rows) {
-      this.saved.set(rowKey(row.collection, row.id), fingerprint(row));
+      saved.set(rowKey(row.collection, row.id), fingerprint(row));
       if ((PERSISTED_COLLECTIONS as readonly string[]).includes(row.collection)) {
         (state[row.collection as PersistedCollection] as unknown[]).push(row.data);
       } else if ((SINGLETONS as readonly string[]).includes(row.collection)) {
@@ -141,12 +216,9 @@ export class WorkspacePersistence {
       }
     }
     state.auditEvents = await this.readAuditEvents();
-    return state;
-  }
-
-  /** Writes whatever changed since the last save, in one transaction. Calls are serialised. */
-  save(state: WorkspaceSnapshot): Promise<void> {
-    return this.enqueue(() => this.writeChanges(state));
+    this.saved = saved;
+    this.cached = { state, ...versions };
+    return this.cached;
   }
 
   /** Loads and saves run one after another, so the record of what is saved stays exact. */
@@ -180,14 +252,30 @@ export class WorkspacePersistence {
     return rows.map(toAuditEvent);
   }
 
-  private async writeChanges(state: WorkspaceSnapshot): Promise<void> {
+  /** Returns false when there was nothing to write. */
+  private async writeChanges(
+    state: WorkspaceSnapshot,
+    baseVersion: number,
+    audit: readonly AuditSinkEvent[],
+    always: boolean
+  ): Promise<boolean> {
     const rows = rowsOf(state);
     const current = new Map(rows.map((r) => [rowKey(r.collection, r.id), r]));
     const changed = rows.filter((r) => this.saved.get(rowKey(r.collection, r.id)) !== fingerprint(r));
     const removed = [...this.saved.keys()].filter((key) => !current.has(key));
-    if (changed.length === 0 && removed.length === 0) return;
+    if (!always && changed.length === 0 && removed.length === 0 && audit.length === 0) return false;
 
     await this.db.transaction(async (tx) => {
+      // First, so a second server waits here and then finds the version has moved.
+      const moved = await tx
+        .update(workspace)
+        .set({ contentVersion: baseVersion + 1 })
+        .where(and(eq(workspace.id, this.workspaceId), eq(workspace.contentVersion, baseVersion)))
+        .returning({ id: workspace.id });
+      if (moved.length === 0) throw new WorkspaceConflictError();
+      if (audit.length > 0) {
+        await tx.insert(auditEvent).values(audit.map((e) => ({ ...toAuditRow(e), workspaceId: this.workspaceId })));
+      }
       for (const key of removed) {
         const [collection, id] = key.split('\u0000');
         await tx
@@ -200,7 +288,6 @@ export class WorkspacePersistence {
             )
           );
       }
-      if (changed.length === 0) return;
       const updatedAt = new Date();
       for (let i = 0; i < changed.length; i += WRITE_BATCH) {
         await tx
@@ -220,5 +307,6 @@ export class WorkspacePersistence {
 
     for (const key of removed) this.saved.delete(key);
     for (const row of changed) this.saved.set(rowKey(row.collection, row.id), fingerprint(row));
+    return true;
   }
 }

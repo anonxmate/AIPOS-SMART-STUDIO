@@ -23,7 +23,7 @@ import { collectionsRouter } from './routes/collections.ts';
 import { requireValidated, validationRouter } from './access/validation.ts';
 import { createInvitationRouter } from './routes/invitations.ts';
 import { WorkspacePersistence } from './persistence/workspaceState.ts';
-import { saveBeforeReply } from './persistence/saveMiddleware.ts';
+import { bindWorkspace, saveBeforeReply } from './persistence/saveMiddleware.ts';
 import { createFilesRouter, createUploadReceiver } from './routes/files.ts';
 import { LocalFileStorage } from './storage/fileStorage.ts';
 import { createAnswerWithChanges } from './access/answerWithChanges.ts';
@@ -76,11 +76,8 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
   const { db } = options;
   const rateLimitOn = options.rateLimit ?? true;
   await ensureWorkspace(db);
-  const persistence = new WorkspacePersistence(db, DEFAULT_WORKSPACE_ID);
-  const reloadWorkspace = async () => {
-    aiposStore.replaceState(await persistence.load(aiposStore.rawState(), createFreshSeed));
-  };
-  await reloadWorkspace();
+  const persistence = new WorkspacePersistence(db, DEFAULT_WORKSPACE_ID, createFreshSeed);
+  aiposStore.replaceState((await persistence.current()).state);
   await bootstrapDirectory(db);
 
   const auth = createAuth({
@@ -186,13 +183,16 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
   app.use(
     '/api',
     requireSession(auth, db),
+    bindWorkspace(persistence),
     policyRouter,
     requireAuthorised,
     validationRouter,
     requireValidated,
-    createUploadReceiver(storage, options.maxUploadBytes ?? DEFAULT_MAX_UPLOAD_BYTES),
-    saveBeforeReply(persistence, aiposStore, reloadWorkspace),
-    createAnswerWithChanges(),
+    createUploadReceiver(storage, options.maxUploadBytes ?? DEFAULT_MAX_UPLOAD_BYTES, async (key) =>
+      (await persistence.current()).state.assets.some((a) => a.storageKey === key)
+    ),
+    saveBeforeReply(persistence),
+    createAnswerWithChanges(persistence),
     apiRouter,
     createFilesRouter(storage),
     collectionsRouter,

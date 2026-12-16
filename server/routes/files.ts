@@ -35,7 +35,12 @@ function decodeName(header: string | undefined): string | undefined {
  * Receives the bytes of an upload. Mounted after the access checks but before saveBeforeReply:
  * changes are saved one at a time, so a slow upload inside that queue would hold up everyone.
  */
-export function createUploadReceiver(storage: FileStorage, maxBytes: number): Router {
+export function createUploadReceiver(
+  storage: FileStorage,
+  maxBytes: number,
+  /** Whether a saved asset uses this file. */
+  isRecorded: (key: string) => Promise<boolean>
+): Router {
   const router = Router();
   const active = new Map<string, number>();
   router.post('/projects/:id/assets', async (req, res, next) => {
@@ -92,7 +97,10 @@ export function createUploadReceiver(storage: FileStorage, maxBytes: number): Ro
     // shortcut: a client that leaves during a save that then fails leaves one unlisted file; sweep them with the backup work.
     const discard = () => {
       if (res.statusCode === 201) return;
-      storage.remove(file.key).catch((err: unknown) => console.error(`[files] could not remove ${file.key}:`, err));
+      // The database can save and then lose the connection before saying so: look before deleting.
+      isRecorded(file.key)
+        .then((recorded) => (recorded ? undefined : storage.remove(file.key)))
+        .catch((err: unknown) => console.error(`[files] could not remove ${file.key}:`, err));
     };
     if (res.closed) {
       discard();

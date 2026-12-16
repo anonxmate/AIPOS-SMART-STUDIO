@@ -38,6 +38,7 @@ import {
   type ScriptGenerationOutput,
 } from './services/geminiService.ts';
 import { currentPrincipal } from './access/requestContext.ts';
+import { currentWorkspace, type AuditSinkEvent } from './persistence/requestWorkspace.ts';
 import type { StoredFile } from './storage/fileStorage.ts';
 
 /** Kinds of stored record that belong to a project, for access checks. */
@@ -49,10 +50,6 @@ export type ProjectScopedKind =
   | 'trailerCut'
   | 'campaignItem'
   | 'facelessTopic';
-
-export interface AuditSinkEvent extends AuditEvent {
-  actorUserId: string | null;
-}
 
 export type AuditSink = (event: AuditSinkEvent) => void;
 
@@ -67,24 +64,38 @@ export function createFreshSeed(): WorkspaceSnapshot {
 }
 
 class AiposStore {
-  private state: WorkspaceSnapshot;
+  /** Used outside requests (start-up); inside one, the request's own workspace is used. */
+  private startupState: WorkspaceSnapshot;
   private auditSink: AuditSink | null = null;
 
   constructor() {
-    this.state = createInitialSeedData(isGeminiConfigured(), getConfiguredAiProviders());
+    this.startupState = createInitialSeedData(isGeminiConfigured(), getConfiguredAiProviders());
+  }
+
+  private get state(): WorkspaceSnapshot {
+    return currentWorkspace()?.state ?? this.startupState;
+  }
+
+  private set state(next: WorkspaceSnapshot) {
+    const workspace = currentWorkspace();
+    if (workspace) workspace.state = next;
+    else this.startupState = next;
   }
 
   public getSnapshot(): WorkspaceSnapshot {
-    this.state.geminiServerConfigured = isGeminiConfigured();
-    this.state.aiProviders = getConfiguredAiProviders();
     const queuedCount = this.state.tasks.filter((t) => t.status === 'queued' || t.status === 'awaiting_approval').length;
     const runningCount = this.state.tasks.filter((t) => t.status === 'running').length;
-    this.state.resourceTelemetry = {
-      ...this.state.resourceTelemetry,
-      queueDepth: queuedCount,
-      workerSlotsUsed: Math.min(this.state.resourceTelemetry.workerSlotsTotal, Math.max(1, runningCount)),
+    // A new object: the state may be shared by every request, and live values are not content to save.
+    return {
+      ...this.state,
+      geminiServerConfigured: isGeminiConfigured(),
+      aiProviders: getConfiguredAiProviders(),
+      resourceTelemetry: {
+        ...this.state.resourceTelemetry,
+        queueDepth: queuedCount,
+        workerSlotsUsed: Math.min(this.state.resourceTelemetry.workerSlotsTotal, Math.max(1, runningCount)),
+      },
     };
-    return this.state;
   }
 
   /** The state as held, without refreshing computed fields; for saving and loading. */
@@ -1632,7 +1643,10 @@ class AiposStore {
       detail,
     };
     this.state.auditEvents.unshift(event);
-    this.auditSink?.({ ...event, actorUserId: principal?.userId ?? null });
+    const entry: AuditSinkEvent = { ...event, actorUserId: principal?.userId ?? null };
+    const saveWithWrite = currentWorkspace()?.audit;
+    if (saveWithWrite) saveWithWrite.push(entry);
+    else this.auditSink?.(entry);
   }
 }
 

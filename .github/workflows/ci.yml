@@ -59,6 +59,10 @@ jobs:
         env:
           DATABASE_URL: postgresql://aipos:aipos-ci-only@localhost:5432/aipos
         run: npm run db:check && npm run db:check
+      - name: Simultaneous saves from two servers
+        env:
+          TEST_DATABASE_URL: postgresql://aipos:aipos-ci-only@localhost:5432/aipos
+        run: npx vitest run tests/api/workspace-versions.test.ts
 
   browser-tests:
     # Playwright sign-in, two-step and project-isolation tests against a throwaway server
