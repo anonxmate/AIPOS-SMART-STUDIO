@@ -205,10 +205,16 @@ export function createFilesRouter(storage: FileStorage): Router {
         res.redirect(302, await storage.createDownloadUrl(asset.storageKey, asset.name));
         return;
       }
+      const file = await storage.read(asset.storageKey);
+      if (!file) {
+        console.error(`[files] ${asset.storageKey} is recorded but not in storage`);
+        res.status(404).json({ error: 'This file is missing from storage.' });
+        return;
+      }
       // Always a download, never shown in the page, so an uploaded file cannot run as part of the app.
       res.attachment(asset.name);
       res.set({ 'Content-Type': 'application/octet-stream', 'Content-Length': String(asset.sizeBytes) });
-      await pipeline(storage.open(asset.storageKey), res);
+      await pipeline(file, res);
     } catch (err) {
       if (res.headersSent || res.destroyed) return; // download cut off part-way
       for (const header of ['Content-Disposition', 'Content-Type', 'Content-Length']) res.removeHeader(header);

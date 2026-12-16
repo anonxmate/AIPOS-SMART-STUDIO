@@ -21,6 +21,20 @@ export interface ServerConfig {
 
 const MIN_SECRET_LENGTH = 32;
 
+const devAuthSecretFile = () => path.resolve(process.cwd(), '.data', 'dev-auth-secret');
+
+/** The auth secret in use, or null when this machine has none yet. */
+export function existingAuthSecret(env: NodeJS.ProcessEnv = process.env): string | null {
+  const file = devAuthSecretFile();
+  return env.BETTER_AUTH_SECRET?.trim() || (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim() : null);
+}
+
+export function saveDevAuthSecret(secret: string): void {
+  const file = devAuthSecretFile();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, secret, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+}
+
 /**
  * Development keeps a random auth secret in .data/ (git-ignored) so sessions
  * survive restarts. Production must provide BETTER_AUTH_SECRET.
@@ -36,11 +50,10 @@ function resolveAuthSecret(env: NodeJS.ProcessEnv, isProduction: boolean): strin
   if (isProduction) {
     throw new Error('BETTER_AUTH_SECRET must be set in production.');
   }
-  const file = path.resolve(process.cwd(), '.data', 'dev-auth-secret');
-  if (fs.existsSync(file)) return fs.readFileSync(file, 'utf8').trim();
+  const existing = existingAuthSecret(env);
+  if (existing) return existing;
   const secret = crypto.randomBytes(48).toString('base64url');
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, secret, { encoding: 'utf8', mode: 0o600 });
+  saveDevAuthSecret(secret);
   return secret;
 }
 

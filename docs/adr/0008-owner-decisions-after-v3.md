@@ -32,6 +32,8 @@ Limits read from the official documentation on 15 December 2026.
 
 When this version is first deployed over an older one, stop the old servers first: they do not move the version, so new servers would not notice their changes.
 
+**Before the database moves to Supabase:** Supabase can serve tables in the `public` schema through its own web API. Ours hold accounts and password hashes, and only the AIPOS server may reach them. Turn that API off for the project, or enable row-level security on every table with no policies, and check from outside that the tables cannot be read.
+
 Supabase provides PostgreSQL, so the schema, migrations and Better Auth stay. Supabase's own sign-in product is not needed.
 
 ## Required later: Cloudflare R2, Neon and Redis

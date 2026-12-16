@@ -15,6 +15,40 @@ export interface DatabaseHandle {
 const MIGRATIONS_FOLDER = path.resolve(import.meta.dirname, 'migrations');
 
 /**
+ * A local PGlite folder is damaged if two processes use it at once. The lock file holds the process
+ * id, so one left behind by a crash is recognised and replaced.
+ */
+function lockFolder(location: string): () => void {
+  const lock = `${location}.lock`;
+  const take = () => fs.writeFileSync(lock, String(process.pid), { flag: 'wx' });
+  try {
+    take();
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
+    const holder = fs.readFileSync(lock, 'utf8');
+    // Empty: another process has just created it and is about to write its id.
+    if (holder === '' || isRunning(Number(holder))) {
+      throw new Error(`The local database is already open in process ${holder || 'unknown'}. Stop AIPOS first. (Lock: ${lock})`, {
+        cause: err,
+      });
+    }
+    fs.rmSync(lock);
+    take();
+  }
+  return () => fs.rmSync(lock, { force: true });
+}
+
+function isRunning(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0); // signal 0 only asks whether the process exists
+    return true;
+  } catch (err) {
+    return (err as NodeJS.ErrnoException).code === 'EPERM';
+  }
+}
+
+/**
  * Opens the database and applies pending migrations.
  *
  * - `postgres://…` or `postgresql://…` → a real PostgreSQL server (production, CI).
@@ -35,13 +69,20 @@ export async function openDatabase(location: string): Promise<DatabaseHandle> {
   const { PGlite } = await import('@electric-sql/pglite');
   const { drizzle } = await import('drizzle-orm/pglite');
   const { migrate } = await import('drizzle-orm/pglite/migrator');
+  let unlock = () => {};
   if (location !== 'memory://') {
     fs.mkdirSync(location, { recursive: true });
+    unlock = lockFolder(location);
   }
-  const client = new PGlite(location === 'memory://' ? undefined : location);
-  const db = drizzle(client, { schema });
-  await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
-  return { db: db as unknown as AiposDatabase, kind: 'pglite', close: () => client.close() };
+  try {
+    const client = new PGlite(location === 'memory://' ? undefined : location);
+    const db = drizzle(client, { schema });
+    await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+    return { db: db as unknown as AiposDatabase, kind: 'pglite', close: () => client.close().finally(unlock) };
+  } catch (err) {
+    unlock();
+    throw err;
+  }
 }
 
 export function resolveDatabaseLocation(env: NodeJS.ProcessEnv = process.env): string {
