@@ -1032,8 +1032,8 @@ export function createInitialSeedData(
       },
       {
         id: 'prov-videogrid',
-        name: 'VideoGrid.ai',
-        domain: 'videogrid.ai',
+        name: 'VidoGrid.ai',
+        domain: 'vidogrid.ai',
         modality: 'Video',
         preferenceRank: 2,
         apiAvailability: 'Pending Terms Verification',

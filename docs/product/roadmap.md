@@ -23,9 +23,11 @@ Follows blueprint v3.0 §34 (ADR 0007) and replaces the M/L order in §24 of the
 1. ~~Merge M1~~ Done 15 Dec 2026.
 2. ~~Project file upload behind a storage interface, on local disk.~~ Built on `stage1/file-upload`.
 3. Backup and tested restore, covering the database and files. Includes removing stored files that no record lists.
-4. Development, staging and production separation. Cloud resources need a separate approval.
+4. Make the database the shared truth, so more than one copy of the server can run safely (needed for Vercel, ADR 0008).
+5. Supabase Storage with direct browser uploads.
+6. Test deployment on Vercel and Supabase, with development and test kept apart. Accounts and deployment need a separate approval.
 
-The tenant decision (ADR 0007) is needed before Stage 1 closes.
+The tenant decision (ADR 0008) is needed before Stage 1 closes.
 
 ## How the old milestones map
 

@@ -54,7 +54,7 @@ v3.0 wants four proofs before Stage 1 closes: secure login, isolation tests, pro
 |---|---|---|
 | 01 | Full Media Production Studio | Partially Implemented (Demo). Scripting is the most complete part. |
 | 02 | AI Production Departments | Planned. Task records only; no agent contracts. |
-| 03 | Title and scope unconfirmed | Not assessed. Waits for the Owner. |
+| 03 | Music Entertainment (ADR 0008) | Planned |
 | 04 | Clipping Studio | Partially Implemented. Transcript text only, no media. |
 | 05 | Social Distribution & Growth | Partially Implemented (Demo). Campaign screen only. |
 | 06 | Monetisation & Business Intelligence | Planned |
@@ -71,13 +71,12 @@ v3.0 wants four proofs before Stage 1 closes: secure login, isolation tests, pro
 | 17 | Rights Management | Partially Implemented (Demo) |
 | 18 to 23 | CRM, Marketing, Commerce, Ad-tech, Affiliate, Academy | Planned |
 | 24, 25 | Paused | Do not build |
-| 26 | Global Intelligence, scope unconfirmed | Not assessed. Waits for the Owner. |
+| 26 | Global Intelligence, part of the Core Brain (ADR 0008) | Planned |
 | 27 | Proprietary AI R&D | Deferred |
 | 28 | Community | Planned |
 | 29 | System Intelligence | Planned |
 | 30 | Global Command | Planned. The Command Centre covers one workspace. |
 | 31 | Cyber Defence | Partially Implemented. Access control, rate limits and security headers; no monitoring or incident process. |
-| None yet | Music Entertainment | Planned |
 
 ## 5. Gemini scripting
 
