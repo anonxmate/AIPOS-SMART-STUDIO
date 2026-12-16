@@ -142,7 +142,7 @@ export interface AssetRecord {
   id: string;
   projectId: string;
   name: string;
-  type: 'video' | 'audio' | 'script' | 'storyboard' | 'render_proposed' | 'map_imagery' | 'subtitle' | 'source_master';
+  type: 'video' | 'audio' | 'script' | 'storyboard' | 'render_proposed' | 'map_imagery' | 'subtitle' | 'source_master' | 'image' | 'document';
   version: string;
   immutableOriginal: boolean;
   storageKey: string;
@@ -151,6 +151,9 @@ export interface AssetRecord {
   provenanceLabel: string;
   isSyntheticOrProposed: boolean;
   createdAt: string;
+  /** Only on uploaded files; DEMO assets have no stored file behind them. */
+  sizeBytes?: number;
+  sha256?: string;
 }
 
 export interface CharacterOrSpeaker {

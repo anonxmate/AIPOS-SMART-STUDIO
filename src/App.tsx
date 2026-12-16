@@ -609,6 +609,16 @@ export default function App() {
     }
   };
 
+  const handleUploadFile = async (projectId: string, file: File) => {
+    try {
+      const res = await aiposApi.uploadProjectFile(projectId, file);
+      applyChanges(res);
+      showNotice(`Uploaded ${res.asset.name} (${res.asset.version}).`);
+    } catch (err) {
+      showNotice(err instanceof Error ? err.message : 'Failed to upload the file.', 'error');
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F7F7F8] p-6 dark:bg-[#0A0A0A]">
@@ -782,6 +792,7 @@ export default function App() {
             onToggleAdPolicy={handleToggleProjectAdPolicy}
             onApprovalDecision={handleApprovalDecision}
             onAddDocumentarySource={handleAddDocumentarySource}
+            onUploadFile={handleUploadFile}
           />
         )}
 

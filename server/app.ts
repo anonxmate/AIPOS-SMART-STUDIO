@@ -24,6 +24,8 @@ import { requireValidated, validationRouter } from './access/validation.ts';
 import { createInvitationRouter } from './routes/invitations.ts';
 import { WorkspacePersistence } from './persistence/workspaceState.ts';
 import { saveBeforeReply } from './persistence/saveMiddleware.ts';
+import { createFilesRouter, createUploadReceiver } from './routes/files.ts';
+import { LocalFileStorage } from './storage/fileStorage.ts';
 import { createAnswerWithChanges } from './access/answerWithChanges.ts';
 
 export interface AppOptions {
@@ -35,6 +37,9 @@ export interface AppOptions {
   setupToken?: string;
   /** Reverse proxies in front of the app; decides which address `req.ip` trusts. */
   trustProxyHops?: number;
+  /** Folder for uploaded project files. */
+  filesDir: string;
+  maxUploadBytes?: number;
   /** Off in tests so repeated sign-ins are not throttled. */
   rateLimit?: boolean;
 }
@@ -47,6 +52,8 @@ export interface AiposApp {
 const API_REQUESTS_PER_MINUTE = 300;
 const OWNER_SETUP_ATTEMPTS_PER_15_MIN = 5;
 const INVITATION_REQUESTS_PER_15_MIN = 30;
+const UPLOADS_PER_15_MIN = 60;
+const DEFAULT_MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
 
 /** Registers the workspace and the prototype's seeded projects for access control. */
 export async function bootstrapDirectory(db: AiposDatabase) {
@@ -108,6 +115,8 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
     },
   };
 
+  const storage = new LocalFileStorage(options.filesDir);
+
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', options.trustProxyHops ?? 0);
@@ -168,6 +177,12 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
     );
   }
   app.use('/api/invitations', createInvitationRouter(auth, db));
+  if (rateLimitOn) {
+    app.post(
+      '/api/projects/:id/assets',
+      rateLimit({ windowMs: 15 * 60_000, limit: UPLOADS_PER_15_MIN, standardHeaders: 'draft-8', legacyHeaders: false })
+    );
+  }
   app.use(
     '/api',
     requireSession(auth, db),
@@ -175,9 +190,11 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
     requireAuthorised,
     validationRouter,
     requireValidated,
+    createUploadReceiver(storage, options.maxUploadBytes ?? DEFAULT_MAX_UPLOAD_BYTES),
     saveBeforeReply(persistence, aiposStore, reloadWorkspace),
     createAnswerWithChanges(),
     apiRouter,
+    createFilesRouter(storage),
     collectionsRouter,
     createAdminRouter(db, options.baseURL)
   );

@@ -5,7 +5,7 @@ Follows blueprint v3.0 §34 (ADR 0007) and replaces the M/L order in §24 of the
 | Stage | Scope | Exit proof | State |
 |---|---|---|---|
 | 0 | Repository audit and baseline | Owner-approved audit | Done (M0), updated 15 Dec 2026 |
-| 1 | Secure platform foundation | Secure login, isolation tests, project creation, file upload with metadata, audit events, verified restore | **Active.** M1 covers all but file upload, restore and environments |
+| 1 | Secure platform foundation | Secure login, isolation tests, project creation, file upload with metadata, audit events, verified restore | **Active.** M1 and file upload are built. Restore and separate environments are left |
 | 2 | Orchestration and provider control | A job can run, fail and resume safely, record usage and show its state. A retry never pays twice | Not started |
 | 3 | First media slice | One short documentary or faceless episode, from idea to approved export | Not started |
 | 4 | Core Brain, research, creative intelligence | Approved knowledge informs a script, with its source and version recorded | Not started; demo screens exist |
@@ -20,9 +20,9 @@ Follows blueprint v3.0 §34 (ADR 0007) and replaces the M/L order in §24 of the
 
 ## Remaining Stage 1 work, in order
 
-1. Merge M1 (pull request 1).
-2. Project file upload behind a storage interface, on local disk.
-3. Backup and tested restore, covering the database and files.
+1. ~~Merge M1~~ Done 15 Dec 2026.
+2. ~~Project file upload behind a storage interface, on local disk.~~ Built on `stage1/file-upload`.
+3. Backup and tested restore, covering the database and files. Includes removing stored files that no record lists.
 4. Development, staging and production separation. Cloud resources need a separate approval.
 
 The tenant decision (ADR 0007) is needed before Stage 1 closes.

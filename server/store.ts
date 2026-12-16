@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import type {
+  AssetRecord,
   ApprovalInboxItem,
   AuditEvent,
   ClipCandidate,
@@ -37,6 +38,7 @@ import {
   type ScriptGenerationOutput,
 } from './services/geminiService.ts';
 import { currentPrincipal } from './access/requestContext.ts';
+import type { StoredFile } from './storage/fileStorage.ts';
 
 /** Kinds of stored record that belong to a project, for access checks. */
 export type ProjectScopedKind =
@@ -1563,6 +1565,50 @@ class AiposStore {
     );
 
     return record;
+  }
+
+  /** Records an uploaded file. Same name in the same project becomes the next version; nothing is replaced. */
+  public addUploadedAsset(
+    projectId: string,
+    input: { name: string; type: AssetRecord['type']; format: string; uploadedBy: string; file: StoredFile }
+  ): AssetRecord | null {
+    const project = this.state.projects.find((p) => p.id === projectId);
+    if (!project) return null;
+
+    const sameName = this.state.assets.filter(
+      (a) => a.projectId === project.id && a.sha256 && a.name.toLowerCase() === input.name.toLowerCase()
+    );
+    const asset: AssetRecord = {
+      id: `ast-${crypto.randomUUID()}`,
+      projectId: project.id,
+      name: input.name,
+      type: input.type,
+      version: `v${sameName.length + 1}`,
+      immutableOriginal: true,
+      storageKey: input.file.key,
+      format: input.format,
+      durationOrSize:
+        input.file.sizeBytes < 1024
+          ? `${input.file.sizeBytes} bytes`
+          : input.file.sizeBytes < 1024 * 1024
+            ? `${(input.file.sizeBytes / 1024).toFixed(1)} KB`
+            : `${(input.file.sizeBytes / (1024 * 1024)).toFixed(1)} MB`,
+      provenanceLabel: `Uploaded by ${input.uploadedBy} · rights not reviewed`,
+      isSyntheticOrProposed: false,
+      createdAt: new Date().toISOString(),
+      sizeBytes: input.file.sizeBytes,
+      sha256: input.file.sha256,
+    };
+    this.state.assets.unshift(asset);
+    this.logAudit(
+      input.uploadedBy,
+      'Unknown',
+      'ASSET_UPLOADED',
+      project.isolationNamespace,
+      'allowed',
+      `Uploaded "${asset.name}" ${asset.version} (${asset.durationOrSize}, sha256 ${input.file.sha256.slice(0, 12)}) to ${project.code}.`
+    );
+    return asset;
   }
 
   private logAudit(

@@ -37,11 +37,16 @@ export function saveBeforeReply(
     const waitFor = previous;
     previous = previous.then(() => turn);
     // A request that ends without a reply (client gone, crash) must not hold the queue.
-    res.once('close', () => release());
+    // Once a save has started, only its end may release the turn, or a failed save could undo the next change.
+    let saving = false;
+    res.once('close', () => {
+      if (!saving) release();
+    });
 
     void waitFor.then(() => {
       const send = res.json.bind(res);
       res.json = (body: unknown) => {
+        saving = true;
         persistence
           .save(store.rawState())
           .then(() => {

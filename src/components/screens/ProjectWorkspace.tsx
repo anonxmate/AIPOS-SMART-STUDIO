@@ -32,6 +32,8 @@ import {
   SectionCard,
   StatusText,
 } from '../ui/Primitives';
+import { aiposApi } from '../../lib/api';
+import { FileUpload } from '../ui/FileUpload';
 import { TiltCard3D } from '../ui/TiltCard3D';
 
 const CORE_LOCALIZATION_LANGUAGES = [
@@ -72,6 +74,7 @@ export function ProjectWorkspace({
   onToggleAdPolicy,
   onApprovalDecision,
   onAddDocumentarySource,
+  onUploadFile,
 }: {
   project: ProjectSummary;
   /** This project's own records, loaded by the screen's container from GET /api/projects/:id. */
@@ -86,6 +89,7 @@ export function ProjectWorkspace({
   onControlTask: (taskId: string, action: 'pause' | 'resume' | 'retry' | 'cancel') => void;
   onToggleAdPolicy: (projectId: string, enabled: boolean) => void;
   onApprovalDecision: (approvalId: string, decision: 'approved' | 'rejected' | 'pending') => void;
+  onUploadFile: (projectId: string, file: File) => Promise<void>;
   onAddDocumentarySource: (
     projectId: string,
     payload: {
@@ -640,6 +644,7 @@ export function ProjectWorkspace({
 
           {activeTab === 'assets' && (
             <SectionCard title="Isolated Project Asset Registry" meta="Immutable originals preserved; proposed/synthetic renders explicitly labelled">
+              <FileUpload onUpload={(file) => onUploadFile(project.id, file)} />
               {assets.length === 0 ? (
                 <p className="text-xs text-slate-500">No assets registered in this project namespace yet.</p>
               ) : (
@@ -649,7 +654,18 @@ export function ProjectWorkspace({
                       <div>
                         <div className="font-mono font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">{asset.name}</div>
                         <div className="mt-0.5 text-slate-500 dark:text-slate-400">
-                          {asset.format} · {asset.durationOrSize} · <span className="font-mono">{asset.storageKey}</span>
+                          {asset.format} · {asset.durationOrSize} ·{' '}
+                          {asset.sha256 ? (
+                            <a
+                              href={aiposApi.projectFileUrl(project.id, asset.id)}
+                              download={asset.name}
+                              className="font-medium text-[var(--studio-accent)] underline underline-offset-4"
+                            >
+                              Download<span className="sr-only"> {asset.name} {asset.version}</span>
+                            </a>
+                          ) : (
+                            <span className="font-mono">{asset.storageKey} (DEMO record, no file)</span>
+                          )}
                         </div>
                         <div className="mt-0.5 text-[11px] text-[#52525B] dark:text-slate-300">
                           Provenance: {asset.provenanceLabel}
@@ -660,7 +676,7 @@ export function ProjectWorkspace({
                         label={
                           asset.isSyntheticOrProposed
                             ? 'Proposed / Labelled'
-                            : asset.immutableOriginal
+                            : asset.immutableOriginal && !asset.sha256
                               ? 'Immutable Master'
                               : asset.version
                         }

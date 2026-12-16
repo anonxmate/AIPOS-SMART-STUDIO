@@ -22,6 +22,7 @@ async function startServer() {
     trustedOrigins: config.trustedOrigins,
     setupToken: config.setupToken,
     trustProxyHops: config.trustProxyHops,
+    filesDir: config.filesDir,
   });
 
   if (config.isProduction) {

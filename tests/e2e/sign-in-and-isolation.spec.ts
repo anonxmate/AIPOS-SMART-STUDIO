@@ -190,6 +190,23 @@ test('the Editor accepts the invitation and sees only their project', async ({ p
   await expect(page.getByRole('heading', { level: 1, name: MEMBER_PROJECT.title })).toBeVisible();
 });
 
+test('the Editor uploads a file to their project and downloads it again', async ({ page }) => {
+  await signIn(page, MEMBER.email, MEMBER.password);
+  await expectSignedIn(page);
+  await page.goto(`/projects/${MEMBER_PROJECT.id}`);
+  await page.getByRole('tab', { name: 'Assets' }).click();
+
+  await page.getByLabel('Upload file').setInputFiles({ name: 'scene notes.txt', mimeType: 'text/plain', buffer: Buffer.from('take two') });
+  const link = page.getByRole('link', { name: 'Download scene notes.txt v1' });
+  await expect(link).toBeVisible();
+
+  const [download] = await Promise.all([page.waitForEvent('download'), link.click()]);
+  expect(download.suggestedFilename()).toBe('scene notes.txt');
+  const chunks: Buffer[] = [];
+  for await (const chunk of await download.createReadStream()) chunks.push(chunk as Buffer);
+  expect(Buffer.concat(chunks).toString()).toBe('take two');
+});
+
 test('the Editor cannot open another project in the browser or the API', async ({ page }) => {
   await signIn(page, MEMBER.email, MEMBER.password);
   await expectSignedIn(page);
