@@ -22,9 +22,9 @@ Follows blueprint v3.0 §34 (ADR 0007) and replaces the M/L order in §24 of the
 
 1. ~~Merge M1~~ Done 15 Dec 2026.
 2. ~~Project file upload behind a storage interface, on local disk.~~ Done 15 Dec 2026.
-3. Backup and tested restore, covering the database and files. Includes removing stored files that no record lists.
+3. ~~Backup and tested restore, covering the database and files.~~ Built on `stage1/backup-restore`. Files no record lists are reported, never deleted. Scheduled backups need the Stage 2 job runner.
 4. ~~Make the database the shared truth, so more than one copy of the server can run safely.~~ Done 16 Dec 2026. Before a public deployment, sign-in and upload limits must also be counted across servers; today each server counts its own.
-5. ~~Supabase Storage with direct browser uploads.~~ Built on `stage1/supabase-storage`. Needs `npm run storage:check` on a real project before it counts as working.
+5. ~~Supabase Storage with direct browser uploads.~~ Built 16 Dec 2026. Needs `npm run storage:check` on a real project before it counts as working.
 6. Test deployment on Vercel and Supabase, with development and test kept apart. Accounts and deployment need a separate approval.
 
 The tenant decision (ADR 0008) is needed before Stage 1 closes.

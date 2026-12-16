@@ -54,3 +54,4 @@ This repository contains the initial navigable full-stack prototype of **AIPOS S
 - Type-check: `npm run lint`
 - Tests: `npm test`
 - Build: `npm run build`
+- Backup: `npm run backup` (stop the app first; `docs/operations/backup-and-restore.md`)

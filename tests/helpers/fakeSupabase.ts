@@ -53,6 +53,14 @@ export async function startFakeSupabase() {
       }
       if (req.method === 'POST' && path.startsWith('/object/upload/sign/')) return reply(200, { url: signed(path) });
       if (req.method === 'POST' && path.startsWith('/object/sign/')) return reply(200, { signedURL: signed(path) });
+      if (req.method === 'POST' && path === `/object/list/${BUCKET}`) {
+        return reply(200, [...objects.keys()].map((name) => ({ name, created_at: new Date().toISOString() })));
+      }
+      if (req.method === 'POST' && path === `/object/${BUCKET}/${key}`) {
+        if (objects.has(key)) return reply(400, { statusCode: '409', error: 'Duplicate', message: 'The resource already exists' });
+        objects.set(key, body);
+        return reply(200, { Id: key, Key: key });
+      }
       if (req.method === 'DELETE' && path === `/object/${BUCKET}`) {
         for (const p of (JSON.parse(body.toString()) as { prefixes: string[] }).prefixes) objects.delete(p);
         return reply(200, []);

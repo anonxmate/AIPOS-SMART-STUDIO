@@ -209,9 +209,9 @@ describe('LocalFileStorage', () => {
     expect(stored()).toEqual([]);
   });
 
-  it('refuses keys that are not its own', () => {
+  it('refuses keys that are not its own', async () => {
     const storage = new LocalFileStorage(ctx.filesDir);
 
-    expect(() => storage.open('../dev-auth-secret')).toThrow();
+    await expect(storage.read('../dev-auth-secret')).rejects.toThrow();
   });
 });
