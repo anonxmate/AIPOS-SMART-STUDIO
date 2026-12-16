@@ -30,6 +30,8 @@ Limits read from the official documentation on 15 December 2026.
 | Supabase's pooled connection for serverless does not support prepared statements | A connection setting to check when connecting. |
 | Supabase Storage on the Free plan takes files up to 50 MB | Our 200 MB limit must drop to 50 MB there, or use the Pro plan. |
 
+**Set `TRUST_PROXY_HOPS` when deploying behind a proxy, and check it.** At 0 behind Vercel, every visitor appears to have the proxy's address, so all of them share one sign-in limit. Too high, and a visitor can make up an address and escape the limit.
+
 When this version is first deployed over an older one, stop the old servers first: they do not move the version, so new servers would not notice their changes.
 
 **Before the database moves to Supabase:** Supabase can serve tables in the `public` schema through its own web API. Ours hold accounts and password hashes, and only the AIPOS server may reach them. Turn that API off for the project, or enable row-level security on every table with no policies, and check from outside that the tables cannot be read.
@@ -44,7 +46,7 @@ The Owner confirmed on 16 December 2026 that these three, from blueprint v3.0 §
 |---|---|---|---|
 | **Cloudflare R2** | Supabase Storage | One more class behind `DirectFileStorage`: R2 has the same kind of signed upload and download links. Stored files must be copied across. | When file volume or download cost outgrows Supabase |
 | **Neon** | Supabase's PostgreSQL | The connection address and a data move. No code depends on Supabase's database. | When backup, branching or scale needs it |
-| **Redis** | Counters kept in each server's memory, and possibly the job queue | Shared sign-in and upload limits. For jobs, compare Redis with BullMQ against pg-boss when Stage 2 is designed. | Shared limits before any public deployment; jobs in Stage 2 |
+| **Redis** | The request counts in PostgreSQL (`server/limits/requestCounter.ts`), and possibly the job queue | Limits are shared already, so Redis only takes load off the database: one more store behind the same file. For jobs, compare Redis with BullMQ against pg-boss when Stage 2 is designed. | Limits when request counting shows up as database load; jobs in Stage 2 |
 
 To keep these moves cheap: no Supabase-only features in the code. Supabase is used as plain PostgreSQL and as file storage behind our own interface. Long media work still needs an always-on worker, and where it runs is decided in Stage 2.
 
