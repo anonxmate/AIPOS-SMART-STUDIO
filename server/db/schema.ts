@@ -223,6 +223,17 @@ export const workspaceRecord = pgTable(
   ]
 );
 
+/** Requests counted per limit until `expires_at`, shared by every server. The key is a hash. */
+export const requestCount = pgTable(
+  'request_count',
+  {
+    key: text('key').primaryKey(),
+    count: integer('count').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [index('request_count_expires_at_idx').on(t.expiresAt)]
+);
+
 export const authSchema = { user, session, account, verification, twoFactor };
 
 /**

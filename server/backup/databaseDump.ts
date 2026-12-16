@@ -1,8 +1,8 @@
 import { sql } from 'drizzle-orm';
 import type { AiposDatabase } from '../db/client.ts';
 
-/** Signed-in sessions and half-finished sign-ins: everyone signs in again after a restore. */
-const NOT_BACKED_UP = new Set(['session', 'verification']);
+/** Signed-in sessions, half-finished sign-ins and request counts: everyone signs in again after a restore. */
+const NOT_BACKED_UP = new Set(['session', 'verification', 'request_count']);
 const ROWS_PER_QUERY = 500;
 
 export interface TableDump {

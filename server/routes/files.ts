@@ -10,6 +10,7 @@ import { issueTicket, readTicket } from '../storage/uploadTicket.ts';
 import { aiposStore } from '../store.ts';
 
 const FILE_NAME_HEADER = 'X-AIPOS-File-Name';
+/** Per server on purpose: it protects this server's connections and memory. Totals are limited in app.ts, for all servers. */
 const MAX_UPLOADS_AT_ONCE_PER_USER = 3;
 const MAX_STORED_BYTES_PER_PROJECT = 20 * 1024 ** 3;
 const NO_SPACE = 'This project has used all of its file space.';

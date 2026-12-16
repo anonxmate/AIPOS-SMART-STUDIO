@@ -26,6 +26,7 @@ import { WorkspacePersistence } from './persistence/workspaceState.ts';
 import { bindWorkspace, saveBeforeReply } from './persistence/saveMiddleware.ts';
 import { createFilesRouter, createUploadReceiver } from './routes/files.ts';
 import type { FileStorage } from './storage/fileStorage.ts';
+import { sharedLimit } from './limits/requestCounter.ts';
 import { createAnswerWithChanges } from './access/answerWithChanges.ts';
 
 export interface AppOptions {
@@ -49,6 +50,8 @@ export interface AiposApp {
   auth: AiposAuth;
 }
 
+const FIFTEEN_MINUTES_MS = 15 * 60_000;
+/** Counted per server on purpose: it keeps a flood away from the database the shared limits use. */
 const API_REQUESTS_PER_MINUTE = 300;
 const OWNER_SETUP_ATTEMPTS_PER_15_MIN = 5;
 const INVITATION_REQUESTS_PER_15_MIN = 30;
@@ -159,7 +162,7 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
   if (rateLimitOn) {
     app.use(
       '/api/setup/owner',
-      rateLimit({ windowMs: 15 * 60_000, limit: OWNER_SETUP_ATTEMPTS_PER_15_MIN, standardHeaders: 'draft-8', legacyHeaders: false })
+      sharedLimit(db, 'owner-setup', FIFTEEN_MINUTES_MS, OWNER_SETUP_ATTEMPTS_PER_15_MIN)
     );
   }
   app.use(
@@ -169,14 +172,14 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
   if (rateLimitOn) {
     app.use(
       '/api/invitations',
-      rateLimit({ windowMs: 15 * 60_000, limit: INVITATION_REQUESTS_PER_15_MIN, standardHeaders: 'draft-8', legacyHeaders: false })
+      sharedLimit(db, 'invitations', FIFTEEN_MINUTES_MS, INVITATION_REQUESTS_PER_15_MIN)
     );
   }
   app.use('/api/invitations', createInvitationRouter(auth, db));
   if (rateLimitOn) {
     app.post(
       ['/api/projects/:id/assets', '/api/projects/:id/assets/uploads', '/api/projects/:id/assets/complete'],
-      rateLimit({ windowMs: 15 * 60_000, limit: UPLOAD_REQUESTS_PER_15_MIN, standardHeaders: 'draft-8', legacyHeaders: false })
+      sharedLimit(db, 'uploads', FIFTEEN_MINUTES_MS, UPLOAD_REQUESTS_PER_15_MIN)
     );
   }
   app.use(

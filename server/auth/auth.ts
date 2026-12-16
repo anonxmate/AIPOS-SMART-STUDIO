@@ -3,6 +3,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { twoFactor } from 'better-auth/plugins';
 import type { AiposDatabase } from '../db/client.ts';
 import { authSchema } from '../db/schema.ts';
+import { createAuthLimitStorage } from '../limits/requestCounter.ts';
 import { createMfaAudit, createMfaGuard } from './mfaGuard.ts';
 
 export interface AuthConfig {
@@ -44,7 +45,7 @@ export function createAuth(config: AuthConfig) {
       expiresIn: 60 * 60 * 24 * SESSION_DAYS,
       updateAge: 60 * 60 * 24,
     },
-    rateLimit: { enabled: config.rateLimit, window: 60, max: 100 },
+    rateLimit: { enabled: config.rateLimit, window: 60, max: 100, customStorage: createAuthLimitStorage(config.db) },
     advanced: {
       ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
       useSecureCookies: config.secureCookies,
