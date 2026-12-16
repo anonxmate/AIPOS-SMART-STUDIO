@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build",
+    "build:vercel": "vite build && tsx scripts/build-vercel.ts",
     "start": "NODE_ENV=production tsx server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
@@ -30,6 +31,7 @@
     "@supabase/storage-js": "^2.120.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/three": "^0.187.0",
+    "@vercel/functions": "^4.0.1",
     "@vitejs/plugin-react": "^6.1.1",
     "better-auth": "^1.7.30",
     "dotenv": "^17.2.3",

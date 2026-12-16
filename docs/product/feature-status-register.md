@@ -24,6 +24,7 @@ Baseline: tag `prototype-baseline-v0` (commit `93a9e46`). Evidence: `docs/audit/
 | Platform | File storage on this machine | Tested | `server/storage/fileStorage.ts`. Malware scanning and checking a file's contents against its extension are not built |
 | Platform | Backup and restore | Tested | `npm run backup` makes an encrypted backup of the database, files and auth secret, and proves it by a test restore each time. Restore writes only into an empty database. `tests/api/backup-restore.test.ts`; CI restores one PostgreSQL 16 database into another. Rehearsed on a copy of the local data on 16 Dec 2026. Made by hand: no schedule yet |
 | Platform | File storage on Supabase | Implemented | Browsers send files straight to a private bucket through one-time links; the server reads each file back to measure and checksum it. Tested only against a stand-in (`tests/api/direct-upload.test.ts`). Not Tested on a real project until `npm run storage:check` passes there |
+| Platform | Vercel and Supabase deployment | Partially Implemented | The build, start-up and database protection are ready and tested without Vercel (`tests/api/vercel-build.test.ts`, `tests/api/database-safety.test.ts`). Never run on Vercel or Supabase. `docs/operations/test-deployment.md` |
 | Platform | Cloudflare R2, Neon, Redis | Planned | Required after testing on Vercel and Supabase (ADR 0008) |
 | Platform | Media pipeline (proxies, thumbnails, rendering) | Planned | — |
 | Platform | Cost ledger (reserve/settle/release) | Partially Implemented (Demo) | Reserve only, formula estimates |

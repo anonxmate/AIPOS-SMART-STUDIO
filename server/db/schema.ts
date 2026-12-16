@@ -2,6 +2,9 @@ import { sql } from 'drizzle-orm';
 import { boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 /*
+ * Every table has row-level security on and no policies, so only the role that owns the tables (the
+ * server's) can read them. Supabase can serve this schema through its own web API.
+ *
  * Identity tables. Shapes follow Better Auth 1.7 core schema exactly
  * (user, session, account, verification); do not rename fields.
  */
@@ -16,7 +19,7 @@ export const user = pgTable('user', {
   twoFactorEnabled: boolean('two_factor_enabled').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});
+}).enableRLS();
 
 export const session = pgTable(
   'session',
@@ -33,7 +36,7 @@ export const session = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
   },
   (t) => [index('session_user_id_idx').on(t.userId)]
-);
+).enableRLS();
 
 export const account = pgTable(
   'account',
@@ -55,7 +58,7 @@ export const account = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
   },
   (t) => [index('account_user_id_idx').on(t.userId)]
-);
+).enableRLS();
 
 export const verification = pgTable(
   'verification',
@@ -68,7 +71,7 @@ export const verification = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('verification_identifier_idx').on(t.identifier)]
-);
+).enableRLS();
 
 /** Two-factor secrets (Better Auth two-factor plugin schema). Secret and backup codes are encrypted. */
 export const twoFactor = pgTable(
@@ -85,7 +88,7 @@ export const twoFactor = pgTable(
     lockedUntil: timestamp('locked_until', { withTimezone: true }),
   },
   (t) => [index('two_factor_user_id_idx').on(t.userId), index('two_factor_secret_idx').on(t.secret)]
-);
+).enableRLS();
 
 /* Workspace, membership and project access (ADR 0002). */
 
@@ -97,7 +100,7 @@ export const workspace = pgTable('workspace', {
   /** Moves on when membership changes alter who can see what. */
   accessVersion: integer('access_version').notNull().default(0),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-});
+}).enableRLS();
 
 export const workspaceMember = pgTable(
   'workspace_member',
@@ -112,7 +115,7 @@ export const workspaceMember = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.workspaceId, t.userId] })]
-);
+).enableRLS();
 
 /**
  * Registry of projects for access control. Project content still lives in the
@@ -133,7 +136,7 @@ export const project = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('project_workspace_id_idx').on(t.workspaceId)]
-);
+).enableRLS();
 
 export const projectMember = pgTable(
   'project_member',
@@ -147,7 +150,7 @@ export const projectMember = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.projectId, t.userId] }), index('project_member_user_id_idx').on(t.userId)]
-);
+).enableRLS();
 
 /** Append-only audit log. UPDATE and DELETE are blocked by a trigger (migration 0001). */
 export const auditEvent = pgTable(
@@ -166,7 +169,7 @@ export const auditEvent = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('audit_event_workspace_created_idx').on(t.workspaceId, t.createdAt)]
-);
+).enableRLS();
 
 /**
  * One-time invitation links created by the Owner. Only a SHA-256 hash of the
@@ -197,7 +200,7 @@ export const invitation = pgTable(
       .on(t.workspaceId, t.email)
       .where(sql`${t.acceptedAt} is null and ${t.revokedAt} is null`),
   ]
-);
+).enableRLS();
 
 /**
  * Workspace content (projects' plans, scripts, clips, Brain items and so on), one row per record.
@@ -221,7 +224,7 @@ export const workspaceRecord = pgTable(
     primaryKey({ columns: [t.workspaceId, t.collection, t.id] }),
     index('workspace_record_project_idx').on(t.workspaceId, t.projectId),
   ]
-);
+).enableRLS();
 
 /** Requests counted per limit until `expires_at`, shared by every server. The key is a hash. */
 export const requestCount = pgTable(
@@ -232,7 +235,7 @@ export const requestCount = pgTable(
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   },
   (t) => [index('request_count_expires_at_idx').on(t.expiresAt)]
-);
+).enableRLS();
 
 export const authSchema = { user, session, account, verification, twoFactor };
 
@@ -249,4 +252,4 @@ export const mfaReenrolment = pgTable('mfa_reenrolment', {
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   failedAttempts: integer('failed_attempts').notNull().default(0),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-});
+}).enableRLS();

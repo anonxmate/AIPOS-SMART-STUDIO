@@ -10,6 +10,9 @@ coverage/
 # Local PGlite database and dev auth secret
 .data/
 
+# Vercel build and project link
+.vercel/
+
 # Playwright output
 test-results/
 playwright-report/

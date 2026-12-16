@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { sql } from 'drizzle-orm';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import * as schema from './schema.ts';
 
@@ -13,6 +14,38 @@ export interface DatabaseHandle {
 }
 
 const MIGRATIONS_FOLDER = path.resolve(import.meta.dirname, 'migrations');
+/** Any fixed number, the same on every server. */
+const MIGRATION_LOCK = 7_261_016;
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+/** node-postgres checks the server's certificate in each of these. */
+const VERIFIED_SSL_MODES = new Set(['require', 'verify-ca', 'verify-full']);
+
+/**
+ * Connection settings for PostgreSQL. Beyond this machine the connection must be encrypted and the
+ * server's certificate checked: passwords and accounts travel over it. Supabase signs with its own
+ * authority, so its certificate goes in DATABASE_CA_CERT; services with a public one need only
+ * `sslmode=require`.
+ */
+export function postgresConnection(location: string, env: NodeJS.ProcessEnv = process.env): { connectionString: string; ssl?: { ca: string } } {
+  if (!URL.canParse(location)) {
+    // Not quoted: the address holds the password.
+    throw new Error('DATABASE_URL is not a valid address. Special characters in the password must be percent-encoded.');
+  }
+  const url = new URL(location);
+  // node-postgres would connect to this one instead, whatever is checked below.
+  if (url.searchParams.has('host')) throw new Error('DATABASE_URL must name the server in the address, not as ?host=.');
+  if (LOCAL_HOSTS.has(url.hostname)) return { connectionString: location };
+  const ca = env.DATABASE_CA_CERT?.trim().replaceAll('\\n', '\n');
+  if (ca) {
+    // Settings in the address would replace the certificate given here.
+    for (const name of [...url.searchParams.keys()]) if (/ssl/i.test(name)) url.searchParams.delete(name);
+    return { connectionString: url.href, ssl: { ca } };
+  }
+  if (VERIFIED_SSL_MODES.has(url.searchParams.get('sslmode') ?? '') && !url.searchParams.has('uselibpqcompat')) {
+    return { connectionString: location };
+  }
+  throw new Error('The database connection would not be safely encrypted. Set DATABASE_CA_CERT, or add sslmode=require to DATABASE_URL.');
+}
 
 /**
  * A local PGlite folder is damaged if two processes use it at once. The lock file holds the process
@@ -55,14 +88,25 @@ function isRunning(pid: number): boolean {
  * - `memory://` → in-process PGlite with no files (tests).
  * - anything else is a folder path for an on-disk PGlite database (local development).
  */
-export async function openDatabase(location: string): Promise<DatabaseHandle> {
+export async function openDatabase(location: string, options: { maxConnections?: number } = {}): Promise<DatabaseHandle> {
   if (/^postgres(ql)?:\/\//.test(location)) {
     const { Pool } = await import('pg');
     const { drizzle } = await import('drizzle-orm/node-postgres');
     const { migrate } = await import('drizzle-orm/node-postgres/migrator');
-    const pool = new Pool({ connectionString: location, max: 10 });
+    const pool = new Pool({ ...postgresConnection(location), max: options.maxConnections ?? 10 });
+    // Without a listener, a connection lost while idle would stop the whole process.
+    pool.on('error', (err) => console.error('[database] an idle connection was lost:', err.message));
     const db = drizzle(pool, { schema });
-    await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+    try {
+      // Servers starting together take turns, or they would apply the same migration twice.
+      await db.transaction(async (tx) => {
+        await tx.execute(sql`select pg_advisory_xact_lock(${MIGRATION_LOCK})`);
+        await migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+      });
+    } catch (err) {
+      await pool.end();
+      throw err;
+    }
     return { db: db as unknown as AiposDatabase, kind: 'postgres', close: () => pool.end() };
   }
 

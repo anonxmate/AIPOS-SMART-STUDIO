@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { and, eq, lt, sql } from 'drizzle-orm';
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import { fromNodeHeaders } from 'better-auth/node';
+import { afterReply } from '../afterReply.ts';
 import type { AiposAuth } from './auth.ts';
 import type { AiposDatabase } from '../db/client.ts';
 import { mfaReenrolment, user } from '../db/schema.ts';
@@ -157,12 +158,8 @@ export function createReenrolmentGuard(auth: AiposAuth, db: AiposDatabase): Rout
     try {
       const userId = await sessionUserId(auth, req);
       if (!userId || !(await hasPendingReenrolment(db, userId))) return next();
-      res.on('finish', () => {
-        if (res.statusCode !== 200) return;
-        void completeReenrolment(db, userId).catch((err: unknown) => {
-          console.error('Could not clear the re-enrolment code:', err instanceof Error ? err.message : err);
-        });
-      });
+      // The status is 200 until a reply is written, so a caller who hangs up early must not count.
+      afterReply(res, () => (res.writableFinished && res.statusCode === 200 ? completeReenrolment(db, userId) : undefined));
       next();
     } catch (err) {
       next(err);
