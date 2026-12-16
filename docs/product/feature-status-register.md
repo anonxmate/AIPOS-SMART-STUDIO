@@ -35,3 +35,4 @@ Baseline: tag `prototype-baseline-v0` (commit `93a9e46`). Evidence: `docs/audit/
 | SITE / Campaign | Moments, spoiler ceiling, lifecycle, campaign items | Implemented (Demo) | No media, no export |
 | Providers | Google video, VideoGrid.ai, Kling, Hunyuan, Fish Audio, ElevenLabs, Maps | Unavailable (mock adapters) | ADR 0004 |
 | Publishing | External publishing | Planned | Always Owner-approved |
+| Brain / Content | Content & SEO studio, course ingestion and auto-learner from the old prototype (`14b61d8`) | Planned (parked) | Kept on branch `parked/brain-playbooks-content-seo`, not in this code. Built before sign-in and isolation: its routes and lists need access policy, validation, scoping, storage and tests, and its learning cycle and web fetching need to follow ADR decisions. Port by cherry-pick; git counts it as already merged |
