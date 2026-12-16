@@ -585,8 +585,9 @@ export function OperationsScreens({
                         <button
                           type="button"
                           onClick={() => onControlTask(t.id, 'retry')}
+                          disabled={t.status === 'blocked'}
                           title={`Bounded retry (${t.retries}/${t.maxRetries})`}
-                          className="inline-flex items-center gap-1 rounded border border-amber-300 px-2 py-1 text-[11px] text-amber-800 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300 dark:hover:bg-amber-950/30"
+                          className="inline-flex items-center gap-1 rounded border border-amber-300 px-2 py-1 text-[11px] text-amber-800 disabled:opacity-40 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300 dark:hover:bg-amber-950/30"
                         >
                           <RotateCcw className="h-3 w-3" />
                           <span>Retry</span>

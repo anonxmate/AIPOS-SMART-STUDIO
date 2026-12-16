@@ -1137,7 +1137,8 @@ export function ProjectWorkspace({
                         <button
                           type="button"
                           onClick={() => onControlTask(t.id, 'retry')}
-                          className="inline-flex items-center gap-1 rounded border border-amber-300 px-2 py-1 text-[11px] text-amber-800 dark:border-amber-800 dark:text-amber-300"
+                          disabled={t.status === 'blocked'}
+                          className="inline-flex items-center gap-1 rounded border border-amber-300 px-2 py-1 text-[11px] text-amber-800 disabled:opacity-40 dark:border-amber-800 dark:text-amber-300"
                         >
                           <RotateCcw className="h-3 w-3" />
                           <span>Retry</span>

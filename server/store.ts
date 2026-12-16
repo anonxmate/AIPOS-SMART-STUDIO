@@ -63,6 +63,8 @@ export function createFreshSeed(): WorkspaceSnapshot {
   return createInitialSeedData(isGeminiConfigured(), getConfiguredAiProviders());
 }
 
+const OVER_BUDGET = 'Over remaining project budget cap — Owner approval gate queued.';
+
 class AiposStore {
   /** Used outside requests (start-up); inside one, the request's own workspace is used. */
   private startupState: WorkspaceSnapshot;
@@ -189,7 +191,7 @@ class AiposStore {
       priority: 'normal',
       currentStage: input.division === 'clipping' ? 'Import authorised source' : 'Idea & Research',
       progressPct: 8,
-      budgetCapUsd: Math.max(50, Math.min(50000, input.budgetCapUsd)),
+      budgetCapUsd: input.budgetCapUsd,
       reservedUsd: 0,
       spentUsd: 0,
       owner: actorName(),
@@ -632,7 +634,9 @@ class AiposStore {
   public decideApproval(approvalId: string, decision: 'approved' | 'rejected' | 'pending'): ApprovalInboxItem | null {
     const item = this.state.approvals.find((a) => a.id === approvalId);
     if (!item) return null;
+    const previous = item.status;
     item.status = decision;
+    if (item.category === 'budget_threshold') this.applyBudgetDecision(item, previous);
 
     if (item.linkedEntityId && item.category === 'knowledge_promotion') {
       const prop = this.state.proposals.find((p) => p.id === item.linkedEntityId);
@@ -661,6 +665,30 @@ class AiposStore {
     );
 
     return item;
+  }
+
+  /** Adds the approved money to the project and reserves it, or takes it back, then updates the waiting task. */
+  private applyBudgetDecision(item: ApprovalInboxItem, previous: ApprovalInboxItem['status']) {
+    if (item.status === previous) return;
+    const project = this.state.projects.find((p) => p.id === item.linkedEntityId);
+    const change = (Number(item.status === 'approved') - Number(previous === 'approved')) * item.estimatedFinancialImpactUsd;
+    if (project && change !== 0) {
+      project.budgetCapUsd = Number((project.budgetCapUsd + change).toFixed(2));
+      project.reservedUsd = Number((project.reservedUsd + change).toFixed(2));
+    }
+    const task = this.state.tasks.find((t) => t.id === item.linkedTaskId);
+    if (!task) return;
+    if (item.status === 'approved') {
+      task.status = 'running';
+      task.blocker = undefined;
+    } else if (item.status === 'rejected') {
+      task.status = 'failed';
+      task.blocker = 'The additional budget was refused.';
+    } else {
+      task.status = 'awaiting_approval';
+      task.blocker = OVER_BUDGET;
+    }
+    task.updatedAt = new Date().toISOString();
   }
 
   public toggleProviderApproval(providerId: string, enabled: boolean) {
@@ -765,6 +793,16 @@ class AiposStore {
   ): { task?: WorkspaceSnapshot['tasks'][number]; error?: string } {
     const task = this.state.tasks.find((t) => t.id === taskId);
     if (!task) return { error: 'Task not found.' };
+    if (action !== 'cancel') {
+      const gate = this.state.approvals.find((a) => a.linkedTaskId === taskId);
+      if (gate && gate.status !== 'approved') {
+        return { error: 'This task needs its budget approved first, in Approvals.' };
+      }
+      const rightsState = this.state.projects.find((p) => p.id === task.projectId)?.rightsState;
+      if (task.status === 'blocked' || rightsState === 'Red') {
+        return { error: 'This task is held by a rights review. Clear it in Quality & Rights first.' };
+      }
+    }
 
     if (action === 'retry') {
       if (task.retries >= task.maxRetries) {
@@ -787,9 +825,6 @@ class AiposStore {
     } else if (action === 'pause') {
       task.status = 'queued';
     } else if (action === 'resume') {
-      if (task.status === 'blocked') {
-        return { error: 'Cannot resume a task blocked by a human rights/approval gate.' };
-      }
       task.status = 'running';
     } else if (action === 'cancel') {
       task.status = 'failed';
@@ -835,6 +870,11 @@ class AiposStore {
         if (project.status === 'blocked') {
           project.status = 'running';
           project.blockedReason = undefined;
+        }
+        for (const task of this.state.tasks) {
+          if (task.projectId !== project.id || task.status !== 'blocked') continue;
+          task.status = 'queued';
+          task.blocker = undefined;
         }
       }
     }
@@ -1102,18 +1142,21 @@ class AiposStore {
     return pkg;
   }
 
-  public triggerDirectorTakeover(scriptId: string): { scriptPackage?: ScriptPackage; error?: string } {
+  public triggerDirectorTakeover(scriptId: string): { scriptPackage?: ScriptPackage; error?: string; alreadyTakenOver?: boolean } {
     const pkg = this.state.scriptPackages.find((s) => s.id === scriptId);
     if (!pkg) return { error: 'Script package not found.' };
     const project = this.state.projects.find((p) => p.id === pkg.projectId);
     if (!project) return { error: 'Linked isolated project not found.' };
+    if (pkg.directorTakeover.takenOver) {
+      return { error: 'The Director has already taken over this script.', alreadyTakenOver: true };
+    }
 
     if (pkg.viralCheck.approvalStatus === 'not_evaluated') {
       pkg.viralCheck = evaluateScriptViralPotential(pkg);
     }
-    if (pkg.costEstimate.costApprovalStatus === 'not_estimated') {
-      pkg.costEstimate = buildCostEstimateForScript(pkg, project);
-    }
+    // Always costed again: other scripts may have used the project's money since the last estimate.
+    const appliedIds = pkg.costEstimate.savingSuggestions.filter((s) => s.applied).map((s) => s.id);
+    pkg.costEstimate = buildCostEstimateForScript(pkg, project, appliedIds);
 
     pkg.viralCheck.approvalStatus =
       pkg.viralCheck.approvalStatus === 'approved_finetuned' ? 'approved_finetuned' : 'approved_as_is';
@@ -1151,7 +1194,7 @@ class AiposStore {
         estimatedCostUsd: pkg.costEstimate.finalEstimatedCostUsd,
         assignee: `Autonomous Director (${pkg.vertical.toUpperCase()})`,
         updatedAt: now,
-        blocker: withinBudget ? undefined : 'Over remaining project budget cap — Owner approval gate queued.',
+        blocker: withinBudget ? undefined : OVER_BUDGET,
       },
       {
         id: voiceTaskId,
@@ -1184,6 +1227,7 @@ class AiposStore {
         estimatedFinancialImpactUsd: pkg.costEstimate.finalEstimatedCostUsd,
         status: 'pending',
         linkedEntityId: project.id,
+        linkedTaskId: storyboardTaskId,
       });
     }
 

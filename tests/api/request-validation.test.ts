@@ -108,7 +108,7 @@ describe('request validation', () => {
       .send({ title: 'Null Fields', division: 'clipping', vertical: 'universal-clipping', budgetCapUsd: null, summary: null });
 
     expect(res.status).toBe(201);
-    expect(res.body.project.budgetCapUsd).toBe(500);
+    expect(res.body.project.budgetCapUsd).toBe(0);
   });
 
   it('keeps the friendly message for a known field', async () => {

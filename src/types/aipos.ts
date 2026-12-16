@@ -390,6 +390,8 @@ export interface ApprovalInboxItem {
   estimatedFinancialImpactUsd: number;
   status: 'pending' | 'approved' | 'rejected';
   linkedEntityId?: string;
+  /** The task that waits for this decision. */
+  linkedTaskId?: string;
 }
 
 export interface NotificationItem {

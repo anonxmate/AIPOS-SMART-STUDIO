@@ -117,7 +117,7 @@ apiRouter.post('/projects', async (req, res, next) => {
     vertical,
     genreOrCategory: String(genreOrCategory || 'General').slice(0, 80),
     format: String(format || 'Standard').slice(0, 80),
-    budgetCapUsd: Number(budgetCapUsd) || 500,
+    budgetCapUsd: budgetCapUsd ?? 0,
     summary: String(summary || 'New isolated project workspace created in DEMO mode.').slice(0, 500),
   });
 
@@ -419,7 +419,7 @@ apiRouter.post('/production/scripts/:id/toggle-saving', (req, res) => {
 apiRouter.post('/production/scripts/:id/director-takeover', (req, res) => {
   const result = aiposStore.triggerDirectorTakeover(req.params.id);
   if (result.error || !result.scriptPackage) {
-    res.status(404).json({ error: result.error || 'Failed to execute Director takeover.' });
+    res.status(result.alreadyTakenOver ? 409 : 404).json({ error: result.error || 'Failed to execute Director takeover.' });
     return;
   }
   res.json({ scriptPackage: result.scriptPackage, workspace: scopedSnapshot() });
