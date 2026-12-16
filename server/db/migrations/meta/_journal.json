@@ -43,6 +43,13 @@
       "when": 1797405912291,
       "tag": "0005_vidogrid_provider_name",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797410323958,
+      "tag": "0006_workspace_versions",
+      "breakpoints": true
     }
   ]
 }

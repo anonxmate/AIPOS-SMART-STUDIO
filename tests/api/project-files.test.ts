@@ -126,6 +126,24 @@ describe('project files', () => {
     await vi.waitFor(() => expect(stored()).toEqual([]));
   });
 
+  it('keeps the file when the save went through but the database connection then failed', async () => {
+    const owner = await setUpOwner(ctx);
+    const { db } = ctx.database;
+    const transaction = db.transaction.bind(db);
+    vi.spyOn(db, 'transaction').mockImplementationOnce(async (...args) => {
+      await transaction(...args);
+      throw new Error('connection lost after commit');
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const res = await upload(owner, 'kept.txt');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const asset = (await owner.get('/api/collections/assets')).body.items.find((a: { name: string }) => a.name === 'kept.txt');
+
+    expect(res.status).toBe(500);
+    expect((await download(owner, asset.id)).body).toEqual(BYTES);
+  });
+
   it('limits how many uploads one person can run at once', async () => {
     const owner = await setUpOwner(ctx);
     let finish!: () => void;

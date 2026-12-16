@@ -23,12 +23,14 @@ Limits read from the official documentation on 15 December 2026.
 
 | Fact | Effect on AIPOS today |
 |---|---|
-| Vercel can run several copies of the server as demand grows | **Blocker.** The server keeps the workspace, the save queue and the workspace version in the memory of one process. With two copies, people would see old data and could overwrite each other's edits. The database has to become the shared truth first. |
+| Vercel can run several copies of the server as demand grows | **Blocker.** The server keeps the workspace, the save queue and the workspace version in the memory of one process. With two copies, people would see old data and could overwrite each other's edits. The database has to become the shared truth first. **Fixed 16 Dec 2026:** servers check a version in the database before each request, and a save is refused if another server saved first. |
 | A request body is limited to 4.5 MB by default | **Blocker for files.** Uploads now go through our server. On Vercel the browser must send files straight to Supabase Storage with a signed link. |
 | The server's disk does not keep files | Same fix: Supabase Storage behind the existing `FileStorage` interface. |
 | A function runs for at most 5 minutes on the Hobby plan | Rendering and other long jobs need a worker elsewhere (Stage 2). |
 | Supabase's pooled connection for serverless does not support prepared statements | A connection setting to check when connecting. |
 | Supabase Storage on the Free plan takes files up to 50 MB | Our 200 MB limit must drop to 50 MB there, or use the Pro plan. |
+
+When this version is first deployed over an older one, stop the old servers first: they do not move the version, so new servers would not notice their changes.
 
 Supabase provides PostgreSQL, so the schema, migrations and Better Auth stay. Supabase's own sign-in product is not needed.
 

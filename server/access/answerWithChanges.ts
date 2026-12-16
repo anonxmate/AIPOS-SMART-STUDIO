@@ -1,5 +1,7 @@
 import type { RequestHandler } from 'express';
 import type { WorkspaceSnapshot } from '../../src/types/aipos.ts';
+import { currentWorkspace } from '../persistence/requestWorkspace.ts';
+import type { WorkspacePersistence } from '../persistence/workspaceState.ts';
 import { scopedSnapshot } from './scopeSnapshot.ts';
 
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -19,21 +21,19 @@ function fingerprint(snapshot: WorkspaceSnapshot): Map<string, string> {
  * with `changes`: only the fields of the caller's scoped view that the write altered.
  *
  * `changes` is a diff against the server just before this write, not against what the
- * client holds, so every reply also carries `baseVersion` and `version` of a workspace
- * counter that every successful write (including membership changes) moves on. A client
- * merges `changes` only when it holds `baseVersion`; otherwise it reloads the full view.
- * When something else moved the counter while this write ran, `baseVersion` is -1, which
- * no client holds. Every /api reply sends the current version in X-AIPOS-Workspace-Version.
+ * client holds, so every reply also carries `baseVersion` and `version` of the workspace
+ * counter in the database that every successful write (including membership changes) moves
+ * on. A client merges `changes` only when it holds `baseVersion`; otherwise it reloads the
+ * full view. Every /api reply sends its version in X-AIPOS-Workspace-Version.
  *
- * Mounted after saveBeforeReply, which runs content writes one at a time, so "before"
- * cannot include another content write. Both views are scoped (ADR 0002), so changes never
+ * Mounted after saveBeforeReply, which gives each write its own copy of the newest workspace
+ * and refuses to save it if anyone else saved meanwhile, so `version` is always baseVersion + 1. Both views are scoped (ADR 0002), so changes never
  * carry more than /api/workspace would show the caller. Refusals pass through untouched.
  */
-export function createAnswerWithChanges(): RequestHandler {
-  let version = 0;
-
+export function createAnswerWithChanges(persistence: Pick<WorkspacePersistence, 'recordAccessChange'>): RequestHandler {
   return (req, res, next) => {
-    res.setHeader(WORKSPACE_VERSION_HEADER, String(version));
+    const baseVersion = currentWorkspace()?.version ?? 0;
+    res.setHeader(WORKSPACE_VERSION_HEADER, String(baseVersion));
     if (!WRITE_METHODS.has(req.method)) {
       next();
       return;
@@ -42,20 +42,24 @@ export function createAnswerWithChanges(): RequestHandler {
     if (ACCESS_ONLY_PREFIXES.some((p) => req.path.startsWith(p))) {
       const send = res.json.bind(res);
       res.json = (body: unknown) => {
-        if (res.statusCode < 400) res.setHeader(WORKSPACE_VERSION_HEADER, String(++version));
-        return send(body);
+        if (res.statusCode >= 400) return send(body);
+        persistence
+          .recordAccessChange()
+          .then((version) => res.setHeader(WORKSPACE_VERSION_HEADER, String(version)))
+          // The membership change itself is already saved; only the prompt to refresh is lost.
+          .catch((err: unknown) => console.error('[access] could not record the access change', err))
+          .finally(() => send(body));
+        return res;
       };
       next();
       return;
     }
 
-    const startVersion = version;
     const before = fingerprint(scopedSnapshot());
     const send = res.json.bind(res);
     res.json = (body: unknown) => {
       if (res.statusCode >= 400) return send(body);
-      const baseVersion = version === startVersion ? startVersion : -1;
-      version += 1;
+      const version = baseVersion + 1;
       res.setHeader(WORKSPACE_VERSION_HEADER, String(version));
       if (!body || typeof body !== 'object' || !('workspace' in body)) return send(body);
       const { workspace, ...rest } = body as { workspace: WorkspaceSnapshot } & Record<string, unknown>;

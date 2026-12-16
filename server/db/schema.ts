@@ -92,6 +92,10 @@ export const twoFactor = pgTable(
 export const workspace = pgTable('workspace', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
+  /** Moves on with every saved content change; how servers notice each other's saves. */
+  contentVersion: integer('content_version').notNull().default(0),
+  /** Moves on when membership changes alter who can see what. */
+  accessVersion: integer('access_version').notNull().default(0),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 

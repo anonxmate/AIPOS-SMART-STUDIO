@@ -1,27 +1,28 @@
 import type { RequestHandler } from 'express';
-import type { WorkspaceSnapshot } from '../../src/types/aipos.ts';
-import type { WorkspacePersistence } from './workspaceState.ts';
+import { currentWorkspace, runWithWorkspace } from './requestWorkspace.ts';
+import { WorkspaceConflictError, type WorkspacePersistence } from './workspaceState.ts';
 
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 /** Routes that never change workspace content (they write their own tables). */
 const NON_CONTENT_PREFIXES = ['/admin/'];
 
-export interface WorkspaceStateHolder {
-  rawState(): WorkspaceSnapshot;
-  replaceState(next: WorkspaceSnapshot): void;
+/** Gives every request the newest saved workspace, whichever server saved it. */
+export function bindWorkspace(persistence: Pick<WorkspacePersistence, 'current'>): RequestHandler {
+  return (_req, _res, next) => {
+    persistence.current().then(
+      (view) => runWithWorkspace({ ...view, audit: null }, () => next()),
+      (err: unknown) => next(err)
+    );
+  };
 }
 
 /**
- * Runs write requests one at a time and holds back each reply until its changes are saved.
- * One at a time means a failed save can be undone by reloading from the database without
- * discarding another request's change. If saving fails the caller gets a 500, not a success.
- * Reads are not held up.
+ * Runs write requests one at a time on this server and holds back each reply until its changes
+ * are saved. A write works on its own copy, so nobody sees a change before it is saved and a
+ * failed one leaves nothing to undo. If another server saved first the caller gets a 409, and if
+ * saving fails a 500, never a success. Reads are not held up.
  */
-export function saveBeforeReply(
-  persistence: WorkspacePersistence,
-  store: WorkspaceStateHolder,
-  reload: () => Promise<void>
-): RequestHandler {
+export function saveBeforeReply(persistence: Pick<WorkspacePersistence, 'current' | 'save'>): RequestHandler {
   let previous: Promise<void> = Promise.resolve();
 
   return (req, res, next) => {
@@ -36,34 +37,54 @@ export function saveBeforeReply(
     });
     const waitFor = previous;
     previous = previous.then(() => turn);
-    // A request that ends without a reply (client gone, crash) must not hold the queue.
-    // Once a save has started, only its end may release the turn, or a failed save could undo the next change.
+    // A request that ends without a reply (client gone, crash) must not hold the queue, nor give
+    // up its turn before that turn has come.
+    let started = false;
     let saving = false;
     res.once('close', () => {
-      if (!saving) release();
+      if (started && !saving) release();
     });
 
-    void waitFor.then(() => {
+    /** Resolves to false when the client left while waiting, so there is nobody to act for. */
+    const start = async (): Promise<boolean> => {
+      const workspace = currentWorkspace();
+      if (!workspace) throw new Error('saveBeforeReply needs bindWorkspace before it');
+      await waitFor;
+      if (res.closed) {
+        release();
+        return false;
+      }
+      started = true;
+      const latest = await persistence.current();
+      Object.assign(workspace, { ...latest, state: structuredClone(latest.state), audit: [] });
+
       const send = res.json.bind(res);
       res.json = (body: unknown) => {
         saving = true;
+        if (res.statusCode >= 500) {
+          release();
+          return send(body);
+        }
         persistence
-          .save(store.rawState())
-          .then(() => {
-            send(body);
-          })
-          .catch(async (err: unknown) => {
-            console.error('[persistence] could not save workspace change; reloading from database', err);
-            await reload().catch((reloadErr: unknown) => console.error('[persistence] reload failed', reloadErr));
-            if (!res.headersSent) {
-              res.status(500);
-              send({ error: 'The change could not be saved, so it was not applied. Try again.' });
+          .save(workspace, res.statusCode < 400)
+          .then(() => void send(body), (err: unknown) => {
+            if (err instanceof WorkspaceConflictError) {
+              res.status(409);
+              send({ error: 'Someone else saved a change at the same moment, so yours was not applied. Try again.' });
+              return;
             }
+            console.error('[persistence] could not save workspace change', err);
+            res.status(500);
+            send({ error: 'The change could not be saved, so it was not applied. Try again.' });
           })
-          .finally(() => release());
+          .finally(() => release())
+          .catch((err: unknown) => console.error('[persistence] could not send the reply', err));
         return res;
       };
-      next();
-    });
+      return true;
+    };
+    start().then((ready) => {
+      if (ready) next();
+    }, next);
   };
 }
