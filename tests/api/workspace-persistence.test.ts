@@ -17,6 +17,7 @@ async function restart(ctx: TestContext) {
     trustedOrigins: [TEST_ORIGIN],
     setupToken: 'test-setup-token',
     rateLimit: false,
+    filesDir: ctx.filesDir,
   });
   return signIn(built.app, OWNER.email, OWNER.password, ctx.ownerTotpUri);
 }

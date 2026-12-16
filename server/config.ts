@@ -7,6 +7,8 @@ export interface ServerConfig {
   isProduction: boolean;
   port: number;
   databaseLocation: string;
+  /** Folder for uploaded project files. */
+  filesDir: string;
   authSecret: string;
   baseURL: string;
   trustedOrigins: string[];
@@ -40,6 +42,14 @@ function resolveAuthSecret(env: NodeJS.ProcessEnv, isProduction: boolean): strin
   return secret;
 }
 
+function resolveFilesDir(env: NodeJS.ProcessEnv, isProduction: boolean): string {
+  const fromEnv = env.AIPOS_FILES_DIR?.trim();
+  if (!fromEnv && isProduction) {
+    throw new Error('AIPOS_FILES_DIR must be set in production, to a disk that survives restarts.');
+  }
+  return path.resolve(fromEnv || path.join('.data', 'files'));
+}
+
 export function loadServerConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const isProduction = env.NODE_ENV === 'production';
   const port = Number(env.PORT) || 3000;
@@ -65,6 +75,7 @@ export function loadServerConfig(env: NodeJS.ProcessEnv = process.env): ServerCo
     trustProxyHops,
     port,
     databaseLocation: resolveDatabaseLocation(env),
+    filesDir: resolveFilesDir(env, isProduction),
     authSecret: resolveAuthSecret(env, isProduction),
     baseURL,
     trustedOrigins: [...new Set([new URL(baseURL).origin, ...devOrigins, ...extraOrigins])],

@@ -32,7 +32,7 @@ function validate(schema: ZodType): RequestHandler {
   };
 }
 
-/** For routes that parse their own body with Zod in the handler (server/routes/admin.ts). */
+/** For routes that check their own body with Zod (server/routes/admin.ts, server/routes/files.ts). */
 const handlerValidates: RequestHandler = (_req, res, next) => {
   res.locals.validated = true;
   next();
@@ -47,6 +47,7 @@ v.post('/projects', validate(body.createProjectBody));
 v.patch('/projects/:id/control', validate(body.projectControlBody));
 v.patch('/projects/:id/ad-policy', validate(body.enabledBody));
 v.post('/projects/:id/sources', validate(body.documentarySourceBody));
+v.post('/projects/:id/assets', handlerValidates); // raw file; checked in server/routes/files.ts
 
 v.post('/production/scripts/suggest', validate(body.scriptSuggestBody));
 v.post('/production/scripts/generate', validate(body.scriptGenerateBody));

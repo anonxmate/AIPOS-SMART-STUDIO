@@ -80,10 +80,10 @@ const FEATURE_MATURITY_MATRIX: {
     capability: 'Durable Queue Workers (BullMQ/Cloud Tasks) & PostgreSQL Persistence',
     pillar: 'Infrastructure',
     status: 'Partially Implemented',
-    boundaryNote: 'Current Express store runs in-memory prototype persistence; DB migrations handed off for M1/M2.',
+    boundaryNote: 'Content, files, accounts and audit log are stored. Background workers, cloud file storage and tested backups are not built.',
   },
   {
-    capability: 'Video & Voice Provider Generation (Google Flow, VideoGrid, Kling, HunyuanVideo, Fish Audio, ElevenLabs)',
+    capability: 'Video & Voice Provider Generation (Google Flow, VidoGrid.ai, Kling, HunyuanVideo, Fish Audio, ElevenLabs)',
     pillar: 'Providers',
     status: 'Unavailable',
     boundaryNote: 'Kept behind mock sandbox adapter boundary until official commercial API keys and terms are verified.',

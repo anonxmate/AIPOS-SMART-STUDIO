@@ -1,8 +1,11 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import request from 'supertest';
 import { base32 } from '@better-auth/utils/base32';
 import { createOTP } from '@better-auth/utils/otp';
 import type { Express } from 'express';
-import { createApp, type AiposApp } from '../../server/app.ts';
+import { createApp, type AiposApp, type AppOptions } from '../../server/app.ts';
 import { openDatabase, type DatabaseHandle } from '../../server/db/client.ts';
 import { addProjectMember, DEFAULT_WORKSPACE_ID } from '../../server/access/directory.ts';
 import { createAccount } from '../../server/auth/accounts.ts';
@@ -13,13 +16,15 @@ export const OWNER = { name: 'Test Owner', email: 'owner@aipos.test', password: 
 
 export interface TestContext extends AiposApp {
   database: DatabaseHandle;
+  filesDir: string;
   /** Set by setUpOwner(): the Owner's authenticator, for signing in again. */
   ownerTotpUri?: string;
   close: () => Promise<void>;
 }
 
 /** Fresh app on an in-memory database. Nothing is shared between calls. */
-export async function createTestApp(): Promise<TestContext> {
+export async function createTestApp(overrides: Partial<AppOptions> = {}): Promise<TestContext> {
+  const filesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aipos-files-'));
   const database = await openDatabase('memory://');
   const built = await createApp({
     db: database.db,
@@ -29,8 +34,18 @@ export async function createTestApp(): Promise<TestContext> {
     trustedOrigins: [TEST_ORIGIN],
     setupToken: 'test-setup-token',
     rateLimit: false,
+    filesDir,
+    ...overrides,
   });
-  return { ...built, database, close: () => database.close() };
+  return {
+    ...built,
+    database,
+    filesDir,
+    close: async () => {
+      await database.close();
+      fs.rmSync(filesDir, { recursive: true, force: true });
+    },
+  };
 }
 
 /** Current 6-digit code for an authenticator secret taken from an otpauth:// URI. */

@@ -6,6 +6,8 @@ export default defineConfig({
     environment: 'node',
     restoreMocks: true,
     // API tests start an in-process Postgres (PGlite) and run migrations: ~3 s each, more under parallel load.
+    // Every file starting its own database at the same moment could time out the first setup.
+    maxWorkers: 4,
     testTimeout: 20_000,
     hookTimeout: 20_000,
     coverage: {

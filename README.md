@@ -62,7 +62,7 @@ The server listens on `http://0.0.0.0:3000`. Copy `.env.example` to `.env` for l
 | Full navigation shell, 30 views, `Cmd/Ctrl+K` palette & 15-tab Project Workspaces | **Implemented (Demo)** | Responsive desktop/tablet/mobile UI with light/dark studio themes and strict project namespace isolation. |
 | Script Kitchen (5 verticals, Viral stress-test, Costing & Director Takeover) | **Implemented (Demo)** | Full end-to-end stateful flow in server memory; optional live LLM routing via server secrets. |
 | SITE Trailer Engine, Anticipation Campaign Manager & Faceless Content Factory | **Implemented (Demo)** | Traced moment provenance, spoiler ceilings, 11-state lifecycle, genuine-BTS campaign gates, and 14-step faceless backlog. |
-| External Video/Voice/Map Providers (`Google Flow`, `VideoGrid.ai`, `Kling AI`, `HunyuanVideo.org`, `Fish Audio`, `ElevenLabs`, Maps) | **Unavailable / Mock Adapter** | Marked explicitly as preferred mock adapters until commercial APIs, rate limits, licences, and Owner approval are verified. |
+| External Video/Voice/Map Providers (`Google Flow`, `VidoGrid.ai`, `Kling AI`, `HunyuanVideo.org`, `Fish Audio`, `ElevenLabs`, Maps) | **Unavailable / Mock Adapter** | Marked explicitly as preferred mock adapters until commercial APIs, rate limits, licences, and Owner approval are verified. |
 | Sign-in, two-step sign-in, roles, project isolation, PostgreSQL storage and audit log | **Tested** | Details and test commands: `docs/product/feature-status-register.md`. |
 | Object Storage, Background Worker Queues & External Publishing | **Planned** | Build order: `docs/product/roadmap.md`. Do not treat this as production-ready or live-publishing capable. |
 

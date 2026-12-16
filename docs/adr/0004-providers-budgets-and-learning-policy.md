@@ -4,7 +4,7 @@
 
 ## Providers (D4, D5)
 
-- Owner preference order is kept exactly: video Google → VideoGrid.ai → Kling AI → HunyuanVideo → others; voice Fish Audio → ElevenLabs.
+- Owner preference order is kept exactly: video Google → VidoGrid.ai → Kling AI → HunyuanVideo → others; voice Fish Audio → ElevenLabs.
 - **Every video and voice provider stays a mock adapter** until the Product Owner supplies an account and confirms commercial terms, and an adapter passes its acceptance tests. Status per provider is tracked in `docs/providers/provider-registry.md`.
 - Google Flow has no public API (audit §13); the "Google video" adapter targets the official Gemini API / Vertex AI video model. Flow remains a manual path.
 - Learning services default to Google, to keep one vendor: Gemini embeddings, Gemini audio understanding for transcription, Document AI or Gemini for OCR. Each stays disabled until approved budgets exist.

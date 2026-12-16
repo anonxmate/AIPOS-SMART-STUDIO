@@ -24,6 +24,8 @@
 
 ## Open, for the Product Owner
 
+> Mostly settled the same day in ADR 0008. Only the tenant model and the pilot are still open.
+
 Do not guess these or build on them.
 
 - **Second video provider:** v3.0 writes "VidoGrid.ai"; earlier blueprints and the code write "VideoGrid.ai". The exact web address is needed before any account is created or connected. The code keeps the old name until then.

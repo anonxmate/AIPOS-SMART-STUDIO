@@ -1,6 +1,6 @@
 # ADR 0003 — Hosting on Google Cloud
 
-- **Status:** Accepted (Product Owner default D2, 10 Dec 2026). **Nothing is deployed until a separate release approval.**
+- **Status:** Accepted (Product Owner default D2, 10 Dec 2026). **Nothing is deployed until a separate release approval.** Changed for the test phase by ADR 0008: Vercel and Supabase first, Google Cloud later.
 
 ## Decision
 

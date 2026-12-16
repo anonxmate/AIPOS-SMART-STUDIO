@@ -1,5 +1,6 @@
 import type {
   AiScriptProviderId,
+  AssetRecord,
   CampaignItem,
   ClipCandidateStatus,
   DocumentarySourceRecord,
@@ -399,6 +400,15 @@ export const aiposApi = {
         body: JSON.stringify({ nextStep }),
       }
     ),
+  /** Sends the file itself as the body; a file with the same name becomes the next version. */
+  uploadProjectFile: (projectId: string, file: File) =>
+    request<{ asset: AssetRecord } & WriteReply>(`/api/projects/${encodeURIComponent(projectId)}/assets`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream', 'X-AIPOS-File-Name': encodeURIComponent(file.name) },
+      body: file,
+    }),
+  projectFileUrl: (projectId: string, assetId: string) =>
+    `/api/projects/${encodeURIComponent(projectId)}/assets/${encodeURIComponent(assetId)}/file`,
   addDocumentarySource: (
     projectId: string,
     payload: {
