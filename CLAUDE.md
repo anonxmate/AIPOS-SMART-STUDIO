@@ -4,7 +4,7 @@ This repository contains the initial navigable full-stack prototype of **AIPOS S
 
 ## Operating Rules for Engineering Sessions
 
-1. **Read First**: Inspect `README.md`, `docs/MASTER_BUILD_PROMPT.md`, `src/types/aipos.ts`, `server.ts`, and `server/routes/api.ts` before modifying code.
+1. **Read First**: Blueprint v3.0 (`docs/specs/`, adopted by `docs/adr/0007-adopt-blueprint-v3.md`) is the master reference and wins over v1.x. Inspect `README.md`, `docs/product/roadmap.md`, `src/types/aipos.ts`, `server.ts`, and `server/routes/api.ts` before modifying code.
 2. **Non-Negotiable Boundaries**:
    - Never expose API keys or secrets in client bundles or logs. Keep `GEMINI_API_KEY` strictly on the server.
    - Maintain one authoritative data model and project isolation (`iso://<division>/<project>`).
@@ -13,9 +13,10 @@ This repository contains the initial navigable full-stack prototype of **AIPOS S
    - Preserve explicit human approval gates for spend beyond limits, provider enablement, rights-risk acceptance, global Brain policy promotion, irreversible deletion, and external publishing.
 3. **Current State**:
    - Runtime: React 19 + Vite + Tailwind CSS v4 + Express (`tsx server.ts` on port `3000`).
-   - Persistence: Server-side in-memory DEMO store (`server/store.ts`) hydrated from `server/seedData.ts`.
-   - M0 audit complete and approved: `docs/audit/2026-12-10-engineering-audit-and-roadmap.md`. Decisions: `docs/adr/`. Status: `docs/product/feature-status-register.md`.
-   - Active milestone: **M1 Secure Foundation** on branch `m1/secure-foundation`. Baseline tag: `prototype-baseline-v0`.
+   - Persistence: PostgreSQL (PGlite locally), table `workspace_record`, loaded into `server/store.ts` and saved before each write is answered. First start seeds DEMO data from `server/seedData.ts`.
+   - M0 audit complete and approved: `docs/audit/2026-12-10-engineering-audit-and-roadmap.md`, updated for v3.0 in `docs/audit/2026-12-15-blueprint-v3-audit-update.md`. Decisions: `docs/adr/`. Status: `docs/product/feature-status-register.md`.
+   - Active stage: **v3.0 Stage 1, Secure platform foundation** (`docs/product/roadmap.md`). M1 is its first part, on branch `m1/secure-foundation`.
+   - Open Owner decisions, never to be guessed: Divisions 03 and 26, Music Entertainment numbering, tenant model, the second video provider's exact name. Divisions 24, 25 and 27 are not to be built. Baseline tag: `prototype-baseline-v0`.
 
 ## Engineering Rules (Blueprint v1.2 §21)
 

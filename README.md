@@ -63,9 +63,13 @@ The server listens on `http://0.0.0.0:3000`. Copy `.env.example` to `.env` for l
 | Script Kitchen (5 verticals, Viral stress-test, Costing & Director Takeover) | **Implemented (Demo)** | Full end-to-end stateful flow in server memory; optional live LLM routing via server secrets. |
 | SITE Trailer Engine, Anticipation Campaign Manager & Faceless Content Factory | **Implemented (Demo)** | Traced moment provenance, spoiler ceilings, 11-state lifecycle, genuine-BTS campaign gates, and 14-step faceless backlog. |
 | External Video/Voice/Map Providers (`Google Flow`, `VideoGrid.ai`, `Kling AI`, `HunyuanVideo.org`, `Fish Audio`, `ElevenLabs`, Maps) | **Unavailable / Mock Adapter** | Marked explicitly as preferred mock adapters until commercial APIs, rate limits, licences, and Owner approval are verified. |
-| Durable DB, Object Storage, Background Worker Queues, Auth/MFA & External Publishing | **Planned** | Handed off for Claude Code engineering milestones M1–M8. Do not treat this prototype as production-ready or live-publishing capable. |
+| Sign-in, two-step sign-in, roles, project isolation, PostgreSQL storage and audit log | **Tested** | Details and test commands: `docs/product/feature-status-register.md`. |
+| Object Storage, Background Worker Queues & External Publishing | **Planned** | Build order: `docs/product/roadmap.md`. Do not treat this as production-ready or live-publishing capable. |
 
 ### Production Contracts Needed for Engineering Handoff (M1–M8)
+
+> History. The current reference is blueprint v3.0 (`docs/adr/0007-adopt-blueprint-v3.md`).
+
 1. **Auth & RBAC Middleware**: Server-verified sessions, MFA for privileged roles, and enforcement of the 7-role approval boundary matrix.
 2. **PostgreSQL Schema & Migrations**: Durable tables replacing `server/store.ts` memory state (`ProductionProject`, `TrailerCutPackage`, `CampaignItem`, `FacelessTopic`, `DocumentarySourceRecord`, `CostLedger`, `RightsRecord`, `Approval`, append-only `AuditEvent`).
 3. **Object Storage & Signed URLs**: Private bucket isolation (`iso://<division>/<project>`) preserving immutable masters.

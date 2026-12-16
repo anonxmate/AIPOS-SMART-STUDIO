@@ -504,6 +504,8 @@ Clipping, trailer/campaign, faceless and documentary-source tables follow bluepr
 
 ## 24. Recommended implementation roadmap
 
+> Replaced on 15 December 2026 by `docs/product/roadmap.md` (ADR 0007). Kept as history.
+
 Principles: small approved vertical slices; existing screens keep working at every step; mocks stay mocks until verified; every milestone ends with test evidence and owner sign-off. Learning milestones (L-) are interleaved, not deferred.
 
 ### M0 — Discovery & design (this document) ✅ pending approval
