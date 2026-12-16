@@ -2,13 +2,15 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { resolveDatabaseLocation } from './db/client.ts';
+import { LocalFileStorage, type FileStorage } from './storage/fileStorage.ts';
+import { SupabaseFileStorage } from './storage/supabaseStorage.ts';
 
 export interface ServerConfig {
   isProduction: boolean;
   port: number;
   databaseLocation: string;
-  /** Folder for uploaded project files. */
-  filesDir: string;
+  storage: FileStorage;
+  maxUploadBytes: number;
   authSecret: string;
   baseURL: string;
   trustedOrigins: string[];
@@ -42,12 +44,26 @@ function resolveAuthSecret(env: NodeJS.ProcessEnv, isProduction: boolean): strin
   return secret;
 }
 
-function resolveFilesDir(env: NodeJS.ProcessEnv, isProduction: boolean): string {
-  const fromEnv = env.AIPOS_FILES_DIR?.trim();
-  if (!fromEnv && isProduction) {
-    throw new Error('AIPOS_FILES_DIR must be set in production, to a disk that survives restarts.');
+/** Supabase Storage when SUPABASE_URL is set, otherwise a folder on this machine. */
+export function resolveStorage(env: NodeJS.ProcessEnv, isProduction: boolean): FileStorage {
+  const supabaseUrl = env.SUPABASE_URL?.trim();
+  if (supabaseUrl) {
+    const secretKey = env.SUPABASE_SECRET_KEY?.trim();
+    if (!secretKey) throw new Error('SUPABASE_SECRET_KEY must be set when SUPABASE_URL is.');
+    return new SupabaseFileStorage(supabaseUrl, secretKey, env.SUPABASE_FILES_BUCKET?.trim() || 'aipos-files');
   }
-  return path.resolve(fromEnv || path.join('.data', 'files'));
+  const dir = env.AIPOS_FILES_DIR?.trim();
+  if (!dir && isProduction) {
+    throw new Error('Production needs SUPABASE_URL, or AIPOS_FILES_DIR on a disk that survives restarts.');
+  }
+  return new LocalFileStorage(path.resolve(dir || path.join('.data', 'files')));
+}
+
+export function resolveMaxUploadBytes(env: NodeJS.ProcessEnv, storage: FileStorage): number {
+  // Supabase's free plan takes files up to 50 MB.
+  const megabytes = Number(env.AIPOS_MAX_UPLOAD_MB || (storage.kind === 'direct' ? 50 : 200));
+  if (!(megabytes > 0)) throw new Error('AIPOS_MAX_UPLOAD_MB must be a number above 0.');
+  return megabytes * 1024 * 1024;
 }
 
 export function loadServerConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
@@ -70,12 +86,14 @@ export function loadServerConfig(env: NodeJS.ProcessEnv = process.env): ServerCo
     throw new Error('TRUST_PROXY_HOPS must be an integer from 0 to 5.');
   }
 
+  const storage = resolveStorage(env, isProduction);
   return {
     isProduction,
     trustProxyHops,
     port,
     databaseLocation: resolveDatabaseLocation(env),
-    filesDir: resolveFilesDir(env, isProduction),
+    storage,
+    maxUploadBytes: resolveMaxUploadBytes(env, storage),
     authSecret: resolveAuthSecret(env, isProduction),
     baseURL,
     trustedOrigins: [...new Set([new URL(baseURL).origin, ...devOrigins, ...extraOrigins])],

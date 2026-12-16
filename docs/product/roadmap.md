@@ -23,11 +23,15 @@ Follows blueprint v3.0 §34 (ADR 0007) and replaces the M/L order in §24 of the
 1. ~~Merge M1~~ Done 15 Dec 2026.
 2. ~~Project file upload behind a storage interface, on local disk.~~ Done 15 Dec 2026.
 3. Backup and tested restore, covering the database and files. Includes removing stored files that no record lists.
-4. ~~Make the database the shared truth, so more than one copy of the server can run safely.~~ Built on `stage1/shared-state`. Before a public deployment, sign-in and upload limits must also be counted across servers; today each server counts its own.
-5. Supabase Storage with direct browser uploads.
+4. ~~Make the database the shared truth, so more than one copy of the server can run safely.~~ Done 16 Dec 2026. Before a public deployment, sign-in and upload limits must also be counted across servers; today each server counts its own.
+5. ~~Supabase Storage with direct browser uploads.~~ Built on `stage1/supabase-storage`. Needs `npm run storage:check` on a real project before it counts as working.
 6. Test deployment on Vercel and Supabase, with development and test kept apart. Accounts and deployment need a separate approval.
 
 The tenant decision (ADR 0008) is needed before Stage 1 closes.
+
+## Required after testing
+
+Cloudflare R2 for files, Neon for the database, Redis for shared limits and possibly jobs (ADR 0008). Redis, or another shared counter, is needed before any public deployment.
 
 ## How the old milestones map
 

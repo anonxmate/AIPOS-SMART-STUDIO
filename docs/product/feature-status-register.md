@@ -20,7 +20,9 @@ Baseline: tag `prototype-baseline-v0` (commit `93a9e46`). Evidence: `docs/audit/
 | Platform | 3D stage loaded on demand | Implemented | Three.js and the stage load only on the Command Centre: first load 213 KB gzipped instead of 368 KB. Checked with `vite build` |
 | Platform | Durable jobs, workers, scheduler | Planned | — |
 | Platform | Project file upload and download | Tested | Assets tab. 21 file types, 200 MB per file, 20 GB per project, 3 uploads at once per person. Size and SHA-256 recorded, same name adds a version, nothing is overwritten, project isolation enforced, downloads never open inside the app. `tests/api/project-files.test.ts` and a browser test |
-| Platform | File storage | Partially Implemented | Local disk behind a storage interface (`server/storage/fileStorage.ts`). Cloud storage, malware scanning and checking a file's contents against its extension are not built |
+| Platform | File storage on this machine | Tested | `server/storage/fileStorage.ts`. Malware scanning and checking a file's contents against its extension are not built |
+| Platform | File storage on Supabase | Implemented | Browsers send files straight to a private bucket through one-time links; the server reads each file back to measure and checksum it. Tested only against a stand-in (`tests/api/direct-upload.test.ts`). Not Tested on a real project until `npm run storage:check` passes there |
+| Platform | Cloudflare R2, Neon, Redis | Planned | Required after testing on Vercel and Supabase (ADR 0008) |
 | Platform | Media pipeline (proxies, thumbnails, rendering) | Planned | — |
 | Platform | Cost ledger (reserve/settle/release) | Partially Implemented (Demo) | Reserve only, formula estimates |
 | Scripting | AI script package generation (Gemini/Anthropic/OpenAI/custom) | Tested (Gemini path, mocked) | `tests/scripting/golden-fixtures.test.ts`; Anthropic/OpenAI paths untested |

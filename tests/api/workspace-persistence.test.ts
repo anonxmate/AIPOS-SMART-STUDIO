@@ -1,5 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LocalFileStorage } from '../../server/storage/fileStorage.ts';
 import { createApp } from '../../server/app.ts';
 import { workspaceRecord } from '../../server/db/schema.ts';
 import { aiposStore, createFreshSeed } from '../../server/store.ts';
@@ -17,7 +18,7 @@ async function restart(ctx: TestContext) {
     trustedOrigins: [TEST_ORIGIN],
     setupToken: 'test-setup-token',
     rateLimit: false,
-    filesDir: ctx.filesDir,
+    storage: new LocalFileStorage(ctx.filesDir),
   });
   return signIn(built.app, OWNER.email, OWNER.password, ctx.ownerTotpUri);
 }

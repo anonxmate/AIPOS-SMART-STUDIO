@@ -10,20 +10,38 @@ export interface StoredFile {
   sha256: string;
 }
 
-/** Where project files live. Cloud Storage (ADR 0003) becomes a second implementation. */
-export interface FileStorage {
+/** Storage whose bytes pass through this server. */
+export interface ServerFileStorage {
+  readonly kind: 'local';
   /** Stores a stream under a new key; rejects with FileTooLargeError past maxBytes. Keeps nothing on failure. */
   receive(source: Readable, maxBytes: number): Promise<StoredFile>;
   open(key: string): Readable;
   remove(key: string): Promise<void>;
 }
 
+/** Storage that browsers reach through short-lived links. */
+export interface DirectFileStorage {
+  readonly kind: 'direct';
+  /** Where browsers connect to, for the content security policy. */
+  readonly browserOrigin: string;
+  /** A link that can store one file under `key`, once. */
+  createUploadUrl(key: string): Promise<string>;
+  /** Reads the stored file to measure it. Null when it is not there; FileTooLargeError past maxBytes. */
+  inspect(key: string, maxBytes: number): Promise<StoredFile | null>;
+  createDownloadUrl(key: string, fileName: string): Promise<string>;
+  remove(key: string): Promise<void>;
+}
+
+export type FileStorage = ServerFileStorage | DirectFileStorage;
+
 export class FileTooLargeError extends Error {}
 
 const KEY = /^[0-9a-f-]{36}$/;
 
 /** Files on local disk. Names are random, so a file is never overwritten and user input never forms a path. */
-export class LocalFileStorage implements FileStorage {
+export class LocalFileStorage implements ServerFileStorage {
+  readonly kind = 'local';
+
   constructor(private readonly dir: string) {}
 
   private pathOf(key: string): string {

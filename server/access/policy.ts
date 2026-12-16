@@ -103,6 +103,8 @@ policyRouter.patch('/projects/:id/control', guard(write(param)));
 policyRouter.patch('/projects/:id/ad-policy', guard(write(param)));
 policyRouter.post('/projects/:id/sources', guard(write(param)));
 policyRouter.post('/projects/:id/assets', guard(write(param)));
+policyRouter.post('/projects/:id/assets/uploads', guard(write(param)));
+policyRouter.post('/projects/:id/assets/complete', guard(write(param)));
 policyRouter.get('/projects/:id/assets/:assetId/file', guard({ project: param }));
 
 policyRouter.post('/production/scripts/suggest', guard(write()));

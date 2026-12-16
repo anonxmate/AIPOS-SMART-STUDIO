@@ -33,7 +33,7 @@ export function FileUpload({ onUpload }: { onUpload: (file: File) => Promise<voi
       <span role="status" className="text-[#52525B] dark:text-[#A1A1AA]">
         {uploadingName
           ? `Uploading ${uploadingName}…`
-          : 'Video, audio, image, subtitle, script or document, up to 200 MB. The same name adds a new version.'}
+          : 'Video, audio, image, subtitle, script or document. The same name adds a new version.'}
       </span>
     </div>
   );

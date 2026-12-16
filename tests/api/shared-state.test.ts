@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LocalFileStorage } from '../../server/storage/fileStorage.ts';
 import { createApp, type AiposApp } from '../../server/app.ts';
 import { createTestApp, OWNER, setUpOwner, signIn, TEST_ORIGIN, type TestContext } from '../helpers/testApp.ts';
 
@@ -20,7 +21,7 @@ describe('two servers sharing one database', () => {
       baseURL: TEST_ORIGIN,
       trustedOrigins: [TEST_ORIGIN],
       rateLimit: false,
-      filesDir: ctx.filesDir,
+      storage: new LocalFileStorage(ctx.filesDir),
     });
     onB = await signIn(serverB.app, OWNER.email, OWNER.password, ctx.ownerTotpUri);
   });
