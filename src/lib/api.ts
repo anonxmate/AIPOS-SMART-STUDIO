@@ -1,16 +1,11 @@
 import type {
   AiScriptProviderId,
-  AutoLearnerConfig,
   CampaignItem,
   ClipCandidateStatus,
-  ContentDistributionPackage,
   DocumentarySourceRecord,
   FacelessTopicItem,
   FacelessWorkflowStep,
   KnowledgeLibraryItem,
-  LearningCourse,
-  LearningCourseSourceType,
-  PracticeRunRecord,
   ProductionVertical,
   ProjectDivision,
   ProjectStatus,
@@ -19,10 +14,13 @@ import type {
   ScriptLengthCategory,
   TrailerLifecycleState,
   TrailerSpoilerCeiling,
+  ProjectRecords,
+  ProjectSummary,
   WorkspaceSnapshot,
 } from '../types/aipos';
+import { MFA_REQUIRED_EVENT, SESSION_EXPIRED_EVENT } from './authClient';
 
-async function request<T>(url: string, options?: RequestInit): Promise<T> {
+async function send<T>(url: string, options?: RequestInit): Promise<{ data: T; version: number | null }> {
   const res = await fetch(url, {
     headers: {
       'Content-Type': 'application/json',
@@ -31,15 +29,69 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
   });
 
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401) {
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+  }
+  if (res.status === 403 && (data as { code?: string }).code === 'MFA_SETUP_REQUIRED') {
+    window.dispatchEvent(new Event(MFA_REQUIRED_EVENT));
+  }
   if (!res.ok) {
     throw new Error((data && data.error) || `Request failed with status ${res.status}`);
   }
-  return data as T;
+  const header = res.headers.get(WORKSPACE_VERSION_HEADER);
+  return { data: data as T, version: header === null ? null : Number(header) };
 }
 
+export async function request<T>(url: string, options?: RequestInit): Promise<T> {
+  return (await send<T>(url, options)).data;
+}
+
+const WORKSPACE_VERSION_HEADER = 'X-AIPOS-Workspace-Version';
+
+/** A full workspace view and the version it was read at. */
+export interface VersionedWorkspace {
+  snapshot: WorkspaceSnapshot;
+  version: number;
+}
+
+async function versionedWorkspace(url: string, options?: RequestInit): Promise<VersionedWorkspace> {
+  const { data, version } = await send<WorkspaceSnapshot>(url, options);
+  if (version === null) throw new Error('The server did not say which workspace version this is.');
+  return { snapshot: data, version };
+}
+
+/**
+ * Every write answers with `changes`: only the parts of the caller's workspace view that the
+ * write altered (server/access/answerWithChanges.ts). Merge them over the current view.
+ */
+export type WorkspaceChanges = Partial<WorkspaceSnapshot>;
+
+/** What every write answers: its changes, and the workspace version before and after. */
+export interface WriteReply {
+  changes: WorkspaceChanges;
+  /** The version the changes apply to; -1 when another change happened meanwhile. */
+  baseVersion: number;
+  version: number;
+}
+
+/** Names of the workspace lists that GET /api/collections/:name serves. */
+export type CollectionName = {
+  [K in keyof WorkspaceSnapshot]: WorkspaceSnapshot[K] extends readonly unknown[] ? K : never;
+}[keyof WorkspaceSnapshot];
+
 export const aiposApi = {
-  fetchWorkspace: () => request<WorkspaceSnapshot>('/api/workspace'),
-  resetWorkspace: () => request<WorkspaceSnapshot>('/api/workspace/reset', { method: 'POST' }),
+  fetchWorkspace: () => versionedWorkspace('/api/workspace'),
+  /** One list, scoped to what the user may see; with projectId, only that project's records. */
+  fetchCollection: <K extends CollectionName>(name: K, projectId?: string) =>
+    request<{ name: K; items: WorkspaceSnapshot[K] }>(
+      `/api/collections/${encodeURIComponent(name)}${projectId ? `?projectId=${encodeURIComponent(projectId)}` : ''}`
+    ),
+  /** Several whole lists in one request, scoped to what the user may see. */
+  fetchCollections: <K extends CollectionName>(names: readonly K[]) =>
+    request<{ lists: Pick<WorkspaceSnapshot, K> }>(`/api/collections?names=${names.map(encodeURIComponent).join(',')}`),
+  /** One project and only its own records (404 when missing or not the caller's). */
+  fetchProject: (projectId: string) => request<ProjectRecords>(`/api/projects/${encodeURIComponent(projectId)}`),
+  resetWorkspace: () => versionedWorkspace('/api/workspace/reset', { method: 'POST' }),
   createProject: (payload: {
     title: string;
     division: ProjectDivision;
@@ -48,17 +100,17 @@ export const aiposApi = {
     format: string;
     budgetCapUsd: number;
     summary: string;
-  }) => request<{ project: unknown; workspace: WorkspaceSnapshot }>('/api/projects', {
+  }) => request<{ project: ProjectSummary} & WriteReply>('/api/projects', {
     method: 'POST',
     body: JSON.stringify(payload),
   }),
   controlProject: (projectId: string, payload: { status?: ProjectStatus; priority?: 'high' | 'normal' | 'low' }) =>
-    request<{ project: unknown; workspace: WorkspaceSnapshot }>(`/api/projects/${encodeURIComponent(projectId)}/control`, {
+    request<{ project: unknown} & WriteReply>(`/api/projects/${encodeURIComponent(projectId)}/control`, {
       method: 'PATCH',
       body: JSON.stringify(payload),
     }),
   toggleProjectAdPolicy: (projectId: string, enabled: boolean) =>
-    request<{ project: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ project: unknown} & WriteReply>(
       `/api/projects/${encodeURIComponent(projectId)}/ad-policy`,
       {
         method: 'PATCH',
@@ -72,12 +124,12 @@ export const aiposApi = {
     content: string;
     mode: 'demo' | 'gemini';
   }) =>
-    request<{ submission: unknown; proposal: unknown; workspace: WorkspaceSnapshot }>('/api/brain/feed', {
+    request<{ submission: unknown; proposal: unknown} & WriteReply>('/api/brain/feed', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
   decideProposal: (proposalId: string, decision: ProposalStatus, note?: string) =>
-    request<{ proposal: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ proposal: unknown} & WriteReply>(
       `/api/brain/proposals/${encodeURIComponent(proposalId)}/decision`,
       {
         method: 'POST',
@@ -93,7 +145,7 @@ export const aiposApi = {
       targetProjectIds?: string[];
     }
   ) =>
-    request<{ updated: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ updated: unknown} & WriteReply>(
       `/api/brain/distribution/${encodeURIComponent(id)}`,
       {
         method: 'PUT',
@@ -105,7 +157,7 @@ export const aiposApi = {
     status: KnowledgeLibraryItem['status'],
     reason?: string
   ) =>
-    request<{ item: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ item: unknown} & WriteReply>(
       `/api/brain/library/${encodeURIComponent(id)}/status`,
       {
         method: 'POST',
@@ -113,7 +165,7 @@ export const aiposApi = {
       }
     ),
   promoteDiscoveryFinding: (id: string) =>
-    request<{ proposal: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ proposal: unknown} & WriteReply>(
       `/api/brain/discovery/${encodeURIComponent(id)}/promote`,
       { method: 'POST' }
     ),
@@ -124,7 +176,7 @@ export const aiposApi = {
     objective: string;
     evaluationMetrics: string[];
   }) =>
-    request<{ plan: unknown; workspace: WorkspaceSnapshot }>('/api/brain/skills', {
+    request<{ plan: unknown} & WriteReply>('/api/brain/skills', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
@@ -135,7 +187,7 @@ export const aiposApi = {
     transcriptText: string;
     mode: 'demo' | 'gemini';
   }) =>
-    request<{ candidate: unknown; workspace: WorkspaceSnapshot }>('/api/clipping/analyze', {
+    request<{ candidate: unknown} & WriteReply>('/api/clipping/analyze', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
@@ -143,7 +195,7 @@ export const aiposApi = {
     candidateId: string,
     payload: { status: ClipCandidateStatus; selectedHookId?: string; reviewerNote?: string }
   ) =>
-    request<{ candidate: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ candidate: unknown} & WriteReply>(
       `/api/clipping/candidates/${encodeURIComponent(candidateId)}/decision`,
       {
         method: 'POST',
@@ -151,7 +203,7 @@ export const aiposApi = {
       }
     ),
   controlTask: (taskId: string, action: 'pause' | 'resume' | 'retry' | 'cancel') =>
-    request<{ task: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ task: unknown} & WriteReply>(
       `/api/tasks/${encodeURIComponent(taskId)}/control`,
       {
         method: 'POST',
@@ -162,7 +214,7 @@ export const aiposApi = {
     rightsId: string,
     payload: { riskState: RightsRiskState; publicationHeld: boolean; notes: string }
   ) =>
-    request<{ rightsRecord: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ rightsRecord: unknown} & WriteReply>(
       `/api/rights/${encodeURIComponent(rightsId)}/decision`,
       {
         method: 'POST',
@@ -170,7 +222,7 @@ export const aiposApi = {
       }
     ),
   decideApproval: (approvalId: string, decision: 'approved' | 'rejected' | 'pending') =>
-    request<{ approval: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ approval: unknown} & WriteReply>(
       `/api/approvals/${encodeURIComponent(approvalId)}/decision`,
       {
         method: 'POST',
@@ -178,7 +230,7 @@ export const aiposApi = {
       }
     ),
   toggleProvider: (providerId: string, enabled: boolean) =>
-    request<{ provider: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ provider: unknown} & WriteReply>(
       `/api/providers/${encodeURIComponent(providerId)}/toggle`,
       {
         method: 'POST',
@@ -186,7 +238,7 @@ export const aiposApi = {
       }
     ),
   markNotificationRead: (id: string) =>
-    request<{ ok: boolean; workspace: WorkspaceSnapshot }>(
+    request<{ ok: boolean} & WriteReply>(
       `/api/notifications/${encodeURIComponent(id)}/read`,
       { method: 'POST' }
     ),
@@ -218,7 +270,7 @@ export const aiposApi = {
     providerId: AiScriptProviderId;
     mode?: 'demo' | 'gemini';
   }) =>
-    request<{ scriptPackage: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ scriptPackage: unknown} & WriteReply>(
       '/api/production/scripts/generate',
       {
         method: 'POST',
@@ -226,7 +278,7 @@ export const aiposApi = {
       }
     ),
   evaluateScript: (scriptId: string) =>
-    request<{ scriptPackage: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ scriptPackage: unknown} & WriteReply>(
       `/api/production/scripts/${encodeURIComponent(scriptId)}/evaluate`,
       { method: 'POST' }
     ),
@@ -234,7 +286,7 @@ export const aiposApi = {
     scriptId: string,
     payload: { acceptedSuggestionIds: string[]; customNote: string; approveAsIs: boolean }
   ) =>
-    request<{ scriptPackage: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ scriptPackage: unknown} & WriteReply>(
       `/api/production/scripts/${encodeURIComponent(scriptId)}/fine-tune`,
       {
         method: 'POST',
@@ -242,12 +294,12 @@ export const aiposApi = {
       }
     ),
   estimateScriptCost: (scriptId: string) =>
-    request<{ scriptPackage: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ scriptPackage: unknown} & WriteReply>(
       `/api/production/scripts/${encodeURIComponent(scriptId)}/estimate-cost`,
       { method: 'POST' }
     ),
   toggleScriptCostSaving: (scriptId: string, savingId: string) =>
-    request<{ scriptPackage: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ scriptPackage: unknown} & WriteReply>(
       `/api/production/scripts/${encodeURIComponent(scriptId)}/toggle-saving`,
       {
         method: 'POST',
@@ -255,7 +307,7 @@ export const aiposApi = {
       }
     ),
   triggerDirectorTakeover: (scriptId: string) =>
-    request<{ scriptPackage: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ scriptPackage: unknown} & WriteReply>(
       `/api/production/scripts/${encodeURIComponent(scriptId)}/director-takeover`,
       { method: 'POST' }
     ),
@@ -268,12 +320,12 @@ export const aiposApi = {
     videoGenerationPrompt: string;
     contextTag: 'dialogue' | 'narration' | 'evidence_quote';
   }) =>
-    request<{ line: unknown; workspace: WorkspaceSnapshot }>('/api/production/scripts/scene', {
+    request<{ line: unknown} & WriteReply>('/api/production/scripts/scene', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
   toggleTrailerMoment: (trailerId: string, momentId: string) =>
-    request<{ trailer: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ trailer: unknown} & WriteReply>(
       `/api/production/trailers/${encodeURIComponent(trailerId)}/toggle-moment`,
       {
         method: 'POST',
@@ -281,7 +333,7 @@ export const aiposApi = {
       }
     ),
   setTrailerSpoilerCeiling: (trailerId: string, ceiling: TrailerSpoilerCeiling) =>
-    request<{ trailer: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ trailer: unknown} & WriteReply>(
       `/api/production/trailers/${encodeURIComponent(trailerId)}/spoiler-ceiling`,
       {
         method: 'POST',
@@ -293,7 +345,7 @@ export const aiposApi = {
     nextState: TrailerLifecycleState,
     verifiedPlatformConfirmation?: boolean
   ) =>
-    request<{ trailer: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ trailer: unknown} & WriteReply>(
       `/api/production/trailers/${encodeURIComponent(trailerId)}/lifecycle`,
       {
         method: 'POST',
@@ -308,7 +360,7 @@ export const aiposApi = {
       plannedDate?: string;
     }
   ) =>
-    request<{ item: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ item: unknown} & WriteReply>(
       `/api/production/campaigns/${encodeURIComponent(campaignId)}/update`,
       {
         method: 'POST',
@@ -324,7 +376,7 @@ export const aiposApi = {
     narratorVoice: string;
     cadence: string;
   }) =>
-    request<{ channel: unknown; workspace: WorkspaceSnapshot }>('/api/production/faceless/channels', {
+    request<{ channel: unknown} & WriteReply>('/api/production/faceless/channels', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
@@ -335,12 +387,12 @@ export const aiposApi = {
     sourceEvidenceRef: string;
     nativeFormats: FacelessTopicItem['nativeFormats'];
   }) =>
-    request<{ topic: unknown; workspace: WorkspaceSnapshot }>('/api/production/faceless/topics', {
+    request<{ topic: unknown} & WriteReply>('/api/production/faceless/topics', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
   advanceFacelessTopicStep: (topicId: string, nextStep?: FacelessWorkflowStep) =>
-    request<{ topic: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ topic: unknown} & WriteReply>(
       `/api/production/faceless/topics/${encodeURIComponent(topicId)}/advance`,
       {
         method: 'POST',
@@ -359,75 +411,11 @@ export const aiposApi = {
       conflictingEvidenceNote?: string;
     }
   ) =>
-    request<{ record: unknown; workspace: WorkspaceSnapshot }>(
+    request<{ record: unknown} & WriteReply>(
       `/api/projects/${encodeURIComponent(projectId)}/sources`,
       {
         method: 'POST',
         body: JSON.stringify(payload),
-      }
-    ),
-  ingestCourse: (payload: {
-    title: string;
-    sourceType: LearningCourseSourceType;
-    url?: string;
-    content?: string;
-    divisionFocus: 'Production Studio' | 'Clipping Studio' | 'Both Divisions';
-    mode: 'demo' | 'gemini';
-  }) =>
-    request<{ course: LearningCourse; workspace: WorkspaceSnapshot }>('/api/brain/courses/ingest', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
-  toggleCourseStatus: (courseId: string) =>
-    request<{ course: LearningCourse; workspace: WorkspaceSnapshot }>(
-      `/api/brain/courses/${encodeURIComponent(courseId)}/toggle`,
-      { method: 'POST' }
-    ),
-  applyCourseToBrain: (courseId: string) =>
-    request<{ course: LearningCourse; queuedForHumanReview: boolean; workspace: WorkspaceSnapshot }>(
-      `/api/brain/courses/${encodeURIComponent(courseId)}/apply`,
-      { method: 'POST' }
-    ),
-  runAutonomousLearningCycle: (payload: {
-    courseId?: string;
-    lessonId?: string;
-    mode: 'demo' | 'gemini';
-    completeCourse?: boolean;
-  }) =>
-    request<{ practiceRun?: PracticeRunRecord; workspace: WorkspaceSnapshot }>('/api/brain/learn/cycle', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
-  updateAutoLearnerConfig: (payload: Partial<AutoLearnerConfig>) =>
-    request<{ config: AutoLearnerConfig; workspace: WorkspaceSnapshot }>('/api/brain/autolearn/config', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }),
-  advanceContentPackageStage: (packageId: string, stage: ContentDistributionPackage['stage']) =>
-    request<{ pkg: unknown; workspace: WorkspaceSnapshot }>(
-      `/api/content/packages/${encodeURIComponent(packageId)}/stage`,
-      {
-        method: 'POST',
-        body: JSON.stringify({ stage }),
-      }
-    ),
-  respondAudienceInteraction: (
-    interactionId: string,
-    payload: { action: 'reply' | 'route_to_production'; replyText?: string }
-  ) =>
-    request<{ interaction: unknown; workspace: WorkspaceSnapshot }>(
-      `/api/content/interactions/${encodeURIComponent(interactionId)}/respond`,
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      }
-    ),
-  optimizeSeoBrief: (briefId: string, customKeyword?: string) =>
-    request<{ brief: unknown; workspace: WorkspaceSnapshot }>(
-      `/api/seo/briefs/${encodeURIComponent(briefId)}/optimize`,
-      {
-        method: 'POST',
-        body: JSON.stringify({ customKeyword }),
       }
     ),
 };

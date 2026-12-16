@@ -23,7 +23,7 @@ import type {
   ProjectSummary,
   ProjectTabId,
   ScreenId,
-  WorkspaceSnapshot,
+  ProjectRecords,
 } from '../../types/aipos';
 import {
   AnimatedProgressBar,
@@ -63,7 +63,7 @@ const TABS: { id: ProjectTabId; label: string }[] = [
 
 export function ProjectWorkspace({
   project,
-  workspace,
+  records,
   onBack,
   onNavigate,
   onOpenScriptEngine,
@@ -74,7 +74,8 @@ export function ProjectWorkspace({
   onAddDocumentarySource,
 }: {
   project: ProjectSummary;
-  workspace: WorkspaceSnapshot;
+  /** This project's own records, loaded by the screen's container from GET /api/projects/:id. */
+  records: ProjectRecords;
   onBack: () => void;
   onNavigate: (screen: ScreenId) => void;
   onOpenScriptEngine: (vertical?: ProductionVertical) => void;
@@ -115,17 +116,17 @@ export function ProjectWorkspace({
   const [claimConflict, setClaimConflict] = useState('');
   const [savingSource, setSavingSource] = useState(false);
 
-  const planSteps = workspace.planSteps.filter((s) => s.projectId === project.id);
-  const assets = workspace.assets.filter((a) => a.projectId === project.id);
-  const characters = workspace.characters.filter((c) => c.projectId === project.id);
-  const scripts = workspace.scripts.filter((s) => s.projectId === project.id);
-  const projectPackages = workspace.scriptPackages.filter((sp) => sp.projectId === project.id);
-  const projectSources = workspace.documentarySources.filter((d) => d.projectId === project.id);
-  const clipCandidates = workspace.clipCandidates.filter((c) => c.projectId === project.id);
-  const tasks = workspace.tasks.filter((t) => t.projectId === project.id);
-  const rights = workspace.rightsRecords.filter((r) => r.projectId === project.id);
-  const costs = workspace.costLedger.filter((c) => c.projectId === project.id);
-  const approvals = workspace.approvals.filter((a) => a.linkedEntityId === project.id);
+  const planSteps = records.planSteps;
+  const assets = records.assets;
+  const characters = records.characters;
+  const scripts = records.scripts;
+  const projectPackages = records.scriptPackages;
+  const projectSources = records.documentarySources;
+  const clipCandidates = records.clipCandidates;
+  const tasks = records.tasks;
+  const rights = records.rightsRecords;
+  const costs = records.costLedger;
+  const approvals = records.approvals;
 
   const handleSubmitSource = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -214,7 +215,7 @@ export function ProjectWorkspace({
               whileTap={{ scale: 0.98 }}
               type="button"
               onClick={onBack}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs font-medium text-[#111827] hover:bg-slate-50 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-200 dark:hover:bg-[#1E293B]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs font-medium text-[#0A0A0A] hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-200 dark:hover:bg-[#222222]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Command Centre</span>
@@ -224,7 +225,7 @@ export function ProjectWorkspace({
                 whileTap={{ scale: 0.98 }}
                 type="button"
                 onClick={() => onControlProject(project.id, { status: 'paused' })}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs font-medium text-[#111827] hover:bg-slate-50 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-200 dark:hover:bg-[#1E293B]"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs font-medium text-[#0A0A0A] hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-200 dark:hover:bg-[#222222]"
               >
                 <Pause className="h-3.5 w-3.5" />
                 <span>Pause Project</span>
@@ -245,8 +246,8 @@ export function ProjectWorkspace({
       />
 
       {/* Project Isolation Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E2E5EA] bg-white px-4 py-2.5 text-xs dark:border-[#1F2A3C] dark:bg-[#121824]">
-        <div className="flex items-center gap-2 text-[#4B5563] dark:text-slate-300">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E4E4E7] bg-white px-4 py-2.5 text-xs dark:border-[#2A2A2A] dark:bg-[#111111]">
+        <div className="flex items-center gap-2 text-[#52525B] dark:text-slate-300">
           <Lock className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
           <span>
             Project Isolation Boundary: <span className="font-mono font-medium text-amber-700 dark:text-amber-400">{project.isolationNamespace}</span> · Other projects cannot read or mutate these assets, prompts, costs, or transcripts.
@@ -265,7 +266,7 @@ export function ProjectWorkspace({
       </div>
 
       {/* Horizontal Scrollable Workspace Tabs with gliding layoutId */}
-      <div className="overflow-x-auto border-b border-[#E2E5EA] dark:border-[#1F2A3C]">
+      <div className="overflow-x-auto border-b border-[#E4E4E7] dark:border-[#2A2A2A]">
         <div className="flex items-center gap-1 pb-2" role="tablist" aria-label="Project workspace sections">
           {TABS.map((tab) => {
             const active = activeTab === tab.id;
@@ -279,7 +280,7 @@ export function ProjectWorkspace({
                 className={`relative rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   active
                     ? 'text-white'
-                    : 'text-[#4B5563] hover:bg-slate-100 hover:text-[#111827] dark:text-slate-400 dark:hover:bg-[#172030] dark:hover:text-slate-100'
+                    : 'text-[#52525B] hover:bg-slate-100 hover:text-[#0A0A0A] dark:text-slate-400 dark:hover:bg-[#1A1A1A] dark:hover:text-slate-100'
                 }`}
               >
                 {active && (
@@ -309,32 +310,32 @@ export function ProjectWorkspace({
           {activeTab === 'overview' && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               <SectionCard title="Project Context & Metadata" className="lg:col-span-2">
-                <p className="text-sm text-[#374151] dark:text-slate-300">{project.summary}</p>
-                <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-[#E2E5EA]/70 pt-4 text-xs sm:grid-cols-3 dark:border-[#1F2A3C]">
+                <p className="text-sm text-[#3F3F46] dark:text-slate-300">{project.summary}</p>
+                <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-[#E4E4E7]/70 pt-4 text-xs sm:grid-cols-3 dark:border-[#2A2A2A]">
                   <div>
                     <dt className="text-slate-500">Current Stage</dt>
-                    <dd className="mt-0.5 font-medium text-[#111827] dark:text-[#F3F4F6]">{project.currentStage}</dd>
+                    <dd className="mt-0.5 font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">{project.currentStage}</dd>
                   </div>
                   <div>
                     <dt className="text-slate-500">Format & Genre</dt>
-                    <dd className="mt-0.5 font-medium text-[#111827] dark:text-[#F3F4F6]">
+                    <dd className="mt-0.5 font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
                       {project.format} · {project.genreOrCategory}
                     </dd>
                   </div>
                   <div>
                     <dt className="text-slate-500">Project Manager</dt>
-                    <dd className="mt-0.5 font-medium text-[#111827] dark:text-[#F3F4F6]">{project.manager}</dd>
+                    <dd className="mt-0.5 font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">{project.manager}</dd>
                   </div>
                   <div>
                     <dt className="text-slate-500">Spent / Reserved / Cap (DEMO)</dt>
-                    <dd className="mt-0.5 font-mono tabular-nums font-medium text-[#111827] dark:text-[#F3F4F6]">
+                    <dd className="mt-0.5 font-mono tabular-nums font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
                       ${project.spentUsd.toFixed(2)} / ${project.reservedUsd.toFixed(2)} / ${project.budgetCapUsd}
                     </dd>
                   </div>
                   {project.characterCount !== undefined && (
                     <div>
                       <dt className="text-slate-500">Registered Cast / Speakers</dt>
-                      <dd className="mt-0.5 font-mono tabular-nums font-medium text-[#111827] dark:text-[#F3F4F6]">
+                      <dd className="mt-0.5 font-mono tabular-nums font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
                         {project.characterCount} profiles
                       </dd>
                     </div>
@@ -342,7 +343,7 @@ export function ProjectWorkspace({
                   {project.languageTracks && (
                     <div>
                       <dt className="text-slate-500">Localization Tracks</dt>
-                      <dd className="mt-0.5 font-medium text-[#111827] dark:text-[#F3F4F6]">
+                      <dd className="mt-0.5 font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
                         {project.languageTracks.join(', ')}
                       </dd>
                     </div>
@@ -351,27 +352,27 @@ export function ProjectWorkspace({
               </SectionCard>
 
               <TiltCard3D delay={0.06} className="p-5">
-                <div className="mb-4 border-b border-[#E2E5EA]/70 pb-3 dark:border-[#1F2A3C]">
-                  <h2 className="text-base font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                <div className="mb-4 border-b border-[#E4E4E7]/70 pb-3 dark:border-[#2A2A2A]">
+                  <h2 className="text-base font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                     Scoped Health & Gates
                   </h2>
                 </div>
                 <div className="space-y-3 text-xs">
-                  <div className="flex items-center justify-between border-b border-[#E2E5EA]/70 pb-2 dark:border-[#1F2A3C]">
+                  <div className="flex items-center justify-between border-b border-[#E4E4E7]/70 pb-2 dark:border-[#2A2A2A]">
                     <span className="text-slate-500">Pipeline Status</span>
                     <StatusText
                       tone={project.status === 'running' ? 'blue' : project.status === 'blocked' ? 'red' : 'slate'}
                       label={project.status}
                     />
                   </div>
-                  <div className="space-y-1.5 border-b border-[#E2E5EA]/70 pb-2.5 dark:border-[#1F2A3C]">
+                  <div className="space-y-1.5 border-b border-[#E4E4E7]/70 pb-2.5 dark:border-[#2A2A2A]">
                     <div className="flex items-center justify-between">
                       <span className="text-slate-500">Progress</span>
                       <span className="font-mono tabular-nums font-semibold">{project.progressPct}%</span>
                     </div>
                     <AnimatedProgressBar pct={project.progressPct} />
                   </div>
-                  <div className="flex items-center justify-between border-b border-[#E2E5EA]/70 pb-2 dark:border-[#1F2A3C]">
+                  <div className="flex items-center justify-between border-b border-[#E4E4E7]/70 pb-2 dark:border-[#2A2A2A]">
                     <span className="text-slate-500">Active Tasks</span>
                     <span className="font-mono tabular-nums font-semibold">{tasks.length}</span>
                   </div>
@@ -391,11 +392,11 @@ export function ProjectWorkspace({
               {planSteps.length === 0 ? (
                 <p className="text-xs text-slate-500">No detailed plan steps recorded for this demo project yet.</p>
               ) : (
-                <div className="divide-y divide-[#E2E5EA]/70 text-xs dark:divide-[#1F2A3C]">
+                <div className="divide-y divide-[#E4E4E7]/70 text-xs dark:divide-[#2A2A2A]">
                   {planSteps.map((step) => (
                     <div key={step.id} className="flex flex-col justify-between gap-2 py-3 sm:flex-row sm:items-center">
                       <div>
-                        <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                        <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                           <span className="font-mono text-amber-700 dark:text-amber-400">
                             {String(step.order).padStart(2, '0')}.
                           </span>{' '}
@@ -443,14 +444,14 @@ export function ProjectWorkspace({
                 {showSourceForm && (
                   <form
                     onSubmit={handleSubmitSource}
-                    className="mb-5 space-y-3 rounded-lg border border-[#E2E5EA] bg-[#F9FAFB] p-4 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]/60"
+                    className="mb-5 space-y-3 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-4 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/60"
                   >
-                    <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                    <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                       Register Verified Source or Claim (DEMO)
                     </div>
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <div className="md:col-span-2">
-                        <label className="block font-medium text-[#111827] dark:text-slate-200">
+                        <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">
                           Exact Claim / Figure / Quotation
                         </label>
                         <input
@@ -459,11 +460,11 @@ export function ProjectWorkspace({
                           value={claimText}
                           onChange={(e) => setClaimText(e.target.value)}
                           placeholder="e.g. Submarine fiber outage recovery took 18 days per NCC Q3 filing."
-                          className="mt-1 w-full rounded border border-[#E2E5EA] bg-white px-2.5 py-1.5 dark:border-[#1F2A3C] dark:bg-[#121824]"
+                          className="mt-1 w-full rounded border border-[#E4E4E7] bg-white px-2.5 py-1.5 dark:border-[#2A2A2A] dark:bg-[#111111]"
                         />
                       </div>
                       <div>
-                        <label className="block font-medium text-[#111827] dark:text-slate-200">
+                        <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">
                           Classification
                         </label>
                         <select
@@ -471,7 +472,7 @@ export function ProjectWorkspace({
                           onChange={(e) =>
                             setClaimClass(e.target.value as DocumentarySourceRecord['classification'])
                           }
-                          className="mt-1 w-full rounded border border-[#E2E5EA] bg-white px-2.5 py-1.5 dark:border-[#1F2A3C] dark:bg-[#121824]"
+                          className="mt-1 w-full rounded border border-[#E4E4E7] bg-white px-2.5 py-1.5 dark:border-[#2A2A2A] dark:bg-[#111111]"
                         >
                           <option value="Verified Fact">Verified Fact</option>
                           <option value="Allegation">Allegation</option>
@@ -481,7 +482,7 @@ export function ProjectWorkspace({
                         </select>
                       </div>
                       <div>
-                        <label className="block font-medium text-[#111827] dark:text-slate-200">
+                        <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">
                           Reliability Tier
                         </label>
                         <select
@@ -491,7 +492,7 @@ export function ProjectWorkspace({
                               e.target.value as DocumentarySourceRecord['reliability']
                             )
                           }
-                          className="mt-1 w-full rounded border border-[#E2E5EA] bg-white px-2.5 py-1.5 dark:border-[#1F2A3C] dark:bg-[#121824]"
+                          className="mt-1 w-full rounded border border-[#E4E4E7] bg-white px-2.5 py-1.5 dark:border-[#2A2A2A] dark:bg-[#111111]"
                         >
                           <option value="Primary / Official">Primary / Official</option>
                           <option value="Corroborated Secondary">Corroborated Secondary</option>
@@ -499,7 +500,7 @@ export function ProjectWorkspace({
                         </select>
                       </div>
                       <div>
-                        <label className="block font-medium text-[#111827] dark:text-slate-200">
+                        <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">
                           Publisher / Archive
                         </label>
                         <input
@@ -508,11 +509,11 @@ export function ProjectWorkspace({
                           value={claimPublisher}
                           onChange={(e) => setClaimPublisher(e.target.value)}
                           placeholder="e.g. Nigerian Communications Commission"
-                          className="mt-1 w-full rounded border border-[#E2E5EA] bg-white px-2.5 py-1.5 dark:border-[#1F2A3C] dark:bg-[#121824]"
+                          className="mt-1 w-full rounded border border-[#E4E4E7] bg-white px-2.5 py-1.5 dark:border-[#2A2A2A] dark:bg-[#111111]"
                         />
                       </div>
                       <div>
-                        <label className="block font-medium text-[#111827] dark:text-slate-200">
+                        <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">
                           URL or File ID & Publication Date
                         </label>
                         <div className="mt-1 flex gap-2">
@@ -521,18 +522,18 @@ export function ProjectWorkspace({
                             value={claimRef}
                             onChange={(e) => setClaimRef(e.target.value)}
                             placeholder="doc://ncc-report-2026"
-                            className="w-full rounded border border-[#E2E5EA] bg-white px-2.5 py-1.5 dark:border-[#1F2A3C] dark:bg-[#121824]"
+                            className="w-full rounded border border-[#E4E4E7] bg-white px-2.5 py-1.5 dark:border-[#2A2A2A] dark:bg-[#111111]"
                           />
                           <input
                             type="date"
                             value={claimDate}
                             onChange={(e) => setClaimDate(e.target.value)}
-                            className="rounded border border-[#E2E5EA] bg-white px-2 py-1.5 dark:border-[#1F2A3C] dark:bg-[#121824]"
+                            className="rounded border border-[#E4E4E7] bg-white px-2 py-1.5 dark:border-[#2A2A2A] dark:bg-[#111111]"
                           />
                         </div>
                       </div>
                       <div className="md:col-span-2">
-                        <label className="block font-medium text-[#111827] dark:text-slate-200">
+                        <label className="block font-medium text-[#0A0A0A] dark:text-slate-200">
                           Conflicting Evidence Note (optional)
                         </label>
                         <input
@@ -540,7 +541,7 @@ export function ProjectWorkspace({
                           value={claimConflict}
                           onChange={(e) => setClaimConflict(e.target.value)}
                           placeholder="Note any disputed range or secondary disagreement..."
-                          className="mt-1 w-full rounded border border-[#E2E5EA] bg-white px-2.5 py-1.5 dark:border-[#1F2A3C] dark:bg-[#121824]"
+                          className="mt-1 w-full rounded border border-[#E4E4E7] bg-white px-2.5 py-1.5 dark:border-[#2A2A2A] dark:bg-[#111111]"
                         />
                       </div>
                     </div>
@@ -548,7 +549,7 @@ export function ProjectWorkspace({
                       <button
                         type="button"
                         onClick={() => setShowSourceForm(false)}
-                        className="rounded border border-[#E2E5EA] px-3 py-1.5 font-medium dark:border-[#1F2A3C]"
+                        className="rounded border border-[#E4E4E7] px-3 py-1.5 font-medium dark:border-[#2A2A2A]"
                       >
                         Cancel
                       </button>
@@ -572,10 +573,10 @@ export function ProjectWorkspace({
                     {projectSources.map((src) => (
                       <div
                         key={src.id}
-                        className="rounded-lg border border-[#E2E5EA] p-4 dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                        className="rounded-lg border border-[#E4E4E7] p-4 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                             <BookOpen className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                             <span>{src.classification}</span>
                           </span>
@@ -590,7 +591,7 @@ export function ProjectWorkspace({
                             label={`${src.verificationState} · ${src.reliability}`}
                           />
                         </div>
-                        <p className="mt-1.5 text-[#111827] dark:text-slate-200">{src.claimText}</p>
+                        <p className="mt-1.5 text-[#0A0A0A] dark:text-slate-200">{src.claimText}</p>
                         <div className="mt-1.5 font-mono text-[11px] text-slate-500 dark:text-slate-400">
                           Publisher: {src.publisher} · Ref: {src.sourceUrlOrFileId} · Date: {src.publicationOrAccessDate}
                         </div>
@@ -611,21 +612,21 @@ export function ProjectWorkspace({
                   meta="Brain knowledge & factual verification checks attached to this project's screenplay package"
                 >
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2 text-xs">
-                    <div className="rounded border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C]">
-                      <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                    <div className="rounded border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A]">
+                      <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                         Research Insights
                       </div>
-                      <ul className="mt-2 list-disc space-y-1 pl-4 text-[#4B5563] dark:text-slate-300">
+                      <ul className="mt-2 list-disc space-y-1 pl-4 text-[#52525B] dark:text-slate-300">
                         {projectPackages[0].researchDossier.researchInsights.map((ins) => (
                           <li key={ins}>{ins}</li>
                         ))}
                       </ul>
                     </div>
-                    <div className="rounded border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C]">
-                      <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                    <div className="rounded border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A]">
+                      <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                         Verification Checklist & Brain Rules
                       </div>
-                      <ul className="mt-2 list-disc space-y-1 pl-4 text-[#4B5563] dark:text-slate-300">
+                      <ul className="mt-2 list-disc space-y-1 pl-4 text-[#52525B] dark:text-slate-300">
                         {projectPackages[0].researchDossier.verificationChecklist.map((chk) => (
                           <li key={chk}>{chk}</li>
                         ))}
@@ -642,15 +643,15 @@ export function ProjectWorkspace({
               {assets.length === 0 ? (
                 <p className="text-xs text-slate-500">No assets registered in this project namespace yet.</p>
               ) : (
-                <div className="divide-y divide-[#E2E5EA]/70 text-xs dark:divide-[#1F2A3C]">
+                <div className="divide-y divide-[#E4E4E7]/70 text-xs dark:divide-[#2A2A2A]">
                   {assets.map((asset) => (
                     <div key={asset.id} className="flex flex-col justify-between gap-2 py-3 sm:flex-row sm:items-center">
                       <div>
-                        <div className="font-mono font-medium text-[#111827] dark:text-[#F3F4F6]">{asset.name}</div>
+                        <div className="font-mono font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">{asset.name}</div>
                         <div className="mt-0.5 text-slate-500 dark:text-slate-400">
                           {asset.format} · {asset.durationOrSize} · <span className="font-mono">{asset.storageKey}</span>
                         </div>
-                        <div className="mt-0.5 text-[11px] text-[#4B5563] dark:text-slate-300">
+                        <div className="mt-0.5 text-[11px] text-[#52525B] dark:text-slate-300">
                           Provenance: {asset.provenanceLabel}
                         </div>
                       </div>
@@ -678,13 +679,13 @@ export function ProjectWorkspace({
               ) : (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 text-xs">
                   {characters.map((ch) => (
-                    <div key={ch.id} className="rounded-lg border border-[#E2E5EA] p-4 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
+                    <div key={ch.id} className="rounded-lg border border-[#E4E4E7] p-4 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">{ch.canonicalName}</span>
+                        <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">{ch.canonicalName}</span>
                         <StatusText tone={ch.consentVerified ? 'green' : 'red'} label={ch.consentVerified ? 'Consent Verified' : 'Consent Pending'} />
                       </div>
                       <div className="mt-0.5 text-slate-500 dark:text-slate-400">{ch.roleOrLabel} · {ch.voiceProfile}</div>
-                      <p className="mt-2 text-[#4B5563] dark:text-slate-300">Continuity: {ch.continuityRules}</p>
+                      <p className="mt-2 text-[#52525B] dark:text-slate-300">Continuity: {ch.continuityRules}</p>
                       <p className="mt-1 text-[11px] text-slate-500">{ch.appearanceNotes}</p>
                     </div>
                   ))}
@@ -696,7 +697,7 @@ export function ProjectWorkspace({
           {activeTab === 'script' && (
             <div className="space-y-6">
               {(() => {
-                const projectPackages = workspace.scriptPackages.filter((sp) => sp.projectId === project.id);
+                const projectPackages = records.scriptPackages;
                 const targetVertical: ProductionVertical =
                   project.vertical !== 'universal-clipping' ? project.vertical : 'movie';
                 return (
@@ -719,17 +720,17 @@ export function ProjectWorkspace({
                         {projectPackages.slice(0, 1).map((pkg) => (
                           <div key={pkg.id} className="space-y-1.5">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                              <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                                 Script Package: {pkg.title} ({pkg.format} · {pkg.targetLength})
                               </span>
                               <span className="font-mono text-[11px] text-amber-700 dark:text-amber-400">
                                 Lead: {pkg.leadAgentTeam}
                               </span>
                             </div>
-                            <p className="text-[#374151] dark:text-slate-300">{pkg.logline}</p>
+                            <p className="text-[#3F3F46] dark:text-slate-300">{pkg.logline}</p>
                             {pkg.researchDossier?.researchInsights?.[0] && (
-                              <div className="text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">
-                                <span className="font-semibold text-[#111827] dark:text-slate-200">Research Insight:</span>{' '}
+                              <div className="text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
+                                <span className="font-semibold text-[#0A0A0A] dark:text-slate-200">Research Insight:</span>{' '}
                                 {pkg.researchDossier.researchInsights[0]}
                               </div>
                             )}
@@ -745,12 +746,12 @@ export function ProjectWorkspace({
                     ) : (
                       <div className="space-y-3 text-xs">
                         {scripts.map((line) => (
-                          <div key={line.id} className="rounded border border-[#E2E5EA] p-3 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
+                          <div key={line.id} className="rounded border border-[#E4E4E7] p-3 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
                             <div className="flex items-center justify-between font-mono text-[11px] text-amber-700 dark:text-amber-400">
                               <span>{line.timecodeOrScene}</span>
                               <span>{line.speakerOrCharacter}</span>
                             </div>
-                            <p className="mt-1.5 text-[#111827] dark:text-slate-200">{line.text}</p>
+                            <p className="mt-1.5 text-[#0A0A0A] dark:text-slate-200">{line.text}</p>
                           </div>
                         ))}
                       </div>
@@ -775,7 +776,7 @@ export function ProjectWorkspace({
                           className={`rounded border px-2.5 py-1 transition-colors ${
                             subtitleLang === lang
                               ? 'border-blue-700 bg-blue-700 text-white dark:border-blue-500 dark:bg-blue-600'
-                              : 'border-[#E2E5EA] bg-[#F9FAFB] text-[#111827] hover:bg-slate-100 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-200'
+                              : 'border-[#E4E4E7] bg-[#FAFAFA] text-[#0A0A0A] hover:bg-slate-100 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-200'
                           }`}
                         >
                           {lang}
@@ -791,7 +792,7 @@ export function ProjectWorkspace({
                           className={`rounded border px-2.5 py-1 font-mono text-[11px] transition-colors ${
                             subtitleFormat === fmt
                               ? 'border-amber-600 bg-amber-600 text-white'
-                              : 'border-[#E2E5EA] bg-white text-slate-600 dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-slate-300'
+                              : 'border-[#E4E4E7] bg-white text-slate-600 dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-slate-300'
                           }`}
                         >
                           .{fmt.toLowerCase()}
@@ -800,7 +801,7 @@ export function ProjectWorkspace({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#E2E5EA] bg-[#F9FAFB] px-3 py-2 dark:border-[#1F2A3C] dark:bg-[#172030]/60">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-2 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/60">
                     <span>
                       Reading-Speed Telemetry (DEMO): <strong className="font-mono tabular-nums">{estimatedCps} CPS</strong>
                     </span>
@@ -810,7 +811,7 @@ export function ProjectWorkspace({
                     />
                   </div>
 
-                  <pre className="overflow-x-auto rounded-lg border border-[#1F2A3C] bg-[#0B0F17] p-3 font-mono text-[11px] leading-relaxed text-slate-200">
+                  <pre className="overflow-x-auto rounded-lg border border-[#2A2A2A] bg-[#0A0A0A] p-3 font-mono text-[11px] leading-relaxed text-slate-200">
                     {subtitlePreview}
                   </pre>
                 </div>
@@ -830,7 +831,7 @@ export function ProjectWorkspace({
                       project.vertical !== 'universal-clipping' ? project.vertical : 'movie'
                     )
                   }
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E5EA] px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-slate-50 dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#172030]"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] px-3 py-1.5 text-xs font-medium text-[#0A0A0A] hover:bg-slate-50 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
                 >
                   <Film className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                   <span>Edit Scenes in Script Kitchen</span>
@@ -846,29 +847,29 @@ export function ProjectWorkspace({
                   {projectPackages[0].scenes.map((scene, idx) => (
                     <div
                       key={scene.id}
-                      className="flex flex-col justify-between rounded-lg border border-[#E2E5EA] bg-[#F9FAFB] p-4 dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                      className="flex flex-col justify-between rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-4 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-amber-700 dark:text-amber-400">
                           <span>FRAME {String(idx + 1).padStart(2, '0')} · {scene.sceneHeading}</span>
                           <span>{scene.contextTag.toUpperCase()}</span>
                         </div>
-                        <div className="mt-2 rounded border border-dashed border-[#CBD5E1] bg-slate-900/95 p-3 font-mono text-[11px] leading-relaxed text-slate-200 dark:border-[#26344B]">
+                        <div className="mt-2 rounded border border-dashed border-[#D4D4D8] bg-slate-900/95 p-3 font-mono text-[11px] leading-relaxed text-slate-200 dark:border-[#303030]">
                           <div className="text-[10px] uppercase tracking-wide text-blue-400">
                             Camera & Visual Intent (DEMO Frame Preview)
                           </div>
                           <p className="mt-1 text-slate-100">{scene.visualOrDirectionCue}</p>
                         </div>
                         <div className="mt-2.5">
-                          <div className="text-[11px] font-semibold text-[#111827] dark:text-slate-200">
+                          <div className="text-[11px] font-semibold text-[#0A0A0A] dark:text-slate-200">
                             Video Generation Adapter Prompt
                           </div>
-                          <p className="mt-0.5 text-[11px] text-[#4B5563] dark:text-slate-300">
+                          <p className="mt-0.5 text-[11px] text-[#52525B] dark:text-slate-300">
                             {scene.videoGenerationPrompt}
                           </p>
                         </div>
                       </div>
-                      <div className="mt-3 border-t border-[#E2E5EA]/70 pt-2 text-[11px] text-slate-500 dark:border-[#1F2A3C] dark:text-slate-400">
+                      <div className="mt-3 border-t border-[#E4E4E7]/70 pt-2 text-[11px] text-slate-500 dark:border-[#2A2A2A] dark:text-slate-400">
                         Voice Cue: {scene.voiceoverDirection}
                       </div>
                     </div>
@@ -891,7 +892,7 @@ export function ProjectWorkspace({
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#E2E5EA] text-[11px] text-slate-500 dark:border-[#1F2A3C] dark:text-slate-400">
+                      <tr className="border-b border-[#E4E4E7] text-[11px] text-slate-500 dark:border-[#2A2A2A] dark:text-slate-400">
                         <th className="py-2 pr-3 font-medium">Shot #</th>
                         <th className="py-2 pr-3 font-medium">Scene / Visual Setup</th>
                         <th className="py-2 pr-3 font-medium">Speaker / Audio Cue</th>
@@ -900,7 +901,7 @@ export function ProjectWorkspace({
                         <th className="py-2 font-medium">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E5EA]/70 dark:divide-[#1F2A3C]">
+                    <tbody className="divide-y divide-[#E4E4E7]/70 dark:divide-[#2A2A2A]">
                       {projectPackages[0].scenes.map((scene, idx) => {
                         const wordEst = Math.max(12, scene.dialogueOrNarration.split(/\s+/).length);
                         const estSec = Math.max(8, Math.round(wordEst / 2.3));
@@ -910,25 +911,25 @@ export function ProjectWorkspace({
                               SH-{String(idx + 1).padStart(2, '0')}
                             </td>
                             <td className="py-3 pr-3">
-                              <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                              <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                                 {scene.sceneHeading}
                               </div>
-                              <div className="mt-0.5 text-[11px] text-[#4B5563] dark:text-slate-300">
+                              <div className="mt-0.5 text-[11px] text-[#52525B] dark:text-slate-300">
                                 {scene.visualOrDirectionCue}
                               </div>
                             </td>
                             <td className="py-3 pr-3">
-                              <div className="font-medium text-[#111827] dark:text-slate-200">
+                              <div className="font-medium text-[#0A0A0A] dark:text-slate-200">
                                 {scene.speakerOrCharacter}
                               </div>
                               <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
                                 {scene.voiceoverDirection}
                               </div>
                             </td>
-                            <td className="py-3 pr-3 font-mono tabular-nums whitespace-nowrap text-[#111827] dark:text-slate-200">
+                            <td className="py-3 pr-3 font-mono tabular-nums whitespace-nowrap text-[#0A0A0A] dark:text-slate-200">
                               {estSec}s
                             </td>
-                            <td className="py-3 pr-3 text-[11px] text-[#4B5563] dark:text-slate-300">
+                            <td className="py-3 pr-3 text-[11px] text-[#52525B] dark:text-slate-300">
                               {scene.continuityOrFactNote}
                             </td>
                             <td className="py-3 whitespace-nowrap">
@@ -966,9 +967,9 @@ export function ProjectWorkspace({
                 {clipCandidates.length > 0 ? (
                   <div className="space-y-3 text-xs">
                     {clipCandidates.map((c) => (
-                      <div key={c.id} className="flex items-center justify-between rounded border border-[#E2E5EA] p-3 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
+                      <div key={c.id} className="flex items-center justify-between rounded border border-[#E4E4E7] p-3 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
                         <div>
-                          <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">{c.title}</div>
+                          <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">{c.title}</div>
                           <div className="font-mono text-[11px] text-amber-700 dark:text-amber-400">
                             {c.startTimecode} – {c.endTimecode} ({c.durationSec}s)
                           </div>
@@ -982,10 +983,10 @@ export function ProjectWorkspace({
                   </div>
                 ) : (
                   <div className="space-y-2 text-xs">
-                    <div className="text-[#4B5563] dark:text-slate-300">
+                    <div className="text-[#52525B] dark:text-slate-300">
                       Production sequence timeline ({project.progressPct}% assembled in DEMO studio workspace).
                     </div>
-                    <div className="grid grid-cols-6 gap-1.5 rounded border border-[#1F2A3C] bg-[#0B0F17] p-3 font-mono text-[11px] text-slate-200">
+                    <div className="grid grid-cols-6 gap-1.5 rounded border border-[#2A2A2A] bg-[#0A0A0A] p-3 font-mono text-[11px] text-slate-200">
                       <motion.div
                         initial={{ scaleX: 0 }}
                         animate={{ scaleX: 1 }}
@@ -1000,7 +1001,7 @@ export function ProjectWorkspace({
                         animate={{ scaleX: 1 }}
                         style={{ transformOrigin: 'left' }}
                         transition={{ duration: 0.35, delay: 0.08, ease: STUDIO_EASE }}
-                        className="col-span-2 rounded bg-[#172030] p-2"
+                        className="col-span-2 rounded bg-[#1A1A1A] p-2"
                       >
                         SEQ 02 · Rising Arc
                       </motion.div>
@@ -1026,13 +1027,13 @@ export function ProjectWorkspace({
                 meta="Optional by project/channel; ad-free master always preserved; strict child-safe exclusions on cartoons"
               >
                 <div className="space-y-3 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2E5EA] bg-[#F9FAFB] p-3.5 dark:border-[#1F2A3C] dark:bg-[#172030]/50">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-3.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/50">
                     <div>
-                      <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                      <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                         <Sparkles className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                         <span>Dynamic Pre/Mid/Post-Roll Ad Markers</span>
                       </div>
-                      <p className="mt-0.5 text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">
+                      <p className="mt-0.5 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                         {project.vertical === 'cartoon'
                           ? 'Locked OFF by Child-Safe Governance (KN-002): children’s cartoons exclude monetization ad breaks.'
                           : 'Placed away from active dialogue, emotional peaks, reveals, and documentary editorial claims. Sponsorships are labelled separately.'}
@@ -1046,7 +1047,7 @@ export function ProjectWorkspace({
                         className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
                           project.adInsertionEnabled
                             ? 'bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-emerald-600'
-                            : 'border border-[#E2E5EA] bg-white text-[#111827] hover:bg-slate-50 dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-slate-200'
+                            : 'border border-[#E4E4E7] bg-white text-[#0A0A0A] hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-slate-200'
                         }`}
                       >
                         {project.adInsertionEnabled ? 'Ad Markers Enabled' : 'Enable Ad Markers'}
@@ -1056,17 +1057,17 @@ export function ProjectWorkspace({
 
                   {project.adInsertionEnabled && project.vertical !== 'cartoon' && (
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                      <div className="rounded border border-[#E2E5EA] p-2.5 dark:border-[#1F2A3C]">
+                      <div className="rounded border border-[#E4E4E7] p-2.5 dark:border-[#2A2A2A]">
                         <div className="font-mono text-[11px] text-amber-700 dark:text-amber-400">PRE-ROLL · 00:00:00</div>
-                        <div className="mt-0.5 text-[#111827] dark:text-slate-200">Optional Bumper (External Distribution Only)</div>
+                        <div className="mt-0.5 text-[#0A0A0A] dark:text-slate-200">Optional Bumper (External Distribution Only)</div>
                       </div>
-                      <div className="rounded border border-[#E2E5EA] p-2.5 dark:border-[#1F2A3C]">
+                      <div className="rounded border border-[#E4E4E7] p-2.5 dark:border-[#2A2A2A]">
                         <div className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400">MID-ROLL SAFE GAP · 00:04:12</div>
-                        <div className="mt-0.5 text-[#111827] dark:text-slate-200">Scene transition silence (no dialogue or peak cut)</div>
+                        <div className="mt-0.5 text-[#0A0A0A] dark:text-slate-200">Scene transition silence (no dialogue or peak cut)</div>
                       </div>
-                      <div className="rounded border border-[#E2E5EA] p-2.5 dark:border-[#1F2A3C]">
+                      <div className="rounded border border-[#E4E4E7] p-2.5 dark:border-[#2A2A2A]">
                         <div className="font-mono text-[11px] text-blue-700 dark:text-blue-400">POST-ROLL · END CARD</div>
-                        <div className="mt-0.5 text-[#111827] dark:text-slate-200">Clear editorial/sponsorship separator</div>
+                        <div className="mt-0.5 text-[#0A0A0A] dark:text-slate-200">Clear editorial/sponsorship separator</div>
                       </div>
                     </div>
                   )}
@@ -1080,11 +1081,11 @@ export function ProjectWorkspace({
               {tasks.length === 0 ? (
                 <p className="text-xs text-slate-500">No active tasks queued for this project.</p>
               ) : (
-                <div className="divide-y divide-[#E2E5EA]/70 text-xs dark:divide-[#1F2A3C]">
+                <div className="divide-y divide-[#E4E4E7]/70 text-xs dark:divide-[#2A2A2A]">
                   {tasks.map((t) => (
                     <div key={t.id} className="flex flex-col justify-between gap-2 py-3 sm:flex-row sm:items-center">
                       <div>
-                        <div className="font-medium text-[#111827] dark:text-[#F3F4F6]">{t.title}</div>
+                        <div className="font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">{t.title}</div>
                         <div className="text-[11px] text-slate-500 dark:text-slate-400">
                           {t.engine} · Idempotency: <span className="font-mono">{t.idempotencyKey}</span> · Retries {t.retries}/{t.maxRetries}
                         </div>
@@ -1101,7 +1102,7 @@ export function ProjectWorkspace({
                           <button
                             type="button"
                             onClick={() => onControlTask(t.id, 'pause')}
-                            className="inline-flex items-center gap-1 rounded border border-[#E2E5EA] px-2 py-1 text-[11px] dark:border-[#1F2A3C]"
+                            className="inline-flex items-center gap-1 rounded border border-[#E4E4E7] px-2 py-1 text-[11px] dark:border-[#2A2A2A]"
                           >
                             <Pause className="h-3 w-3" />
                             <span>Pause</span>
@@ -1111,7 +1112,7 @@ export function ProjectWorkspace({
                             type="button"
                             onClick={() => onControlTask(t.id, 'resume')}
                             disabled={t.status === 'blocked' || t.status === 'failed'}
-                            className="inline-flex items-center gap-1 rounded border border-[#E2E5EA] px-2 py-1 text-[11px] disabled:opacity-40 dark:border-[#1F2A3C]"
+                            className="inline-flex items-center gap-1 rounded border border-[#E4E4E7] px-2 py-1 text-[11px] disabled:opacity-40 dark:border-[#2A2A2A]"
                           >
                             <Play className="h-3 w-3" />
                             <span>Resume</span>
@@ -1167,7 +1168,7 @@ export function ProjectWorkspace({
                       ['Technical (5%)', project.excellenceComposite.technical],
                       ['Originality (5%)', project.excellenceComposite.originality],
                     ].map(([label, score]) => (
-                      <div key={String(label)} className="rounded border border-[#E2E5EA] p-3 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
+                      <div key={String(label)} className="rounded border border-[#E4E4E7] p-3 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
                         <div className="text-[11px] text-slate-500 dark:text-slate-400">{label}</div>
                         <div className="mt-1 font-mono text-lg font-semibold tabular-nums">{score}/100</div>
                         <AnimatedProgressBar pct={Number(score)} className="mt-1.5" />
@@ -1176,7 +1177,7 @@ export function ProjectWorkspace({
                   </div>
                 </div>
               ) : (
-                <p className="text-xs text-[#4B5563] dark:text-slate-300">
+                <p className="text-xs text-[#52525B] dark:text-slate-300">
                   Clipping QC checks audio sync, 9:16 safe-zone framing, verbatim hook traces, and caption reading-speed limits (DEMO).
                 </p>
               )}
@@ -1190,9 +1191,9 @@ export function ProjectWorkspace({
               ) : (
                 <div className="space-y-3 text-xs">
                   {rights.map((r) => (
-                    <div key={r.id} className="rounded-lg border border-[#E2E5EA] p-4 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
+                    <div key={r.id} className="rounded-lg border border-[#E4E4E7] p-4 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">{r.assetOrClaim}</span>
+                        <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">{r.assetOrClaim}</span>
                         <StatusText
                           tone={r.riskState === 'Green' ? 'green' : r.riskState === 'Amber' ? 'amber' : 'red'}
                           label={`Risk ${r.riskState}`}
@@ -1201,7 +1202,7 @@ export function ProjectWorkspace({
                       <div className="mt-1 text-slate-500 dark:text-slate-400">
                         Owner: {r.sourceOwnership} · Evidence: {r.licenceEvidence}
                       </div>
-                      <p className="mt-1.5 text-[#4B5563] dark:text-slate-300">{r.notes}</p>
+                      <p className="mt-1.5 text-[#52525B] dark:text-slate-300">{r.notes}</p>
                     </div>
                   ))}
                 </div>
@@ -1212,23 +1213,23 @@ export function ProjectWorkspace({
           {activeTab === 'costs' && (
             <SectionCard title="Project Cost Ledger (DEMO)" meta="Estimate -> Reserve -> Settle -> Release unused reserve">
               <div className="mb-4 grid grid-cols-3 gap-4 text-xs">
-                <div className="rounded border border-[#E2E5EA] p-3 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
+                <div className="rounded border border-[#E4E4E7] p-3 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
                   <div className="text-slate-500 dark:text-slate-400">Hard Budget Cap</div>
                   <div className="mt-1 font-mono text-lg font-semibold tabular-nums">${project.budgetCapUsd.toFixed(2)}</div>
                 </div>
-                <div className="rounded border border-[#E2E5EA] p-3 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
+                <div className="rounded border border-[#E4E4E7] p-3 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
                   <div className="text-slate-500 dark:text-slate-400">Active Reservation</div>
                   <div className="mt-1 font-mono text-lg font-semibold tabular-nums">${project.reservedUsd.toFixed(2)}</div>
                 </div>
-                <div className="rounded border border-[#E2E5EA] p-3 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
+                <div className="rounded border border-[#E4E4E7] p-3 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
                   <div className="text-slate-500 dark:text-slate-400">Settled Spend (DEMO)</div>
                   <div className="mt-1 font-mono text-lg font-semibold tabular-nums">${project.spentUsd.toFixed(2)}</div>
                 </div>
               </div>
               {costs.map((c) => (
-                <div key={c.id} className="flex items-center justify-between border-t border-[#E2E5EA]/70 py-2.5 text-xs dark:border-[#1F2A3C]">
+                <div key={c.id} className="flex items-center justify-between border-t border-[#E4E4E7]/70 py-2.5 text-xs dark:border-[#2A2A2A]">
                   <div>
-                    <div className="font-medium text-[#111827] dark:text-[#F3F4F6]">{c.operation}</div>
+                    <div className="font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">{c.operation}</div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">{c.providerName} · {c.units}</div>
                   </div>
                   <div className="font-mono tabular-nums font-medium">${c.settledUsd.toFixed(2)}</div>
@@ -1241,7 +1242,7 @@ export function ProjectWorkspace({
             <SectionCard title="Immutable Version History" meta="No destructive overwrite of originals or approved releases">
               <div className="space-y-2 text-xs">
                 {assets.map((a) => (
-                  <div key={a.id} className="flex items-center justify-between border-b border-[#E2E5EA]/70 py-2 dark:border-[#1F2A3C]">
+                  <div key={a.id} className="flex items-center justify-between border-b border-[#E4E4E7]/70 py-2 dark:border-[#2A2A2A]">
                     <span>{a.name}</span>
                     <span className="font-mono text-amber-700 dark:text-amber-400">{a.version}</span>
                   </div>
@@ -1258,15 +1259,15 @@ export function ProjectWorkspace({
               ) : (
                 <div className="space-y-3 text-xs">
                   {approvals.map((a) => (
-                    <div key={a.id} className="rounded-lg border border-[#E2E5EA] p-4 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
+                    <div key={a.id} className="rounded-lg border border-[#E4E4E7] p-4 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">{a.title}</span>
+                        <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">{a.title}</span>
                         <StatusText
                           tone={a.status === 'approved' ? 'green' : a.status === 'rejected' ? 'red' : 'amber'}
                           label={a.status}
                         />
                       </div>
-                      <p className="mt-1 text-[#4B5563] dark:text-slate-300">{a.riskSummary}</p>
+                      <p className="mt-1 text-[#52525B] dark:text-slate-300">{a.riskSummary}</p>
                       <div className="mt-3 flex items-center gap-2">
                         {a.status === 'pending' ? (
                           <>
@@ -1282,7 +1283,7 @@ export function ProjectWorkspace({
                               whileTap={{ scale: 0.98 }}
                               type="button"
                               onClick={() => onApprovalDecision(a.id, 'rejected')}
-                              className="rounded border border-[#E2E5EA] px-3 py-1.5 font-medium text-slate-700 dark:border-[#1F2A3C] dark:text-slate-200"
+                              className="rounded border border-[#E4E4E7] px-3 py-1.5 font-medium text-slate-700 dark:border-[#2A2A2A] dark:text-slate-200"
                             >
                               Reject
                             </motion.button>

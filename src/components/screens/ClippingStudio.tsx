@@ -77,6 +77,9 @@ const DEFAULT_WEIGHTS = {
   standaloneStory: 10,
 };
 
+/** The workspace lists this screen reads; its loader fetches exactly these (GET /api/collections). */
+export const CLIPPING_STUDIO_LISTS = ['clipCandidates', 'projects'] as const;
+
 export function ClippingStudio({
   screen,
   workspace,
@@ -92,7 +95,8 @@ export function ClippingStudio({
     | 'clipping-hooks'
     | 'clipping-reactions'
     | 'clipping-queue';
-  workspace: WorkspaceSnapshot;
+  /** Only the lists named in CLIPPING_STUDIO_LISTS plus geminiServerConfigured. */
+  workspace: Pick<WorkspaceSnapshot, (typeof CLIPPING_STUDIO_LISTS)[number] | 'geminiServerConfigured'>;
   onNavigate: (screen: ScreenId) => void;
   onOpenProject: (projectId: string) => void;
   onAnalyzeClipSource: (payload: {
@@ -227,26 +231,26 @@ export function ClippingStudio({
         <>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <TiltCard3D delay={0.04}>
-              <h2 className="text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+              <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                 Independent Division Scope
               </h2>
-              <p className="mt-2 text-xs leading-relaxed text-[#4B5563] dark:text-[#9CA3AF]">
+              <p className="mt-2 text-xs leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
                 Operates independently of the Production Studio. Supports batch processing, compilations, and multiple concurrent clipping projects across 9:16, 16:9, 1:1, and 4:5 profiles while preserving an untouched source master.
               </p>
             </TiltCard3D>
             <TiltCard3D delay={0.08}>
-              <h2 className="text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+              <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                 Truthfulness & Context Policy
               </h2>
-              <p className="mt-2 text-xs leading-relaxed text-[#4B5563] dark:text-[#9CA3AF]">
+              <p className="mt-2 text-xs leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
                 Every candidate records before/during/after transcript context, source timecodes, hook provenance traces, and duplicate overlap flags. Never fabricates reactions or quotes.
               </p>
             </TiltCard3D>
             <TiltCard3D delay={0.12}>
-              <h2 className="text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+              <h2 className="text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                 Rights-Aware Export Gate
               </h2>
-              <p className="mt-2 text-xs leading-relaxed text-[#4B5563] dark:text-[#9CA3AF]">
+              <p className="mt-2 text-xs leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
                 Automated similarity checks provide Green/Amber/Red flags with human review—never legal clearance. Publications with missing permissions or Red flags remain held.
               </p>
             </TiltCard3D>
@@ -257,7 +261,7 @@ export function ClippingStudio({
             title="Universal Content Categories"
             meta="Expandable non-sports-only taxonomy understood by Universal Content Intelligence"
           >
-            <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-[#374151] dark:text-slate-300">
+            <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-xs text-[#3F3F46] dark:text-slate-300">
               {UNIVERSAL_CATEGORIES.map((cat, idx) => (
                 <span key={cat}>
                   {cat}
@@ -279,7 +283,7 @@ export function ClippingStudio({
                 <TiltCard3D
                   key={proj.id}
                   delay={0.05 + idx * 0.04}
-                  className="flex flex-col justify-between dark:bg-[#172030]/40"
+                  className="flex flex-col justify-between dark:bg-[#1A1A1A]/40"
                 >
                   <div>
                     <div className="flex items-center justify-between text-xs text-slate-500">
@@ -289,13 +293,13 @@ export function ClippingStudio({
                         label={`Rights ${proj.rightsState}`}
                       />
                     </div>
-                    <h3 className="mt-1.5 text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                    <h3 className="mt-1.5 text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                       {proj.title}
                     </h3>
-                    <div className="mt-0.5 text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+                    <div className="mt-0.5 text-xs text-[#52525B] dark:text-[#A1A1AA]">
                       {proj.genreOrCategory} · Source {proj.sourceDuration}
                     </div>
-                    <p className="mt-2 text-xs text-[#4B5563] dark:text-slate-300">{proj.summary}</p>
+                    <p className="mt-2 text-xs text-[#52525B] dark:text-slate-300">{proj.summary}</p>
                     <div className="mt-3 flex items-center gap-2">
                       <AnimatedProgressBar pct={proj.progressPct} tone="amber" />
                       <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400">
@@ -303,7 +307,7 @@ export function ClippingStudio({
                       </span>
                     </div>
                   </div>
-                  <div className="mt-4 flex items-center justify-between border-t border-[#E2E5EA]/70 pt-3 text-xs dark:border-[#1F2A3C]">
+                  <div className="mt-4 flex items-center justify-between border-t border-[#E4E4E7]/70 pt-3 text-xs dark:border-[#2A2A2A]">
                     <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
                       {proj.candidateCount ?? 0} candidates
                     </span>
@@ -353,7 +357,7 @@ export function ClippingStudio({
                   id="clp-proj"
                   value={srcProjectId}
                   onChange={(e) => setSrcProjectId(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                  className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                 >
                   {clippingProjects.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -370,7 +374,7 @@ export function ClippingStudio({
                   id="clp-cat"
                   value={srcCategory}
                   onChange={(e) => setSrcCategory(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                  className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                 >
                   {UNIVERSAL_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -389,7 +393,7 @@ export function ClippingStudio({
                   value={srcTitle}
                   onChange={(e) => setSrcTitle(e.target.value)}
                   placeholder="e.g., Founder explains unit economics turnaround"
-                  className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                  className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                 />
               </div>
             </div>
@@ -403,7 +407,7 @@ export function ClippingStudio({
                 value={srcTranscript}
                 onChange={(e) => setSrcTranscript(e.target.value)}
                 placeholder="Paste at least 3 sentences (preceding context, core moment, and follow-up context)..."
-                className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
               />
             </div>
             {srcError && (
@@ -417,7 +421,7 @@ export function ClippingStudio({
                 type="button"
                 disabled={srcAnalyzing || srcTitle.trim().length < 3 || srcTranscript.trim().length < 30}
                 onClick={() => handleAnalyzeSubmit('demo')}
-                className="rounded-md border border-[#E2E5EA] bg-white px-3.5 py-2 text-xs font-medium text-[#111827] hover:bg-slate-50 disabled:opacity-40 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                className="rounded-md border border-[#E4E4E7] bg-white px-3.5 py-2 text-xs font-medium text-[#0A0A0A] hover:bg-slate-50 disabled:opacity-40 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
               >
                 {srcAnalyzing ? 'Analysing…' : 'Analyse via Demo Parser'}
               </motion.button>
@@ -446,10 +450,10 @@ export function ClippingStudio({
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.2, delay: idx * 0.04 }}
-                  className="rounded-lg border border-[#E2E5EA] p-4 dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                  className="rounded-lg border border-[#E4E4E7] p-4 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">{cand.title}</span>
+                    <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">{cand.title}</span>
                     <span className="font-mono text-amber-700 dark:text-amber-400">
                       {cand.startTimecode} → {cand.endTimecode} ({cand.durationSec}s)
                     </span>
@@ -458,7 +462,7 @@ export function ClippingStudio({
                     <p className="text-slate-500 dark:text-slate-400">
                       <span className="font-medium">Before:</span> {cand.transcriptBefore}
                     </p>
-                    <p className="rounded bg-slate-100 p-2.5 text-[#111827] dark:bg-[#121824] dark:text-slate-100">
+                    <p className="rounded bg-slate-100 p-2.5 text-[#0A0A0A] dark:bg-[#111111] dark:text-slate-100">
                       <span className="font-semibold text-blue-700 dark:text-blue-400">Selected Moment:</span>{' '}
                       {cand.transcriptMoment}
                     </p>
@@ -509,9 +513,9 @@ export function ClippingStudio({
                 const val = weights[key];
                 const normalizedPct = Math.round((val / totalWeight) * 100);
                 return (
-                  <div key={key} className="space-y-1 border-b border-[#E2E5EA]/60 pb-2 dark:border-[#1F2A3C]">
+                  <div key={key} className="space-y-1 border-b border-[#E4E4E7]/60 pb-2 dark:border-[#2A2A2A]">
                     <div className="flex items-center justify-between">
-                      <label htmlFor={`wt-${key}`} className="text-[#4B5563] dark:text-slate-300">
+                      <label htmlFor={`wt-${key}`} className="text-[#52525B] dark:text-slate-300">
                         {label}
                       </label>
                       <span className="font-mono tabular-nums font-semibold">
@@ -552,7 +556,7 @@ export function ClippingStudio({
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.2, delay: idx * 0.03 }}
-                      className="flex flex-col justify-between gap-3 rounded-lg border border-[#E2E5EA] p-4 sm:flex-row sm:items-center dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                      className="flex flex-col justify-between gap-3 rounded-lg border border-[#E4E4E7] p-4 sm:flex-row sm:items-center dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                     >
                       <div>
                         <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -562,10 +566,10 @@ export function ClippingStudio({
                           <span>·</span>
                           <span>Confidence: {c.scoreConfidence}</span>
                         </div>
-                        <h3 className="mt-1 text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                        <h3 className="mt-1 text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                           {c.title}
                         </h3>
-                        <p className="mt-1 text-xs text-[#4B5563] dark:text-[#9CA3AF]">{c.rationale}</p>
+                        <p className="mt-1 text-xs text-[#52525B] dark:text-[#A1A1AA]">{c.rationale}</p>
                       </div>
                       <div className="shrink-0 text-right">
                         <div className="font-mono text-xl font-semibold tabular-nums text-blue-700 dark:text-blue-400">
@@ -590,8 +594,8 @@ export function ClippingStudio({
         >
           <div className="space-y-4">
             {workspace.clipCandidates.map((cand) => (
-              <div key={cand.id} className="rounded-lg border border-[#E2E5EA] p-4 dark:border-[#1F2A3C]">
-                <h3 className="text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+              <div key={cand.id} className="rounded-lg border border-[#E4E4E7] p-4 dark:border-[#2A2A2A]">
+                <h3 className="text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                   {cand.title}{' '}
                   <span className="font-mono text-xs font-normal text-slate-500">({cand.projectTitle})</span>
                 </h3>
@@ -600,16 +604,16 @@ export function ClippingStudio({
                     <motion.div
                       key={hook.id}
                       whileHover={{ y: -2 }}
-                      className="rounded border border-[#E2E5EA] p-3 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                      className="rounded border border-[#E4E4E7] p-3 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                     >
                       <div className="flex items-center justify-between text-slate-500">
-                        <span className="font-semibold text-[#111827] dark:text-slate-200">{hook.style}</span>
+                        <span className="font-semibold text-[#0A0A0A] dark:text-slate-200">{hook.style}</span>
                         <span className="font-mono text-amber-700 dark:text-amber-400">{hook.sourceTimecode}</span>
                       </div>
-                      <p className="mt-1.5 font-medium text-[#111827] dark:text-[#F3F4F6]">
+                      <p className="mt-1.5 font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
                         “{hook.hookText}”
                       </p>
-                      <p className="mt-1 text-[11px] text-[#4B5563] dark:text-[#9CA3AF]">
+                      <p className="mt-1 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
                         Source trace: {hook.verbatimTrace}
                       </p>
                     </motion.div>
@@ -633,7 +637,7 @@ export function ClippingStudio({
                   key={rx.id}
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="flex flex-col justify-between gap-2 rounded-lg border border-[#E2E5EA] p-4 text-xs sm:flex-row sm:items-center dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                  className="flex flex-col justify-between gap-2 rounded-lg border border-[#E4E4E7] p-4 text-xs sm:flex-row sm:items-center dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                 >
                   <div>
                     <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
@@ -642,7 +646,7 @@ export function ClippingStudio({
                       <span>·</span>
                       <span>{c.title}</span>
                     </div>
-                    <p className="mt-1 font-medium text-[#111827] dark:text-[#F3F4F6]">{rx.description}</p>
+                    <p className="mt-1 font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">{rx.description}</p>
                   </div>
                   <StatusText
                     tone={rx.authenticSource && rx.rightsClearedForPiP ? 'green' : 'amber'}
@@ -666,7 +670,7 @@ export function ClippingStudio({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Candidate List */}
           <div className="space-y-3 lg:col-span-4">
-            <div className="flex items-center gap-1 rounded-md bg-slate-200/70 p-1 dark:bg-[#172030]">
+            <div className="flex items-center gap-1 rounded-md bg-slate-200/70 p-1 dark:bg-[#1A1A1A]">
               {(['all', 'pending_review', 'approved', 'held_rights'] as const).map((tab) => (
                 <button
                   key={tab}
@@ -674,7 +678,7 @@ export function ClippingStudio({
                   onClick={() => setStatusFilter(tab)}
                   className={`relative flex-1 rounded px-2 py-1 text-[11px] font-medium whitespace-nowrap ${
                     statusFilter === tab
-                      ? 'text-[#111827] dark:text-white'
+                      ? 'text-[#0A0A0A] dark:text-white'
                       : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
@@ -682,7 +686,7 @@ export function ClippingStudio({
                     <motion.div
                       layoutId="clip-status-filter"
                       transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                      className="absolute inset-0 rounded bg-white shadow-sm dark:bg-[#121824]"
+                      className="absolute inset-0 rounded bg-white shadow-sm dark:bg-[#111111]"
                       aria-hidden="true"
                     />
                   )}
@@ -715,8 +719,8 @@ export function ClippingStudio({
                   }}
                   className={`w-full rounded-lg border p-3.5 text-left transition-colors ${
                     isSelected
-                      ? 'border-blue-700 bg-white ring-1 ring-blue-700 dark:border-blue-500 dark:bg-[#172030] dark:ring-blue-500'
-                      : 'border-[#E2E5EA] bg-white hover:border-slate-300 dark:border-[#1F2A3C] dark:bg-[#121824] dark:hover:border-[#2B3B54]'
+                      ? 'border-blue-700 bg-white ring-1 ring-blue-700 dark:border-blue-500 dark:bg-[#1A1A1A] dark:ring-blue-500'
+                      : 'border-[#E4E4E7] bg-white hover:border-slate-300 dark:border-[#2A2A2A] dark:bg-[#111111] dark:hover:border-[#333333]'
                   }`}
                 >
                   <div className="flex items-center justify-between text-[11px] text-slate-500">
@@ -742,7 +746,7 @@ export function ClippingStudio({
                       }
                     />
                   </div>
-                  <div className="mt-1.5 text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                  <div className="mt-1.5 text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                     {cand.title}
                   </div>
                   <div className="mt-1 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
@@ -785,7 +789,7 @@ export function ClippingStudio({
                   >
                     <div className="space-y-5">
                       {/* Visual Timeline / Interactive Aspect-Ratio Monitor Preview */}
-                      <div className="rounded-lg border border-[#1F2A3C] bg-[#0B0F17] p-4 text-slate-100">
+                      <div className="rounded-lg border border-[#2A2A2A] bg-[#0A0A0A] p-4 text-slate-100">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                           <span className="inline-flex items-center gap-1.5">
                             <Film className="h-3.5 w-3.5 text-blue-400" />
@@ -800,7 +804,7 @@ export function ClippingStudio({
                                 className={`rounded px-2 py-0.5 font-mono text-[11px] transition-colors ${
                                   previewAspect === ratio
                                     ? 'bg-blue-600 text-white'
-                                    : 'border border-[#1F2A3C] text-slate-400 hover:text-white'
+                                    : 'border border-[#2A2A2A] text-slate-400 hover:text-white'
                                 }`}
                               >
                                 {ratio}
@@ -812,7 +816,7 @@ export function ClippingStudio({
                               className={`rounded px-2 py-0.5 text-[11px] transition-colors ${
                                 captionsEnabled
                                   ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40'
-                                  : 'border border-[#1F2A3C] text-slate-400'
+                                  : 'border border-[#2A2A2A] text-slate-400'
                               }`}
                             >
                               Captions {captionsEnabled ? 'On' : 'Off'}
@@ -823,9 +827,9 @@ export function ClippingStudio({
                           </div>
                         </div>
                         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                          <div className="flex items-center justify-center rounded border border-[#1F2A3C] bg-[#080C12] p-3">
+                          <div className="flex items-center justify-center rounded border border-[#2A2A2A] bg-[#050505] p-3">
                             <div
-                              className={`flex flex-col justify-between rounded border border-blue-500/40 bg-[#121824] p-3 transition-all ${
+                              className={`flex flex-col justify-between rounded border border-blue-500/40 bg-[#111111] p-3 transition-all ${
                                 previewAspect === '9:16'
                                   ? 'aspect-[9/16] h-48'
                                   : previewAspect === '16:9'
@@ -849,7 +853,7 @@ export function ClippingStudio({
                               )}
                             </div>
                           </div>
-                          <div className="flex flex-col justify-between rounded border border-[#1F2A3C] bg-[#121824]/80 p-3 sm:col-span-2">
+                          <div className="flex flex-col justify-between rounded border border-[#2A2A2A] bg-[#111111]/80 p-3 sm:col-span-2">
                             <div className="flex items-center justify-between text-[11px] text-slate-400">
                               <span>Estimated Viral Opportunity</span>
                               <span className="font-mono text-slate-300">
@@ -892,14 +896,14 @@ export function ClippingStudio({
 
                       {/* Context-Preserving Transcript */}
                       <div>
-                        <h3 className="text-xs font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                        <h3 className="text-xs font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                           Transcript Context & Continuity Check
                         </h3>
-                        <div className="mt-2 space-y-1.5 rounded-md border border-[#E2E5EA] p-3 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]/40">
+                        <div className="mt-2 space-y-1.5 rounded-md border border-[#E4E4E7] p-3 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
                           <p className="text-slate-500 dark:text-slate-400">
                             <span className="font-medium">Context Before:</span> {activeCandidate.transcriptBefore}
                           </p>
-                          <p className="font-medium text-[#111827] dark:text-[#F3F4F6]">
+                          <p className="font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
                             <Clock className="mr-1 inline h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                             {activeCandidate.transcriptMoment}
                           </p>
@@ -911,7 +915,7 @@ export function ClippingStudio({
 
                       {/* Selectable Truthful Hook Variants */}
                       <div>
-                        <h3 className="text-xs font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                        <h3 className="text-xs font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                           Proposed Hook Variants (Select Active Hook)
                         </h3>
                         <div className="mt-2 space-y-2">
@@ -931,18 +935,18 @@ export function ClippingStudio({
                                 className={`w-full rounded-md border p-3 text-left text-xs transition-colors ${
                                   selected
                                     ? 'border-blue-700 bg-blue-50/50 dark:border-blue-500 dark:bg-blue-950/30'
-                                    : 'border-[#E2E5EA] hover:border-slate-300 dark:border-[#1F2A3C] dark:bg-[#172030]/40'
+                                    : 'border-[#E4E4E7] hover:border-slate-300 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40'
                                 }`}
                               >
                                 <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                                  <span className="font-semibold text-[#111827] dark:text-slate-200">
+                                  <span className="font-semibold text-[#0A0A0A] dark:text-slate-200">
                                     {hook.style} {selected ? '· Active Hook' : ''}
                                   </span>
                                   <span className="font-mono text-amber-700 dark:text-amber-400">
                                     Source {hook.sourceTimecode}
                                   </span>
                                 </div>
-                                <div className="mt-1 font-medium text-[#111827] dark:text-[#F3F4F6]">
+                                <div className="mt-1 font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
                                   “{hook.hookText}”
                                 </div>
                                 <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
@@ -956,14 +960,14 @@ export function ClippingStudio({
 
                       {/* Authentic Reaction Evidence + Rights Flags */}
                       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <div className="rounded-md border border-[#E2E5EA] p-3 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]/40">
-                          <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                        <div className="rounded-md border border-[#E4E4E7] p-3 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
+                          <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                             <Sparkles className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                             <span>Authentic Reaction Evidence</span>
                           </div>
                           <ul className="mt-2 space-y-2">
                             {activeCandidate.reactions.map((rx) => (
-                              <li key={rx.id} className="text-[#4B5563] dark:text-slate-300">
+                              <li key={rx.id} className="text-[#52525B] dark:text-slate-300">
                                 <span className="font-mono text-amber-700 dark:text-amber-400">
                                   {rx.sourceTimecode}
                                 </span>{' '}
@@ -973,12 +977,12 @@ export function ClippingStudio({
                           </ul>
                         </div>
 
-                        <div className="rounded-md border border-[#E2E5EA] p-3 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]/40">
-                          <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                        <div className="rounded-md border border-[#E4E4E7] p-3 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
+                          <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                             <ShieldAlert className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                             <span>Rights Evidence & Export Gate</span>
                           </div>
-                          <p className="mt-2 text-[#4B5563] dark:text-slate-300">{activeCandidate.rightsNotes}</p>
+                          <p className="mt-2 text-[#52525B] dark:text-slate-300">{activeCandidate.rightsNotes}</p>
                           <div className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
                             Targets: {activeCandidate.platformProfiles.join(', ')}
                           </div>
@@ -986,7 +990,7 @@ export function ClippingStudio({
                       </div>
 
                       {/* Human Approval / Correction Controls */}
-                      <div className="border-t border-[#E2E5EA] pt-4 dark:border-[#1F2A3C]">
+                      <div className="border-t border-[#E4E4E7] pt-4 dark:border-[#2A2A2A]">
                         <label htmlFor="clip-reviewer-note" className="block text-xs font-medium text-slate-700 dark:text-slate-300">
                           Editorial / Correction Note
                         </label>
@@ -996,7 +1000,7 @@ export function ClippingStudio({
                           value={noteDraft}
                           onChange={(e) => setNoteDraft(e.target.value)}
                           placeholder="Optional note for editor or rights reviewer..."
-                          className="mt-1 w-full rounded-md border border-[#E2E5EA] bg-white px-3 py-2 text-xs text-[#111827] dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-[#F3F4F6]"
+                          className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 text-xs text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                         />
                         <div className="mt-3 flex flex-wrap items-center gap-2">
                           <motion.button
@@ -1018,7 +1022,7 @@ export function ClippingStudio({
                                 reviewerNote: noteDraft || 'Corrections requested by Clipping Manager.',
                               })
                             }
-                            className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E5EA] px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#172030]"
+                            className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
                           >
                             <MessageSquareWarning className="h-3.5 w-3.5" />
                             <span>Request Corrections</span>

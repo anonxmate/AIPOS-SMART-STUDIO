@@ -1,7 +1,12 @@
-import React, { useRef } from 'react';
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
+import React from 'react';
+import { motion } from 'motion/react';
 import { STUDIO_EASE } from './Primitives';
 
+/**
+ * A figure or small panel in a grid. Kept under its original name so existing screens need no
+ * changes; it no longer tilts. Swiss treatment: no box, a hairline above that turns to the accent
+ * colour on hover, so a row of figures reads as one ruled table.
+ */
 export function TiltCard3D({
   children,
   className = '',
@@ -11,55 +16,18 @@ export function TiltCard3D({
   className?: string;
   delay?: number;
 }) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const prefersReduced = useReducedMotion();
-
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-
-  const springConfig = { stiffness: 260, damping: 24, mass: 0.6 };
-  const smoothX = useSpring(pointerX, springConfig);
-  const smoothY = useSpring(pointerY, springConfig);
-
-  const rotateX = useTransform(smoothY, [-0.5, 0.5], [3.5, -3.5]);
-  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-3.5, 3.5]);
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (prefersReduced || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    pointerX.set(nx);
-    pointerY.set(ny);
-  };
-
-  const handlePointerLeave = () => {
-    pointerX.set(0);
-    pointerY.set(0);
-  };
-
   return (
-    <div style={{ perspective: 1000 }} className="h-full">
-      <motion.div
-        ref={ref}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.22, delay, ease: STUDIO_EASE }}
-        style={
-          prefersReduced
-            ? undefined
-            : {
-                rotateX,
-                rotateY,
-                transformStyle: 'preserve-3d',
-              }
-        }
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-        className={`h-full rounded-lg border border-[#E2E5EA] bg-white p-4 transition-colors dark:border-[#1F2A3C] dark:bg-[#121824] dark:hover:border-[#2B3B54] ${className}`}
-      >
-        {children}
-      </motion.div>
-    </div>
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, delay, ease: STUDIO_EASE }}
+      className={`group relative h-full border-t border-[#D4D4D8] pt-4 pb-2 dark:border-[#333333] ${className}`}
+    >
+      <span
+        aria-hidden="true"
+        className="absolute inset-x-0 -top-px h-[2px] origin-left scale-x-0 bg-blue-700 transition-transform duration-300 ease-out group-hover:scale-x-100 dark:bg-blue-400"
+      />
+      {children}
+    </motion.div>
   );
 }

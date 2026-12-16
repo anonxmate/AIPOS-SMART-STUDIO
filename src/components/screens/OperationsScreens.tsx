@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import {
-  ArrowUpRight,
   Cpu,
   DollarSign,
   FolderKanban,
@@ -17,7 +16,6 @@ import type {
   FeatureStatus,
   RightsRecord,
   RightsRiskState,
-  ScreenId,
   TaskStatus,
   WorkspaceSnapshot,
 } from '../../types/aipos';
@@ -67,22 +65,10 @@ const FEATURE_MATURITY_MATRIX: {
     boundaryNote: 'Includes Research Claim Register, Storyboard, Shot List, Subtitles <=17 CPS preview, Ad Safe-Zones, Quality, Rights, Costs & Approvals.',
   },
   {
-    capability: 'Content Studio & External Social Distribution Desk',
-    pillar: 'Content Studio',
-    status: 'Implemented (Demo)',
-    boundaryNote: 'Manages external channel packages (Production, Trailers, Clips, Faceless), Rights-held Owner publish gates, and audience requests routed into production.',
-  },
-  {
-    capability: 'SEO & Organic Viral Growth Team Workbench',
-    pillar: 'SEO & Growth',
-    status: 'Implemented (Demo)',
-    boundaryNote: 'Optimizes organic keyword clusters, search-intent titles, hook packaging, chapters, and Brain playbook application without paid ad dependency.',
-  },
-  {
-    capability: 'Autonomous Learning Center (Online Courses, Docs, Self-Practice & Playbook Application)',
+    capability: 'Brain Feeding, Discovery Promotion, Conflict & Version Control',
     pillar: 'AIPOS Brain Centre',
     status: 'Implemented (Demo)',
-    boundaryNote: 'SSRF-guarded URL course/doc ingestion, modular curriculum drilling, before/after self-practice evaluations, autopilot loop, and gated Knowledge Library promotion.',
+    boundaryNote: 'Server-side Gemini extraction optional; deterministic untrusted-input parser active without API key.',
   },
   {
     capability: 'Clipping Transcript Analyzer, 8-Factor Scoring & Hook Traces',
@@ -132,10 +118,10 @@ function RightsReviewRow({
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.18, delay: idx * 0.03 }}
-      className="rounded-lg border border-[#E2E5EA] p-4 dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+      className="rounded-lg border border-[#E4E4E7] p-4 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+        <div className="flex items-center gap-2 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
           <ShieldCheck className="h-4 w-4 text-blue-700 dark:text-blue-400" />
           <span>{record.assetOrClaim}</span>
         </div>
@@ -152,7 +138,7 @@ function RightsReviewRow({
               setNotes(record.notes);
               setEditing((prev) => !prev);
             }}
-            className="rounded border border-[#E2E5EA] px-2.5 py-1 text-[11px] font-medium text-[#111827] hover:bg-slate-50 dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#172030]"
+            className="rounded border border-[#E4E4E7] px-2.5 py-1 text-[11px] font-medium text-[#0A0A0A] hover:bg-slate-50 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
           >
             {editing ? 'Close Review' : 'Human Review'}
           </button>
@@ -165,7 +151,7 @@ function RightsReviewRow({
       <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
         Permitted Use: {record.permittedUse} · Territory/Term: {record.territoryAndTerm}
       </div>
-      <p className="mt-2 text-[#4B5563] dark:text-slate-300">{record.notes}</p>
+      <p className="mt-2 text-[#52525B] dark:text-slate-300">{record.notes}</p>
       {record.reviewerName && (
         <div className="mt-1.5 font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
           Last Human Sign-Off: {record.reviewerName} · {record.reviewedAt?.slice(0, 19).replace('T', ' ')}
@@ -173,7 +159,7 @@ function RightsReviewRow({
       )}
 
       {editing && (
-        <div className="mt-3 space-y-3 border-t border-[#E2E5EA]/70 pt-3 dark:border-[#1F2A3C]">
+        <div className="mt-3 space-y-3 border-t border-[#E4E4E7]/70 pt-3 dark:border-[#2A2A2A]">
           <div className="text-[11px] text-amber-700 dark:text-amber-400">
             Governance Rule: Automated similarity scans do not constitute legal clearance. Human counsel/owner review is mandatory before lifting a hold.
           </div>
@@ -189,7 +175,7 @@ function RightsReviewRow({
                   setRiskState(next);
                   if (next === 'Red') setPublicationHeld(true);
                 }}
-                className="mt-1 w-full rounded border border-[#E2E5EA] bg-white px-2.5 py-1.5 text-xs dark:border-[#1F2A3C] dark:bg-[#121824]"
+                className="mt-1 w-full rounded border border-[#E4E4E7] bg-white px-2.5 py-1.5 text-xs dark:border-[#2A2A2A] dark:bg-[#111111]"
               >
                 <option value="Green">Green (Verified Evidence)</option>
                 <option value="Amber">Amber (Review Required)</option>
@@ -197,7 +183,7 @@ function RightsReviewRow({
               </select>
             </div>
             <div className="flex items-end pb-1.5">
-              <label className="flex items-center gap-2 text-xs text-[#111827] dark:text-slate-200">
+              <label className="flex items-center gap-2 text-xs text-[#0A0A0A] dark:text-slate-200">
                 <input
                   type="checkbox"
                   checked={publicationHeld}
@@ -215,14 +201,14 @@ function RightsReviewRow({
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="mt-1 w-full rounded border border-[#E2E5EA] bg-white px-2.5 py-1.5 text-xs dark:border-[#1F2A3C] dark:bg-[#121824]"
+              className="mt-1 w-full rounded border border-[#E4E4E7] bg-white px-2.5 py-1.5 text-xs dark:border-[#2A2A2A] dark:bg-[#111111]"
             />
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setEditing(false)}
-              className="rounded border border-[#E2E5EA] px-3 py-1.5 text-xs font-medium dark:border-[#1F2A3C]"
+              className="rounded border border-[#E4E4E7] px-3 py-1.5 text-xs font-medium dark:border-[#2A2A2A]"
             >
               Cancel
             </button>
@@ -243,11 +229,13 @@ function RightsReviewRow({
   );
 }
 
+/** The workspace lists this screen reads; its loader fetches exactly these (GET /api/collections). */
+export const OPERATIONS_LISTS = ['assets', 'auditEvents', 'costLedger', 'projects', 'providers', 'rightsRecords', 'roles', 'tasks'] as const;
+
 export function OperationsScreens({
   screen,
   workspace,
   onOpenProject,
-  onNavigate,
   onToggleProvider,
   onControlTask,
   onDecideRights,
@@ -259,9 +247,9 @@ export function OperationsScreens({
     | 'quality-rights'
     | 'cost-usage'
     | 'settings';
-  workspace: WorkspaceSnapshot;
+  /** Only the lists named in OPERATIONS_LISTS. */
+  workspace: Pick<WorkspaceSnapshot, (typeof OPERATIONS_LISTS)[number]>;
   onOpenProject: (projectId: string) => void;
-  onNavigate?: (screen: ScreenId) => void;
   onToggleProvider: (providerId: string, enabled: boolean) => void;
   onControlTask: (taskId: string, action: 'pause' | 'resume' | 'retry' | 'cancel') => void;
   onDecideRights: (
@@ -335,7 +323,7 @@ export function OperationsScreens({
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E2E5EA] text-[#4B5563] dark:border-[#1F2A3C] dark:text-[#9CA3AF]">
+                <tr className="border-b border-[#E4E4E7] text-[#52525B] dark:border-[#2A2A2A] dark:text-[#A1A1AA]">
                   <th className="py-2.5 pr-4 font-medium">Provider & Modality</th>
                   <th className="py-2.5 pr-4 font-medium">API & Auth Verification</th>
                   <th className="py-2.5 pr-4 font-medium">Est. Unit Cost</th>
@@ -344,17 +332,17 @@ export function OperationsScreens({
                   <th className="py-2.5 text-right font-medium">Owner Gate</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E5EA]/70 dark:divide-[#1F2A3C]">
+              <tbody className="divide-y divide-[#E4E4E7]/70 dark:divide-[#2A2A2A]">
                 {workspace.providers.map((prov, idx) => (
                   <motion.tr
                     key={prov.id}
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.16, delay: idx * 0.025 }}
-                    className="transition-colors hover:bg-slate-50/70 dark:hover:bg-[#172030]/60"
+                    className="transition-colors hover:bg-slate-50/70 dark:hover:bg-[#1A1A1A]/60"
                   >
                     <td className="py-3 pr-4">
-                      <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                      <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                         <Cpu className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                         <span>{prov.name}</span>
                       </div>
@@ -363,7 +351,7 @@ export function OperationsScreens({
                       </div>
                     </td>
                     <td className="py-3 pr-4">
-                      <div className="text-[#111827] dark:text-slate-200">{prov.apiAvailability}</div>
+                      <div className="text-[#0A0A0A] dark:text-slate-200">{prov.apiAvailability}</div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">{prov.authMethod}</div>
                     </td>
                     <td className="py-3 pr-4 font-mono tabular-nums">
@@ -371,7 +359,7 @@ export function OperationsScreens({
                       <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400">{prov.pricingUnit}</div>
                     </td>
                     <td className="py-3 pr-4 max-w-xs">
-                      <div className="text-[#374151] dark:text-slate-300">{prov.dataRetentionPolicy}</div>
+                      <div className="text-[#3F3F46] dark:text-slate-300">{prov.dataRetentionPolicy}</div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">{prov.rateLimitNote}</div>
                     </td>
                     <td className="py-3 pr-4">
@@ -394,7 +382,7 @@ export function OperationsScreens({
                         className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                           prov.ownerApprovalEnabled
                             ? 'border border-emerald-300 text-emerald-800 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-950/30'
-                            : 'border border-[#E2E5EA] text-slate-700 hover:bg-slate-50 dark:border-[#1F2A3C] dark:text-slate-200 dark:hover:bg-[#172030]'
+                            : 'border border-[#E4E4E7] text-slate-700 hover:bg-slate-50 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]'
                         }`}
                       >
                         {prov.ownerApprovalEnabled ? 'Approved (Mock)' : 'Approve Adapter'}
@@ -420,7 +408,7 @@ export function OperationsScreens({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search projects or assets…"
-                  className="rounded-md border border-[#E2E5EA] bg-white py-1.5 pr-3 pl-8 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+                  className="rounded-md border border-[#E4E4E7] bg-white py-1.5 pr-3 pl-8 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
                 />
               </div>
             }
@@ -437,14 +425,14 @@ export function OperationsScreens({
                   <TiltCard3D
                     key={p.id}
                     delay={idx * 0.03}
-                    className="flex flex-col justify-between text-xs dark:bg-[#172030]/40"
+                    className="flex flex-col justify-between text-xs dark:bg-[#1A1A1A]/40"
                   >
                     <div>
                       <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
                         <span className="font-mono">{p.code}</span>
                         <span className="capitalize">{p.division}</span>
                       </div>
-                      <h3 className="mt-1 text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                      <h3 className="mt-1 text-sm font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                         {p.title}
                       </h3>
                       <div className="mt-0.5 text-slate-500 dark:text-slate-400">{p.isolationNamespace}</div>
@@ -458,7 +446,7 @@ export function OperationsScreens({
                         </span>
                       </div>
                     </div>
-                    <div className="mt-4 flex items-center justify-between border-t border-[#E2E5EA]/70 pt-3 dark:border-[#1F2A3C]">
+                    <div className="mt-4 flex items-center justify-between border-t border-[#E4E4E7]/70 pt-3 dark:border-[#2A2A2A]">
                       <StatusText
                         tone={p.rightsState === 'Green' ? 'green' : p.rightsState === 'Amber' ? 'amber' : 'red'}
                         label={`Rights ${p.rightsState}`}
@@ -478,11 +466,11 @@ export function OperationsScreens({
           </SectionCard>
 
           <SectionCard delay={0.1} title={`Global Asset Register (${workspace.assets.length} DEMO)`}>
-            <div className="divide-y divide-[#E2E5EA]/70 text-xs dark:divide-[#1F2A3C]">
+            <div className="divide-y divide-[#E4E4E7]/70 text-xs dark:divide-[#2A2A2A]">
               {workspace.assets.map((a) => (
                 <div key={a.id} className="flex flex-col justify-between gap-2 py-3 sm:flex-row sm:items-center">
                   <div>
-                    <div className="flex items-center gap-1.5 font-mono font-medium text-[#111827] dark:text-[#F3F4F6]">
+                    <div className="flex items-center gap-1.5 font-mono font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
                       <FolderKanban className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                       <span>{a.name}</span>
                     </div>
@@ -502,68 +490,10 @@ export function OperationsScreens({
       )}
 
       {screen === 'team-tasks' && (
-        <div className="space-y-6">
-          <SectionCard
-            title={`Studio Teams, Departmental Roles & Pipeline (${workspace.studioTeams.length} Teams)`}
-            meta="Clear division of responsibilities across Production, Trailers, SEO & Organic Growth, Content Studio Social Operations, Clipping, Brain Academy, and Governance."
-          >
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {workspace.studioTeams.map((team) => (
-                <div
-                  key={team.id}
-                  className="flex flex-col justify-between rounded-lg border border-[#E2E5EA] bg-[#F9FAFB]/70 p-4 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]/40"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] font-semibold uppercase text-blue-700 dark:text-blue-400">
-                        {team.pillar}
-                      </span>
-                      <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
-                        Lead: {team.leadRole}
-                      </span>
-                    </div>
-                    <h3 className="mt-1 text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
-                      {team.name}
-                    </h3>
-                    <p className="mt-1.5 text-[11px] leading-relaxed text-[#4B5563] dark:text-[#9CA3AF]">
-                      {team.coreMandate}
-                    </p>
-                    <div className="mt-2 text-[10px] text-slate-500 dark:text-slate-400">
-                      Roles ({team.teamMembersCount}): {team.rolesIncluded.join(' · ')}
-                    </div>
-                    <div className="mt-3 space-y-1 border-t border-[#E2E5EA]/70 pt-2 text-[11px] dark:border-[#1F2A3C]">
-                      <div>
-                        <span className="font-medium text-[#111827] dark:text-slate-200">Receives From:</span>{' '}
-                        <span className="text-slate-500 dark:text-slate-400">{team.receivesFrom}</span>
-                      </div>
-                      <div>
-                        <span className="font-medium text-[#111827] dark:text-slate-200">Hands Off To:</span>{' '}
-                        <span className="text-slate-500 dark:text-slate-400">{team.handsOffTo}</span>
-                      </div>
-                      <div className="text-amber-700 dark:text-amber-400">
-                        Approval Boundary: {team.approvalBoundary}
-                      </div>
-                    </div>
-                  </div>
-                  {onNavigate && (
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(team.targetScreen)}
-                      className="mt-3 inline-flex items-center justify-between rounded border border-[#E2E5EA] bg-white px-3 py-1.5 text-[11px] font-medium text-[#111827] hover:border-blue-500 dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-slate-200"
-                    >
-                      <span>Open Team Workspace</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </SectionCard>
-
-          <SectionCard
-            title="Background Orchestration Queue (DEMO)"
-            meta="Idempotent jobs with bounded retries; dead-letter isolation prevents runaway paid execution"
-          >
+        <SectionCard
+          title="Background Orchestration Queue (DEMO)"
+          meta="Idempotent jobs with bounded retries; dead-letter isolation prevents runaway paid execution"
+        >
           <div className="mb-4 flex flex-wrap gap-1.5 text-xs">
             {(['all', 'running', 'queued', 'blocked', 'awaiting_approval', 'failed'] as const).map((statusKey) => {
               const count =
@@ -579,7 +509,7 @@ export function OperationsScreens({
                   className={`rounded-md border px-2.5 py-1 font-medium transition-colors ${
                     active
                       ? 'border-blue-700 bg-blue-700 text-white dark:border-blue-500 dark:bg-blue-600'
-                      : 'border-[#E2E5EA] bg-[#F9FAFB] text-[#4B5563] hover:bg-slate-100 dark:border-[#1F2A3C] dark:bg-[#172030]/60 dark:text-slate-300'
+                      : 'border-[#E4E4E7] bg-[#FAFAFA] text-[#52525B] hover:bg-slate-100 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/60 dark:text-slate-300'
                   }`}
                 >
                   {statusKey === 'all' ? 'All' : statusKey.replace('_', ' ')} ({count})
@@ -591,7 +521,7 @@ export function OperationsScreens({
           <div className="overflow-x-auto">
             <table className="w-full min-w-[880px] text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E2E5EA] text-[#4B5563] dark:border-[#1F2A3C] dark:text-[#9CA3AF]">
+                <tr className="border-b border-[#E4E4E7] text-[#52525B] dark:border-[#2A2A2A] dark:text-[#A1A1AA]">
                   <th className="py-2 pr-4 font-medium">Task & Engine</th>
                   <th className="py-2 pr-4 font-medium">Project</th>
                   <th className="py-2 pr-4 font-medium">Idempotency Key</th>
@@ -601,7 +531,7 @@ export function OperationsScreens({
                   <th className="py-2 text-right font-medium">Queue Controls</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E5EA]/70 dark:divide-[#1F2A3C]">
+              <tbody className="divide-y divide-[#E4E4E7]/70 dark:divide-[#2A2A2A]">
                 {filteredTasks.map((t, idx) => (
                   <motion.tr
                     key={t.id}
@@ -610,13 +540,13 @@ export function OperationsScreens({
                     transition={{ duration: 0.16, delay: idx * 0.025 }}
                   >
                     <td className="py-3 pr-4">
-                      <div className="font-medium text-[#111827] dark:text-[#F3F4F6]">{t.title}</div>
+                      <div className="font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">{t.title}</div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">{t.engine} · {t.assignee}</div>
                       {t.blocker && (
                         <div className="mt-1 text-[11px] text-rose-700 dark:text-rose-400">{t.blocker}</div>
                       )}
                     </td>
-                    <td className="py-3 pr-4 text-[#374151] dark:text-slate-300">{t.projectTitle}</td>
+                    <td className="py-3 pr-4 text-[#3F3F46] dark:text-slate-300">{t.projectTitle}</td>
                     <td className="py-3 pr-4 font-mono text-[11px] text-slate-500 dark:text-slate-400">{t.idempotencyKey}</td>
                     <td className="py-3 pr-4 font-mono tabular-nums">
                       {t.retries}/{t.maxRetries}
@@ -635,7 +565,7 @@ export function OperationsScreens({
                             type="button"
                             onClick={() => onControlTask(t.id, 'pause')}
                             title="Pause to queue"
-                            className="inline-flex items-center gap-1 rounded border border-[#E2E5EA] px-2 py-1 text-[11px] hover:bg-slate-50 dark:border-[#1F2A3C] dark:hover:bg-[#172030]"
+                            className="inline-flex items-center gap-1 rounded border border-[#E4E4E7] px-2 py-1 text-[11px] hover:bg-slate-50 dark:border-[#2A2A2A] dark:hover:bg-[#1A1A1A]"
                           >
                             <Pause className="h-3 w-3" />
                             <span>Pause</span>
@@ -646,7 +576,7 @@ export function OperationsScreens({
                             onClick={() => onControlTask(t.id, 'resume')}
                             disabled={t.status === 'blocked' || t.status === 'failed'}
                             title="Resume execution"
-                            className="inline-flex items-center gap-1 rounded border border-[#E2E5EA] px-2 py-1 text-[11px] hover:bg-slate-50 disabled:opacity-40 dark:border-[#1F2A3C] dark:hover:bg-[#172030]"
+                            className="inline-flex items-center gap-1 rounded border border-[#E4E4E7] px-2 py-1 text-[11px] hover:bg-slate-50 disabled:opacity-40 dark:border-[#2A2A2A] dark:hover:bg-[#1A1A1A]"
                           >
                             <Play className="h-3 w-3" />
                             <span>Resume</span>
@@ -677,15 +607,14 @@ export function OperationsScreens({
               </tbody>
             </table>
           </div>
-          </SectionCard>
-        </div>
+        </SectionCard>
       )}
 
       {screen === 'quality-rights' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <TiltCard3D delay={0.04}>
-              <div className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">Cleared / Low Risk (DEMO)</div>
+              <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Cleared / Low Risk (DEMO)</div>
               <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
                 {workspace.rightsRecords.filter((r) => r.riskState === 'Green').length}
               </div>
@@ -694,7 +623,7 @@ export function OperationsScreens({
               </div>
             </TiltCard3D>
             <TiltCard3D delay={0.08}>
-              <div className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">Amber Review Required (DEMO)</div>
+              <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Amber Review Required (DEMO)</div>
               <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-amber-700 dark:text-amber-400">
                 {workspace.rightsRecords.filter((r) => r.riskState === 'Amber').length}
               </div>
@@ -703,7 +632,7 @@ export function OperationsScreens({
               </div>
             </TiltCard3D>
             <TiltCard3D delay={0.12}>
-              <div className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">Red / Publication Held (DEMO)</div>
+              <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Red / Publication Held (DEMO)</div>
               <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-rose-700 dark:text-rose-400">
                 {workspace.rightsRecords.filter((r) => r.riskState === 'Red' || r.publicationHeld).length}
               </div>
@@ -736,8 +665,8 @@ export function OperationsScreens({
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <TiltCard3D delay={0.04}>
-              <div className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">Total Settled Spend (DEMO)</div>
-              <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-[#111827] dark:text-[#F3F4F6]">
+              <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Total Settled Spend (DEMO)</div>
+              <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">
                 ${workspace.projects.reduce((s, p) => s + p.spentUsd, 0).toFixed(2)}
               </div>
               <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
@@ -745,7 +674,7 @@ export function OperationsScreens({
               </div>
             </TiltCard3D>
             <TiltCard3D delay={0.08}>
-              <div className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">Active Reserved Funds (DEMO)</div>
+              <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Active Reserved Funds (DEMO)</div>
               <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-amber-700 dark:text-amber-400">
                 ${workspace.projects.reduce((s, p) => s + p.reservedUsd, 0).toFixed(2)}
               </div>
@@ -754,7 +683,7 @@ export function OperationsScreens({
               </div>
             </TiltCard3D>
             <TiltCard3D delay={0.12}>
-              <div className="text-xs text-[#4B5563] dark:text-[#9CA3AF]">Global Demo Budget Ceiling</div>
+              <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Global Demo Budget Ceiling</div>
               <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-blue-700 dark:text-blue-400">
                 ${workspace.projects.reduce((s, p) => s + p.budgetCapUsd, 0).toFixed(0)}
               </div>
@@ -772,7 +701,7 @@ export function OperationsScreens({
           <div className="overflow-x-auto">
             <table className="w-full min-w-[740px] text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E2E5EA] text-[#4B5563] dark:border-[#1F2A3C] dark:text-[#9CA3AF]">
+                <tr className="border-b border-[#E4E4E7] text-[#52525B] dark:border-[#2A2A2A] dark:text-[#A1A1AA]">
                   <th className="py-2 pr-4 font-medium">Project</th>
                   <th className="py-2 pr-4 font-medium">Provider & Operation</th>
                   <th className="py-2 pr-4 font-medium">Units</th>
@@ -781,7 +710,7 @@ export function OperationsScreens({
                   <th className="py-2 text-right font-medium">Ledger State</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E5EA]/70 dark:divide-[#1F2A3C]">
+              <tbody className="divide-y divide-[#E4E4E7]/70 dark:divide-[#2A2A2A]">
                 {workspace.costLedger.map((entry, idx) => (
                   <motion.tr
                     key={entry.id}
@@ -789,17 +718,17 @@ export function OperationsScreens({
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.16, delay: idx * 0.03 }}
                   >
-                    <td className="py-3 pr-4 font-medium text-[#111827] dark:text-[#F3F4F6]">
+                    <td className="py-3 pr-4 font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">
                       {entry.projectTitle}
                     </td>
                     <td className="py-3 pr-4">
-                      <div className="flex items-center gap-1.5 text-[#111827] dark:text-slate-200">
+                      <div className="flex items-center gap-1.5 text-[#0A0A0A] dark:text-slate-200">
                         <DollarSign className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
                         <span>{entry.operation}</span>
                       </div>
                       <div className="text-[11px] text-slate-500 dark:text-slate-400">{entry.providerName}</div>
                     </td>
-                    <td className="py-3 pr-4 text-[#4B5563] dark:text-slate-300">{entry.units}</td>
+                    <td className="py-3 pr-4 text-[#52525B] dark:text-slate-300">{entry.units}</td>
                     <td className="py-3 pr-4 text-right font-mono tabular-nums">${entry.reservedUsd.toFixed(2)}</td>
                     <td className="py-3 pr-4 text-right font-mono tabular-nums font-semibold">
                       ${entry.settledUsd.toFixed(2)}
@@ -825,7 +754,7 @@ export function OperationsScreens({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E2E5EA] text-[#4B5563] dark:border-[#1F2A3C] dark:text-[#9CA3AF]">
+                  <tr className="border-b border-[#E4E4E7] text-[#52525B] dark:border-[#2A2A2A] dark:text-[#A1A1AA]">
                     <th className="py-2 pr-4 font-medium">Role</th>
                     <th className="py-2 pr-4 font-medium">Authority Summary</th>
                     <th className="py-2 pr-4 text-center font-medium">Spend</th>
@@ -834,16 +763,16 @@ export function OperationsScreens({
                     <th className="py-2 text-right font-medium">Members (DEMO)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E5EA]/70 dark:divide-[#1F2A3C]">
+                <tbody className="divide-y divide-[#E4E4E7]/70 dark:divide-[#2A2A2A]">
                   {workspace.roles.map((r) => (
                     <tr key={r.role}>
-                      <td className="py-3 pr-4 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                      <td className="py-3 pr-4 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                         <span className="inline-flex items-center gap-1.5">
                           <Users className="h-3.5 w-3.5 text-slate-400" />
                           <span>{r.role}</span>
                         </span>
                       </td>
-                      <td className="py-3 pr-4 max-w-md text-[#4B5563] dark:text-slate-300">
+                      <td className="py-3 pr-4 max-w-md text-[#52525B] dark:text-slate-300">
                         {r.authoritySummary}
                       </td>
                       <td className="py-3 pr-4 text-center font-mono">{r.canApproveSpend ? 'Yes' : 'No'}</td>
@@ -865,17 +794,17 @@ export function OperationsScreens({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[740px] text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E2E5EA] text-[#4B5563] dark:border-[#1F2A3C] dark:text-[#9CA3AF]">
+                  <tr className="border-b border-[#E4E4E7] text-[#52525B] dark:border-[#2A2A2A] dark:text-[#A1A1AA]">
                     <th className="py-2 pr-4 font-medium">Capability</th>
                     <th className="py-2 pr-4 font-medium">Pillar</th>
                     <th className="py-2 pr-4 font-medium">Maturity Label</th>
                     <th className="py-2 font-medium">Boundary & Handoff Note</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E5EA]/70 dark:divide-[#1F2A3C]">
+                <tbody className="divide-y divide-[#E4E4E7]/70 dark:divide-[#2A2A2A]">
                   {FEATURE_MATURITY_MATRIX.map((row) => (
                     <tr key={row.capability}>
-                      <td className="py-2.5 pr-4 font-medium text-[#111827] dark:text-[#F3F4F6]">{row.capability}</td>
+                      <td className="py-2.5 pr-4 font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">{row.capability}</td>
                       <td className="py-2.5 pr-4 text-slate-500 dark:text-slate-400">{row.pillar}</td>
                       <td className="py-2.5 pr-4">
                         <StatusText
@@ -891,7 +820,7 @@ export function OperationsScreens({
                           label={row.status}
                         />
                       </td>
-                      <td className="py-2.5 text-[#4B5563] dark:text-slate-300">{row.boundaryNote}</td>
+                      <td className="py-2.5 text-[#52525B] dark:text-slate-300">{row.boundaryNote}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -911,7 +840,7 @@ export function OperationsScreens({
                   onChange={(e) =>
                     setAuditOutcomeFilter(e.target.value as typeof auditOutcomeFilter)
                   }
-                  className="rounded-md border border-[#E2E5EA] bg-white px-2.5 py-1.5 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+                  className="rounded-md border border-[#E4E4E7] bg-white px-2.5 py-1.5 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
                 >
                   <option value="all">All outcomes</option>
                   <option value="allowed">allowed</option>
@@ -926,22 +855,22 @@ export function OperationsScreens({
                     value={auditSearch}
                     onChange={(e) => setAuditSearch(e.target.value)}
                     placeholder="Correlation ID or action…"
-                    className="rounded-md border border-[#E2E5EA] bg-white py-1.5 pr-3 pl-8 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]"
+                    className="rounded-md border border-[#E4E4E7] bg-white py-1.5 pr-3 pl-8 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]"
                   />
                 </div>
               </div>
             }
           >
-            <div className="divide-y divide-[#E2E5EA]/70 text-xs dark:divide-[#1F2A3C]">
+            <div className="divide-y divide-[#E4E4E7]/70 text-xs dark:divide-[#2A2A2A]">
               {filteredAudit.map((ev) => (
                 <div key={ev.id} className="flex flex-col justify-between gap-2 py-2.5 sm:flex-row sm:items-center">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono font-semibold text-[#111827] dark:text-[#F3F4F6]">{ev.action}</span>
+                      <span className="font-mono font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">{ev.action}</span>
                       <span className="font-mono text-[11px] text-amber-700 dark:text-amber-400">{ev.correlationId}</span>
                       <span className="text-slate-500">· {ev.scope}</span>
                     </div>
-                    <p className="mt-0.5 text-[#4B5563] dark:text-slate-300">{ev.detail}</p>
+                    <p className="mt-0.5 text-[#52525B] dark:text-slate-300">{ev.detail}</p>
                   </div>
                   <div className="shrink-0 text-right font-mono text-[11px] text-slate-500 dark:text-slate-400">
                     <div>{ev.outcome}</div>

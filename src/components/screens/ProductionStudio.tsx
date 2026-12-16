@@ -227,6 +227,9 @@ const VERTICAL_CATALOGUE: Record<
   },
 };
 
+/** The workspace lists this screen reads; its loader fetches exactly these (GET /api/collections). */
+export const PRODUCTION_STUDIO_LISTS = ['campaignItems', 'projects', 'trailerCuts'] as const;
+
 export function ProductionStudio({
   screen,
   workspace,
@@ -240,7 +243,8 @@ export function ProductionStudio({
     | 'production-documentaries'
     | 'production-cartoons'
     | 'production-real-estate';
-  workspace: WorkspaceSnapshot;
+  /** Only the lists named in PRODUCTION_STUDIO_LISTS. */
+  workspace: Pick<WorkspaceSnapshot, (typeof PRODUCTION_STUDIO_LISTS)[number]>;
   onNavigate: (screen: ScreenId) => void;
   onOpenProject: (projectId: string) => void;
   onOpenScriptEngine: (vertical?: ProductionVertical) => void;
@@ -312,7 +316,7 @@ export function ProductionStudio({
                 whileTap={{ scale: 0.98 }}
                 type="button"
                 onClick={() => onNavigate('production-home')}
-                className="rounded-md border border-[#E2E5EA] bg-white px-3.5 py-2 text-xs font-medium text-[#111827] hover:bg-slate-50 dark:border-[#1F2A3C] dark:bg-[#172030] dark:text-slate-200 dark:hover:bg-[#1E293B]"
+                className="rounded-md border border-[#E4E4E7] bg-white px-3.5 py-2 text-xs font-medium text-[#0A0A0A] hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-slate-200 dark:hover:bg-[#222222]"
               >
                 All Production Verticals
               </motion.button>
@@ -340,11 +344,11 @@ export function ProductionStudio({
           >
             <div className="flex flex-col justify-between gap-4 rounded-lg border border-blue-200 bg-blue-50/70 p-4 lg:flex-row lg:items-center dark:border-blue-900/60 dark:bg-blue-950/25">
               <div className="space-y-1 text-xs">
-                <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                   <Sparkles className="h-4 w-4 text-blue-700 dark:text-blue-400" aria-hidden="true" />
                   <span>Without scripting there is no production — generate ideas, research dossiers, hooks, beats & scene-to-storyboard prompts</span>
                 </div>
-                <p className="text-[#4B5563] dark:text-[#9CA3AF]">
+                <p className="text-[#52525B] dark:text-[#A1A1AA]">
                   Combines guided ideation sparks, 3 high-retention opening hooks, alternate working titles, research verification, formatted scenes, voiceover direction cues, and upload packaging for Movies, Documentaries, Cartoons, and Real Estate.
                 </p>
               </div>
@@ -363,7 +367,7 @@ export function ProductionStudio({
                     whileTap={{ scale: 0.98 }}
                     type="button"
                     onClick={() => onOpenScriptEngine(item.id)}
-                    className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-medium text-blue-800 transition-colors hover:bg-blue-700 hover:text-white dark:border-blue-800 dark:bg-[#121824] dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white"
+                    className="rounded-md border border-blue-300 bg-white px-3 py-1.5 text-xs font-medium text-blue-800 transition-colors hover:bg-blue-700 hover:text-white dark:border-blue-800 dark:bg-[#111111] dark:text-blue-300 dark:hover:bg-blue-600 dark:hover:text-white"
                   >
                     {item.label}
                   </motion.button>
@@ -421,7 +425,7 @@ export function ProductionStudio({
                     <button
                       type="button"
                       onClick={() => onNavigate(card.id)}
-                      className="group flex h-full w-full flex-col justify-between rounded-lg bg-[#F9FAFB] p-4 text-left transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-blue-600 dark:bg-[#172030]/60 dark:hover:bg-[#172030]"
+                      className="group flex h-full w-full flex-col justify-between rounded-lg bg-[#FAFAFA] p-4 text-left transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-blue-600 dark:bg-[#1A1A1A]/60 dark:hover:bg-[#1A1A1A]"
                     >
                       <div>
                         <div className="flex items-center justify-between">
@@ -430,10 +434,10 @@ export function ProductionStudio({
                             {card.count} demo
                           </span>
                         </div>
-                        <h3 className="mt-3 text-base font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                        <h3 className="mt-3 text-base font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                           {card.name}
                         </h3>
-                        <p className="mt-1 text-xs leading-relaxed text-[#4B5563] dark:text-[#9CA3AF]">
+                        <p className="mt-1 text-xs leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">
                           {card.desc}
                         </p>
                       </div>
@@ -449,13 +453,13 @@ export function ProductionStudio({
 
             {/* Promotional & Release Sub-Studios */}
             <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="flex flex-col justify-between gap-3 rounded-lg border border-[#E2E5EA] bg-[#F9FAFB] p-4 sm:flex-row sm:items-center dark:border-[#1F2A3C] dark:bg-[#172030]/50">
+              <div className="flex flex-col justify-between gap-3 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-4 sm:flex-row sm:items-center dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/50">
                 <div className="space-y-1 text-xs">
-                  <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                  <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                     <Clapperboard className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                     <span>SITE — Smart Intelligence Trailer Engine</span>
                   </div>
-                  <p className="text-[#4B5563] dark:text-[#9CA3AF]">
+                  <p className="text-[#52525B] dark:text-[#A1A1AA]">
                     Traced moment ranking, spoiler ceilings, 4K/1080p honesty & 11-state content-team delivery ({workspace.trailerCuts.length} demo cuts).
                   </p>
                 </div>
@@ -467,20 +471,20 @@ export function ProductionStudio({
                   Open SITE
                 </button>
               </div>
-              <div className="flex flex-col justify-between gap-3 rounded-lg border border-[#E2E5EA] bg-[#F9FAFB] p-4 sm:flex-row sm:items-center dark:border-[#1F2A3C] dark:bg-[#172030]/50">
+              <div className="flex flex-col justify-between gap-3 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-4 sm:flex-row sm:items-center dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/50">
                 <div className="space-y-1 text-xs">
-                  <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                  <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                     <CalendarDays className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                     <span>Movie Anticipation Campaign Manager</span>
                   </div>
-                  <p className="text-[#4B5563] dark:text-[#9CA3AF]">
+                  <p className="text-[#52525B] dark:text-[#A1A1AA]">
                     7-stage promotional calendar & kanban with genuine-BTS enforcement and missing-asset alerts ({workspace.campaignItems.length} demo items).
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onNavigate('production-campaign')}
-                  className="shrink-0 whitespace-nowrap rounded-md border border-[#E2E5EA] bg-white px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-slate-50 dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-slate-200 dark:hover:bg-[#1E293B]"
+                  className="shrink-0 whitespace-nowrap rounded-md border border-[#E4E4E7] bg-white px-3 py-1.5 text-xs font-medium text-[#0A0A0A] hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-slate-200 dark:hover:bg-[#222222]"
                 >
                   Open Campaign
                 </button>
@@ -504,7 +508,7 @@ export function ProductionStudio({
                     className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                       active
                         ? 'border-blue-700 bg-blue-700 text-white dark:border-blue-500 dark:bg-blue-600'
-                        : 'border-[#E2E5EA] bg-[#F9FAFB] text-[#111827] hover:bg-slate-100 dark:border-[#1F2A3C] dark:bg-[#172030]/60 dark:text-slate-200 dark:hover:bg-[#172030]'
+                        : 'border-[#E4E4E7] bg-[#FAFAFA] text-[#0A0A0A] hover:bg-slate-100 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/60 dark:text-slate-200 dark:hover:bg-[#1A1A1A]'
                     }`}
                   >
                     {cluster.title}
@@ -520,10 +524,10 @@ export function ProductionStudio({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.16, ease: STUDIO_EASE }}
-                className="mt-4 rounded-lg border border-[#E2E5EA] bg-[#F9FAFB] p-4 text-xs dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                className="mt-4 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-4 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                  <div className="flex items-center gap-2 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                     <Cpu className="h-4 w-4 text-blue-700 dark:text-blue-400" />
                     <span>{activeCluster.title}</span>
                   </div>
@@ -535,14 +539,14 @@ export function ProductionStudio({
                   {activeCluster.engines.map((engine) => (
                     <div
                       key={engine}
-                      className="rounded border border-[#E2E5EA] bg-white px-3 py-2 font-medium text-[#111827] dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-slate-200"
+                      className="rounded border border-[#E4E4E7] bg-white px-3 py-2 font-medium text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-slate-200"
                     >
                       {engine}
                     </div>
                   ))}
                 </div>
-                <p className="mt-3 border-t border-[#E2E5EA]/70 pt-2.5 text-[11px] text-[#4B5563] dark:border-[#1F2A3C] dark:text-[#9CA3AF]">
-                  <span className="font-semibold text-[#111827] dark:text-slate-200">Governance Guardrail:</span>{' '}
+                <p className="mt-3 border-t border-[#E4E4E7]/70 pt-2.5 text-[11px] text-[#52525B] dark:border-[#2A2A2A] dark:text-[#A1A1AA]">
+                  <span className="font-semibold text-[#0A0A0A] dark:text-slate-200">Governance Guardrail:</span>{' '}
                   {activeCluster.guardrail}
                 </p>
               </motion.div>
@@ -562,12 +566,12 @@ export function ProductionStudio({
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.16, delay: 0.14 + idx * 0.015 }}
-                    className="rounded border border-[#E2E5EA] px-2.5 py-2 dark:border-[#1F2A3C] dark:bg-[#172030]/40"
+                    className="rounded border border-[#E4E4E7] px-2.5 py-2 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
                   >
                     <span className="font-mono text-[11px] text-amber-700 dark:text-amber-400">
                       {String(idx + 1).padStart(2, '0')}.
                     </span>{' '}
-                    <span className="font-medium text-[#111827] dark:text-slate-200">{stage}</span>
+                    <span className="font-medium text-[#0A0A0A] dark:text-slate-200">{stage}</span>
                   </motion.li>
                 ))}
               </ol>
@@ -580,10 +584,10 @@ export function ProductionStudio({
             >
               <div className="grid grid-cols-1 gap-x-6 gap-y-2.5 text-xs sm:grid-cols-2">
                 {EXCELLENCE_WEIGHTS.map((item) => (
-                  <div key={item.label} className="space-y-1 border-b border-[#E2E5EA]/60 pb-2 dark:border-[#1F2A3C]">
+                  <div key={item.label} className="space-y-1 border-b border-[#E4E4E7]/60 pb-2 dark:border-[#2A2A2A]">
                     <div className="flex items-center justify-between">
-                      <span className="text-[#4B5563] dark:text-slate-300">{item.label}</span>
-                      <span className="font-mono tabular-nums font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                      <span className="text-[#52525B] dark:text-slate-300">{item.label}</span>
+                      <span className="font-mono tabular-nums font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                         {item.weight}
                       </span>
                     </div>
@@ -616,7 +620,7 @@ export function ProductionStudio({
                       className={`rounded border px-2.5 py-1 transition-colors ${
                         active
                           ? 'border-blue-700 bg-blue-700 text-white dark:border-blue-500 dark:bg-blue-600'
-                          : 'border-[#E2E5EA] bg-[#F9FAFB] text-[#111827] hover:bg-slate-100 dark:border-[#1F2A3C] dark:bg-[#172030]/60 dark:text-slate-200'
+                          : 'border-[#E4E4E7] bg-[#FAFAFA] text-[#0A0A0A] hover:bg-slate-100 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/60 dark:text-slate-200'
                       }`}
                     >
                       {g}
@@ -638,7 +642,7 @@ export function ProductionStudio({
                       className={`rounded border px-2.5 py-1 font-mono text-[11px] transition-colors ${
                         active
                           ? 'border-amber-600 bg-amber-600 text-white'
-                          : 'border-[#E2E5EA] bg-white text-[#4B5563] hover:bg-slate-50 dark:border-[#1F2A3C] dark:bg-[#121824] dark:text-slate-300'
+                          : 'border-[#E4E4E7] bg-white text-[#52525B] hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-slate-300'
                       }`}
                     >
                       {fmt}
@@ -648,7 +652,7 @@ export function ProductionStudio({
               </div>
             </div>
             {selectedTag && (
-              <div className="rounded border border-blue-200 bg-blue-50/70 p-3 text-[#1E3A8A] dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-200">
+              <div className="rounded border border-blue-200 bg-blue-50/70 p-3 text-[#00268A] dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-200">
                 <span className="font-semibold">Blueprint Profile Active: {selectedTag}</span> — Isolated project workspace provisions tailored story/continuity templates, subtitle dictionaries, and vertical-specific rights gates when initialized.
               </div>
             )}
@@ -663,21 +667,21 @@ export function ProductionStudio({
           meta="Target capacity: 100+ cast characters per movie with permanent internal identity records"
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3 text-xs">
-            <div className="rounded border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
-              <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">Supported Genres & Formats</div>
-              <p className="mt-1 text-[#4B5563] dark:text-[#9CA3AF]">
+            <div className="rounded border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
+              <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">Supported Genres & Formats</div>
+              <p className="mt-1 text-[#52525B] dark:text-[#A1A1AA]">
                 Action, adventure, African folktales, crime, thriller, horror, romance, drama, comedy, sci-fi, fantasy, historical, war, mystery, faith-based, sports, musical · Shorts, features, mini-series, episodic series, anthologies.
               </p>
             </div>
-            <div className="rounded border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
-              <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">Character Intelligence</div>
-              <p className="mt-1 text-[#4B5563] dark:text-[#9CA3AF]">
+            <div className="rounded border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
+              <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">Character Intelligence</div>
+              <p className="mt-1 text-[#52525B] dark:text-[#A1A1AA]">
                 Permanent internal identity IDs with production-specific aliases, reference sheets, costume/prop continuity, voice locks, and relationship graphs.
               </p>
             </div>
-            <div className="rounded border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
-              <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">Localization & Subtitles</div>
-              <p className="mt-1 text-[#4B5563] dark:text-[#9CA3AF]">
+            <div className="rounded border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
+              <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">Localization & Subtitles</div>
+              <p className="mt-1 text-[#52525B] dark:text-[#A1A1AA]">
                 Final-edited-audio transcription (not screenplay-only) supporting English, Nigerian Pidgin, Yoruba, Igbo, Hausa, French, and SRT/VTT/ASS tracks.
               </p>
             </div>
@@ -691,15 +695,15 @@ export function ProductionStudio({
           meta="Zero fabrication policy: never fabricate interviews, quotes, archival footage, statistics, or citations"
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 text-xs">
-            <div className="rounded border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
-              <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">Source Provenance Discipline</div>
-              <p className="mt-1 text-[#4B5563] dark:text-[#9CA3AF]">
+            <div className="rounded border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
+              <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">Source Provenance Discipline</div>
+              <p className="mt-1 text-[#52525B] dark:text-[#A1A1AA]">
                 Every claim, date, figure, and quotation logs source title, publisher, URL, access/publication date, verification status, and any conflicting evidence.
               </p>
             </div>
-            <div className="rounded border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
-              <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">Reenactment & Synthetic Visual Labelling</div>
-              <p className="mt-1 text-[#4B5563] dark:text-[#9CA3AF]">
+            <div className="rounded border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
+              <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">Reenactment & Synthetic Visual Labelling</div>
+              <p className="mt-1 text-[#52525B] dark:text-[#A1A1AA]">
                 Reenactments and synthetic illustrative visuals are visibly labelled whenever audiences could mistake them for authentic documentary evidence.
               </p>
             </div>
@@ -713,15 +717,15 @@ export function ProductionStudio({
           meta="Canonical character design, voice, personality, and signature traits locked across seasons"
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 text-xs">
-            <div className="rounded border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
-              <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">Canonical Design Lock</div>
-              <p className="mt-1 text-[#4B5563] dark:text-[#9CA3AF]">
+            <div className="rounded border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
+              <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">Canonical Design Lock</div>
+              <p className="mt-1 text-[#52525B] dark:text-[#A1A1AA]">
                 Cartoon characters retain canonical names, proportions, signature props, and voice profiles across episodes unless an approved redesign is recorded.
               </p>
             </div>
-            <div className="rounded border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
-              <div className="font-semibold text-[#111827] dark:text-[#F3F4F6]">Age-Appropriate Advertising Rules</div>
-              <p className="mt-1 text-[#4B5563] dark:text-[#9CA3AF]">
+            <div className="rounded border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
+              <div className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">Age-Appropriate Advertising Rules</div>
+              <p className="mt-1 text-[#52525B] dark:text-[#A1A1AA]">
                 Strict child-safe ad exclusions enforced by default on children’s animated series; an ad-free master is always preserved.
               </p>
             </div>
@@ -735,30 +739,30 @@ export function ProductionStudio({
           meta="Shares core documentary engine while enforcing geographic licensing, dated market sources, and proposed-render labelling"
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3 text-xs">
-            <div className="rounded border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
-              <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+            <div className="rounded border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
+              <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                 <MapPin className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                 <span>Map & Aerial Licensing</span>
               </div>
-              <p className="mt-1 text-[#4B5563] dark:text-[#9CA3AF]">
+              <p className="mt-1 text-[#52525B] dark:text-[#A1A1AA]">
                 Google Maps/Earth and third-party aerial imagery require explicit commercial broadcast verification for YouTube and documentary distribution.
               </p>
             </div>
-            <div className="rounded border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
-              <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+            <div className="rounded border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
+              <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                 <ShieldAlert className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                 <span>Proposed vs Completed Assets</span>
               </div>
-              <p className="mt-1 text-[#4B5563] dark:text-[#9CA3AF]">
+              <p className="mt-1 text-[#52525B] dark:text-[#A1A1AA]">
                 AI-generated property renders and 3D visualisations must carry an explicit "Proposed Render" overlay and never represent unfinished sites as completed assets.
               </p>
             </div>
-            <div className="rounded border border-[#E2E5EA] p-3.5 dark:border-[#1F2A3C] dark:bg-[#172030]/40">
-              <div className="flex items-center gap-1.5 font-semibold text-[#111827] dark:text-[#F3F4F6]">
+            <div className="rounded border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">
+              <div className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                 <Clapperboard className="h-3.5 w-3.5 text-blue-700 dark:text-blue-400" />
                 <span>Dated Market Claims</span>
               </div>
-              <p className="mt-1 text-[#4B5563] dark:text-[#9CA3AF]">
+              <p className="mt-1 text-[#52525B] dark:text-[#A1A1AA]">
                 Property valuations, rental yields, and infrastructure completion claims require dated primary sources on record.
               </p>
             </div>
@@ -782,7 +786,7 @@ export function ProductionStudio({
               <TiltCard3D
                 key={project.id}
                 delay={0.05 + idx * 0.04}
-                className="flex flex-col justify-between dark:bg-[#172030]/40"
+                className="flex flex-col justify-between dark:bg-[#1A1A1A]/40"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -798,13 +802,13 @@ export function ProductionStudio({
                       label={`Rights ${project.rightsState}`}
                     />
                   </div>
-                  <h3 className="mt-1.5 text-base font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                  <h3 className="mt-1.5 text-base font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                     {project.title}
                   </h3>
-                  <div className="mt-0.5 text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+                  <div className="mt-0.5 text-xs text-[#52525B] dark:text-[#A1A1AA]">
                     {project.genreOrCategory} · {project.format}
                   </div>
-                  <p className="mt-2 text-xs text-[#4B5563] dark:text-slate-300">{project.summary}</p>
+                  <p className="mt-2 text-xs text-[#52525B] dark:text-slate-300">{project.summary}</p>
                   <div className="mt-3 flex items-center gap-2">
                     <AnimatedProgressBar
                       pct={project.progressPct}
@@ -816,8 +820,8 @@ export function ProductionStudio({
                   </div>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E5EA]/70 pt-3 text-xs dark:border-[#1F2A3C]">
-                  <div className="font-mono tabular-nums text-[#4B5563] dark:text-slate-300">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E4E7]/70 pt-3 text-xs dark:border-[#2A2A2A]">
+                  <div className="font-mono tabular-nums text-[#52525B] dark:text-slate-300">
                     Stage: {project.currentStage} · ${project.spentUsd.toFixed(0)}/${project.budgetCapUsd}
                   </div>
                   <motion.button

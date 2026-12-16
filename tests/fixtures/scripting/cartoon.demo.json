@@ -1,0 +1,86 @@
+{
+  "logline": "In this vibrant african folklore episode, \"Tortoise and the Rain Drum\" turns Clever Tortoise borrows the sky drum to make it rain, but forgets how to stop the storm. into a kinetic 7 min Episode animated adventure.",
+  "treatmentSummary": "Guided by Animation Story Room, this Playful Adventure episode balances rhythmic slapstick, expressive silhouette staging, and warm emotional payoff while locking canonical character sheets and excluding child-unsafe commercial breaks.",
+  "ideaHooks": [
+    "Signature Prop Twist: our canonical hero’s everyday prop behaves unexpectedly under pressure.",
+    "Rhythmic Musical Beat: weave an interactive call-and-response refrain into the Act 2 chase.",
+    "Visual Comedy Without Exposition: tell the core gag through exaggerated squash-and-stretch reaction."
+  ],
+  "alternateTitles": [
+    "Tortoise and the Rain Drum: The Courtyard Puzzle",
+    "Anansi & The Clockwork Surprise",
+    "Tortoise and the Rain Drum (Ep. 01 — Canonical Cut)",
+    "Who Took the Rhythm? Tortoise and the Rain Drum",
+    "Tortoise and the Rain Drum: Teamwork Before Sundown"
+  ],
+  "beatSheet": [
+    {
+      "act": "Teaser",
+      "beat": "Introduce canonical hero’s quirky daily routine before a playful disruption hits.",
+      "directorNote": "Wide colorful establishing pan; crisp 2-frame hold on reaction."
+    },
+    {
+      "act": "Act I",
+      "beat": "Attempt a clever shortcut that escalates comically.",
+      "directorNote": "Keep dialogue snappy for EN + Yoruba/Pidgin lip-sync alignment."
+    },
+    {
+      "act": "Act II",
+      "beat": "Team up with sidekick to solve the puzzle through cooperation and curiosity.",
+      "directorNote": "Maintain canonical color palette & signature scarf continuity."
+    },
+    {
+      "act": "Tag",
+      "beat": "Warm humorous resolution leaving a memorable lesson.",
+      "directorNote": "No mid-roll ad break (KN-002 Child-Safe Exclusion active)."
+    }
+  ],
+  "scenes": [
+    {
+      "sceneHeading": "SEQ 01 · EXT. SUNLIT VILLAGE COURTYARD - MORNING",
+      "visualOrDirectionCue": "Bright storybook palette; 3-beat comedic anticipation before character leaps onto rooftop.",
+      "videoGenerationPrompt": "Stylized 3D/2D hybrid storybook animation, sunlit West African courtyard, expressive character in amber scarf, warm painted textures, playful dynamic camera pan, family-friendly bright lighting",
+      "voiceoverDirection": "Playful expressive tenor, bright energetic inflection, crisp syllable breaks for EN/Yoruba lip-sync.",
+      "speakerOrCharacter": "CANONICAL HERO (Locked Model Sheet)",
+      "dialogueOrNarration": "Wait a second—if Clever Tortoise borrows the sky drum to make it rain, but forgets how to stop the storm., then we only have until sundown to fix the sky drum!",
+      "continuityOrFactNote": "CANONICAL LOCK: Retain signature amber scarf, eye proportions, and voice cadence.",
+      "contextTag": "dialogue"
+    },
+    {
+      "sceneHeading": "SEQ 02 · INT. WORKSHOP OF ECHOES - CONTINUOUS",
+      "visualOrDirectionCue": "Playful split-screen reaction beat; bouncing gears sync to marimba percussion.",
+      "videoGenerationPrompt": "Whimsical wooden inventor workshop filled with glowing lantern orbs and floating brass gears, vibrant saturated colors, squash-and-stretch animation timing cues",
+      "voiceoverDirection": "Warm curious sidekick narration layered over light marimba percussion cue.",
+      "speakerOrCharacter": "Animation Direction Cue",
+      "dialogueOrNarration": "Sidekick blinks twice as three glowing lanterns float up in rhythm—creating an instant visual map.",
+      "continuityOrFactNote": "CHILD-SAFE GUARDRAIL: Positive curiosity tone verified; ad markers permanently disabled.",
+      "contextTag": "narration"
+    }
+  ],
+  "packagingDraft": {
+    "thumbnailConcept": "Centered canonical hero in mid-leap holding glowing golden lantern against vibrant teal sky; bold kid-friendly title.",
+    "descriptionSummary": "African Folklore animated Episode (7 min Episode) crafted with locked canonical character continuity and child-safe viewing standards.",
+    "tags": [
+      "African Folklore",
+      "Animation",
+      "FamilySafe",
+      "Folklore",
+      "AIPOS"
+    ]
+  },
+  "researchDossier": {
+    "researchInsights": [
+      "Folklore & youth engagement structure: anchor each beat around one tactile visual riddle children can anticipate aloud.",
+      "Audio-visual lip-sync engineering: short rhythmic dialogue bursts reduce phoneme drift across English and Yoruba dubs."
+    ],
+    "brainKnowledgeApplied": [
+      "KN-002: Child-Safe Cartoon Canonical Design & Ad Exclusion Governance",
+      "KN-004: Final-Audio Subtitle Timing <= 17 CPS"
+    ],
+    "verificationChecklist": [
+      "Confirm canonical character colour key, prop silhouette, and voice profile match Series Bible v3.1.",
+      "Verify adInsertionEnabled remains strictly false prior to distribution packaging."
+    ]
+  },
+  "guardrailCompliance": "Canonical Character Design Lock & KN-002 Child-Safe Governance Verified (Demo)."
+}

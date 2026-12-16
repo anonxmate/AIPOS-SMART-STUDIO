@@ -1,24 +1,22 @@
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import { aiposStore } from '../store.ts';
+import { projectRecords, scopeSnapshot, scopedSnapshot } from '../access/scopeSnapshot.ts';
+import { currentPrincipal } from '../access/requestContext.ts';
+import { roleHas } from '../access/roles.ts';
 import {
   analyzeClipSourceDemoFallback,
   analyzeClipSourceWithGemini,
   extractKnowledgeDemoFallback,
   extractKnowledgeWithGemini,
-  fetchPublicCourseOrDocUrl,
   generateInstantScriptSuggestions,
   generateProductionScriptDemoFallback,
   generateProductionScriptWithExternalProvider,
   generateProductionScriptWithGemini,
   isGeminiConfigured,
-  parseCourseCurriculumDemoFallback,
-  parseCourseCurriculumWithGemini,
 } from '../services/geminiService.ts';
 import type {
   AiScriptProviderId,
   ClipCandidateStatus,
-  ContentDistributionPackage,
-  LearningCourseSourceType,
   ProductionVertical,
   ProjectDivision,
   ProjectStatus,
@@ -29,38 +27,67 @@ import type {
   TrailerSpoilerCeiling,
   FacelessWorkflowStep,
   DocumentarySourceRecord,
+  ProjectSummary,
 } from '../../src/types/aipos.ts';
+
+/** Side effects the API needs from the host app, set on `app.locals.services`. */
+export interface ApiServices {
+  /** Registers a new project for access control and makes its creator a member. */
+  onProjectCreated(project: ProjectSummary, creatorUserId: string): Promise<void>;
+}
 
 export const apiRouter = Router();
 
-apiRouter.get('/health', (_req, res) => {
+/** Public liveness check; mounted before sign-in is required (server/app.ts). */
+export const healthHandler: RequestHandler = (_req, res) => {
   res.json({
     ok: true,
     mode: 'DEMO_PROTOTYPE',
     geminiServerConfigured: isGeminiConfigured(),
     timestamp: new Date().toISOString(),
   });
+};
+
+apiRouter.get('/me', (_req, res) => {
+  const principal = currentPrincipal();
+  if (!principal) {
+    res.status(401).json({ error: 'Sign in required.' });
+    return;
+  }
+  res.json({
+    id: principal.userId,
+    name: principal.name,
+    email: principal.email,
+    role: principal.role,
+    roleLabel: principal.roleLabel,
+    mfaEnrolled: principal.mfaEnrolled,
+    mfaSetupPending: principal.mfaSetupPending,
+    mfaReenrolmentCodeRequired: principal.mfaReenrolmentPending,
+    canManageMembers: roleHas(principal.role, 'members:manage'),
+  });
 });
 
 apiRouter.get('/workspace', (_req, res) => {
-  res.json(aiposStore.getSnapshot());
+  res.json(scopedSnapshot());
 });
 
 apiRouter.post('/workspace/reset', (_req, res) => {
-  res.json(aiposStore.resetDemoState());
+  aiposStore.resetDemoState();
+  res.json(scopedSnapshot());
 });
 
 apiRouter.get('/projects/:id', (req, res) => {
   const id = String(req.params.id || '').trim();
-  const data = aiposStore.getScopedProjectData(id);
+  // Cut from the caller's scoped snapshot (ADR 0002); the policy guard has already checked membership.
+  const data = projectRecords(scopedSnapshot(), id);
   if (!data) {
-    res.status(404).json({ error: `Isolated project "${id}" was not found.` });
+    res.status(404).json({ error: 'Not found.' });
     return;
   }
   res.json(data);
 });
 
-apiRouter.post('/projects', (req, res) => {
+apiRouter.post('/projects', async (req, res, next) => {
   const { title, division, vertical, genreOrCategory, format, budgetCapUsd, summary } = req.body ?? {};
   if (typeof title !== 'string' || title.trim().length < 2) {
     res.status(400).json({ error: 'Project title must be at least 2 characters.' });
@@ -94,7 +121,22 @@ apiRouter.post('/projects', (req, res) => {
     summary: String(summary || 'New isolated project workspace created in DEMO mode.').slice(0, 500),
   });
 
-  res.status(201).json({ project: created, workspace: aiposStore.getSnapshot() });
+  const principal = currentPrincipal();
+  if (!principal) {
+    res.status(401).json({ error: 'Sign in required.' });
+    return;
+  }
+  try {
+    const services = req.app.locals.services as ApiServices;
+    await services.onProjectCreated(created, principal.userId);
+  } catch (err) {
+    aiposStore.discardCreatedProject(created.id);
+    next(err);
+    return;
+  }
+  const visibleTo =
+    principal.projectIds === 'all' ? principal : { ...principal, projectIds: new Set([...principal.projectIds, created.id]) };
+  res.status(201).json({ project: created, workspace: scopeSnapshot(aiposStore.getSnapshot(), visibleTo) });
 });
 
 apiRouter.patch('/projects/:id/control', (req, res) => {
@@ -117,7 +159,7 @@ apiRouter.patch('/projects/:id/control', (req, res) => {
     res.status(404).json({ error: 'Project not found.' });
     return;
   }
-  res.json({ project: updated, workspace: aiposStore.getSnapshot() });
+  res.json({ project: updated, workspace: scopedSnapshot() });
 });
 
 apiRouter.patch('/projects/:id/ad-policy', (req, res) => {
@@ -128,7 +170,7 @@ apiRouter.patch('/projects/:id/ad-policy', (req, res) => {
     res.status(400).json({ error: result.error });
     return;
   }
-  res.json({ project: result.project, workspace: aiposStore.getSnapshot() });
+  res.json({ project: result.project, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/production/scripts/suggest', (req, res) => {
@@ -202,8 +244,6 @@ apiRouter.post('/production/scripts/generate', async (req, res) => {
       ? 'gemini'
       : 'demo';
 
-  const learnedRules = aiposStore.getApplicableBrainKnowledge('production', false);
-
   if (selectedProvider === 'gemini') {
     if (!isGeminiConfigured()) {
       res.status(400).json({
@@ -221,7 +261,6 @@ apiRouter.post('/production/scripts/generate', async (req, res) => {
         targetLength: `${cleanLength} (${cleanLenCat}, ~${cleanDuration}s, Flavours: ${cleanFlavours.join(', ') || 'Standard'})`,
         sparkPrompt: sparkPrompt.trim(),
         leadAgentTeam: cleanTeam,
-        learnedPlaybookRules: learnedRules,
       });
       const pkg = aiposStore.generateScriptPackage({
         projectId: cleanProjectId,
@@ -243,7 +282,7 @@ apiRouter.post('/production/scripts/generate', async (req, res) => {
         res.status(404).json({ error: 'Target isolated project not found.' });
         return;
       }
-      res.status(201).json({ scriptPackage: pkg, workspace: aiposStore.getSnapshot() });
+      res.status(201).json({ scriptPackage: pkg, workspace: scopedSnapshot() });
       return;
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Server Gemini script generation failed.';
@@ -267,7 +306,6 @@ apiRouter.post('/production/scripts/generate', async (req, res) => {
         flavoursApplied: cleanFlavours,
         sparkPrompt: sparkPrompt.trim(),
         leadAgentTeam: cleanTeam,
-        learnedPlaybookRules: learnedRules,
       });
       const pkg = aiposStore.generateScriptPackage({
         projectId: cleanProjectId,
@@ -289,7 +327,7 @@ apiRouter.post('/production/scripts/generate', async (req, res) => {
         res.status(404).json({ error: 'Target isolated project not found.' });
         return;
       }
-      res.status(201).json({ scriptPackage: pkg, workspace: aiposStore.getSnapshot() });
+      res.status(201).json({ scriptPackage: pkg, workspace: scopedSnapshot() });
       return;
     } catch (err) {
       const message = err instanceof Error ? err.message : 'External AI provider call failed.';
@@ -307,7 +345,6 @@ apiRouter.post('/production/scripts/generate', async (req, res) => {
     targetLength: cleanLength,
     sparkPrompt: `${sparkPrompt.trim()}${cleanFlavours.length ? ` [Flavours: ${cleanFlavours.join(', ')}]` : ''}`,
     leadAgentTeam: cleanTeam,
-    learnedPlaybookRules: learnedRules,
   });
   const pkg = aiposStore.generateScriptPackage({
     projectId: cleanProjectId,
@@ -329,7 +366,7 @@ apiRouter.post('/production/scripts/generate', async (req, res) => {
     res.status(404).json({ error: 'Target isolated project not found.' });
     return;
   }
-  res.status(201).json({ scriptPackage: pkg, workspace: aiposStore.getSnapshot() });
+  res.status(201).json({ scriptPackage: pkg, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/production/scripts/:id/evaluate', (req, res) => {
@@ -338,7 +375,7 @@ apiRouter.post('/production/scripts/:id/evaluate', (req, res) => {
     res.status(404).json({ error: 'Script package not found.' });
     return;
   }
-  res.json({ scriptPackage: pkg, workspace: aiposStore.getSnapshot() });
+  res.json({ scriptPackage: pkg, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/production/scripts/:id/fine-tune', (req, res) => {
@@ -353,7 +390,7 @@ apiRouter.post('/production/scripts/:id/fine-tune', (req, res) => {
     res.status(404).json({ error: 'Script package not found.' });
     return;
   }
-  res.json({ scriptPackage: pkg, workspace: aiposStore.getSnapshot() });
+  res.json({ scriptPackage: pkg, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/production/scripts/:id/estimate-cost', (req, res) => {
@@ -362,7 +399,7 @@ apiRouter.post('/production/scripts/:id/estimate-cost', (req, res) => {
     res.status(404).json({ error: 'Script package not found.' });
     return;
   }
-  res.json({ scriptPackage: pkg, workspace: aiposStore.getSnapshot() });
+  res.json({ scriptPackage: pkg, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/production/scripts/:id/toggle-saving', (req, res) => {
@@ -376,7 +413,7 @@ apiRouter.post('/production/scripts/:id/toggle-saving', (req, res) => {
     res.status(404).json({ error: 'Script package not found.' });
     return;
   }
-  res.json({ scriptPackage: pkg, workspace: aiposStore.getSnapshot() });
+  res.json({ scriptPackage: pkg, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/production/scripts/:id/director-takeover', (req, res) => {
@@ -385,7 +422,7 @@ apiRouter.post('/production/scripts/:id/director-takeover', (req, res) => {
     res.status(404).json({ error: result.error || 'Failed to execute Director takeover.' });
     return;
   }
-  res.json({ scriptPackage: result.scriptPackage, workspace: aiposStore.getSnapshot() });
+  res.json({ scriptPackage: result.scriptPackage, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/production/scripts/scene', (req, res) => {
@@ -424,7 +461,7 @@ apiRouter.post('/production/scripts/scene', (req, res) => {
     res.status(404).json({ error: 'Target isolated project not found.' });
     return;
   }
-  res.status(201).json({ line, workspace: aiposStore.getSnapshot() });
+  res.status(201).json({ line, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/brain/feed', async (req, res) => {
@@ -473,7 +510,7 @@ apiRouter.post('/brain/feed', async (req, res) => {
         extractionProvider: 'gemini-4-hydrogen (server)',
         extracted,
       });
-      res.status(201).json({ ...result, workspace: aiposStore.getSnapshot() });
+      res.status(201).json({ ...result, workspace: scopedSnapshot() });
       return;
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Server Gemini extraction failed.';
@@ -496,7 +533,7 @@ apiRouter.post('/brain/feed', async (req, res) => {
     extractionProvider: 'demo-structured-parser',
     extracted,
   });
-  res.status(201).json({ ...result, workspace: aiposStore.getSnapshot() });
+  res.status(201).json({ ...result, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/brain/proposals/:id/decision', (req, res) => {
@@ -512,7 +549,7 @@ apiRouter.post('/brain/proposals/:id/decision', (req, res) => {
     res.status(404).json({ error: 'Knowledge proposal not found.' });
     return;
   }
-  res.json({ proposal: updated, workspace: aiposStore.getSnapshot() });
+  res.json({ proposal: updated, workspace: scopedSnapshot() });
 });
 
 apiRouter.put('/brain/distribution/:id', (req, res) => {
@@ -533,7 +570,7 @@ apiRouter.put('/brain/distribution/:id', (req, res) => {
     res.status(404).json({ error: 'Knowledge record not found.' });
     return;
   }
-  res.json({ updated, workspace: aiposStore.getSnapshot() });
+  res.json({ updated, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/brain/library/:id/status', (req, res) => {
@@ -552,7 +589,7 @@ apiRouter.post('/brain/library/:id/status', (req, res) => {
     res.status(404).json({ error: 'Knowledge item not found.' });
     return;
   }
-  res.json({ item: updated, workspace: aiposStore.getSnapshot() });
+  res.json({ item: updated, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/brain/discovery/:id/promote', (req, res) => {
@@ -562,7 +599,7 @@ apiRouter.post('/brain/discovery/:id/promote', (req, res) => {
     res.status(404).json({ error: 'Discovery finding not found.' });
     return;
   }
-  res.status(201).json({ proposal, workspace: aiposStore.getSnapshot() });
+  res.status(201).json({ proposal, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/brain/skills', (req, res) => {
@@ -578,7 +615,7 @@ apiRouter.post('/brain/skills', (req, res) => {
     objective: String(objective || '').trim().slice(0, 400),
     evaluationMetrics: Array.isArray(evaluationMetrics) ? evaluationMetrics.map(String) : ['Baseline QA pass'],
   });
-  res.status(201).json({ plan, workspace: aiposStore.getSnapshot() });
+  res.status(201).json({ plan, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/clipping/analyze', async (req, res) => {
@@ -595,8 +632,6 @@ apiRouter.post('/clipping/analyze', async (req, res) => {
   const cleanCategory = String(category || 'Podcasts').trim().slice(0, 60);
   const requestedMode = mode === 'gemini' ? 'gemini' : 'demo';
 
-  const learnedClipRules = aiposStore.getApplicableBrainKnowledge('clipping', false);
-
   if (requestedMode === 'gemini') {
     if (!isGeminiConfigured()) {
       res.status(400).json({
@@ -609,7 +644,6 @@ apiRouter.post('/clipping/analyze', async (req, res) => {
         title: title.trim().slice(0, 120),
         category: cleanCategory,
         transcriptText: transcriptText.trim(),
-        learnedPlaybookRules: learnedClipRules,
       });
       const candidate = aiposStore.addAnalyzedClipCandidate({
         projectId: cleanProjectId,
@@ -621,7 +655,7 @@ apiRouter.post('/clipping/analyze', async (req, res) => {
         res.status(404).json({ error: 'Target clipping project not found.' });
         return;
       }
-      res.status(201).json({ candidate, workspace: aiposStore.getSnapshot() });
+      res.status(201).json({ candidate, workspace: scopedSnapshot() });
       return;
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Server Gemini clip analysis failed.';
@@ -634,7 +668,6 @@ apiRouter.post('/clipping/analyze', async (req, res) => {
     title: title.trim().slice(0, 120),
     category: cleanCategory,
     transcriptText: transcriptText.trim(),
-    learnedPlaybookRules: learnedClipRules,
   });
   const candidate = aiposStore.addAnalyzedClipCandidate({
     projectId: cleanProjectId,
@@ -646,7 +679,7 @@ apiRouter.post('/clipping/analyze', async (req, res) => {
     res.status(404).json({ error: 'Target clipping project not found.' });
     return;
   }
-  res.status(201).json({ candidate, workspace: aiposStore.getSnapshot() });
+  res.status(201).json({ candidate, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/clipping/candidates/:id/decision', (req, res) => {
@@ -667,7 +700,7 @@ apiRouter.post('/clipping/candidates/:id/decision', (req, res) => {
     res.status(404).json({ error: 'Clip candidate not found.' });
     return;
   }
-  res.json({ candidate: updated, workspace: aiposStore.getSnapshot() });
+  res.json({ candidate: updated, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/tasks/:id/control', (req, res) => {
@@ -679,10 +712,10 @@ apiRouter.post('/tasks/:id/control', (req, res) => {
   }
   const result = aiposStore.controlTask(id, action);
   if (result.error) {
-    res.status(400).json({ error: result.error, workspace: aiposStore.getSnapshot() });
+    res.status(400).json({ error: result.error, workspace: scopedSnapshot() });
     return;
   }
-  res.json({ task: result.task, workspace: aiposStore.getSnapshot() });
+  res.json({ task: result.task, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/rights/:id/decision', (req, res) => {
@@ -703,7 +736,7 @@ apiRouter.post('/rights/:id/decision', (req, res) => {
     res.status(404).json({ error: 'Rights record not found.' });
     return;
   }
-  res.json({ rightsRecord: updated, workspace: aiposStore.getSnapshot() });
+  res.json({ rightsRecord: updated, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/approvals/:id/decision', (req, res) => {
@@ -718,7 +751,7 @@ apiRouter.post('/approvals/:id/decision', (req, res) => {
     res.status(404).json({ error: 'Approval item not found.' });
     return;
   }
-  res.json({ approval: updated, workspace: aiposStore.getSnapshot() });
+  res.json({ approval: updated, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/providers/:id/toggle', (req, res) => {
@@ -729,13 +762,13 @@ apiRouter.post('/providers/:id/toggle', (req, res) => {
     res.status(404).json({ error: 'Provider record not found.' });
     return;
   }
-  res.json({ provider: updated, workspace: aiposStore.getSnapshot() });
+  res.json({ provider: updated, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/notifications/:id/read', (req, res) => {
   const id = String(req.params.id || '').trim();
   aiposStore.markNotificationRead(id);
-  res.json({ ok: true, workspace: aiposStore.getSnapshot() });
+  res.json({ ok: true, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/production/trailers/:id/toggle-moment', (req, res) => {
@@ -750,7 +783,7 @@ apiRouter.post('/production/trailers/:id/toggle-moment', (req, res) => {
     res.status(404).json({ error: 'Trailer or moment not found.' });
     return;
   }
-  res.json({ trailer, workspace: aiposStore.getSnapshot() });
+  res.json({ trailer, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/production/trailers/:id/spoiler-ceiling', (req, res) => {
@@ -770,7 +803,7 @@ apiRouter.post('/production/trailers/:id/spoiler-ceiling', (req, res) => {
     res.status(404).json({ error: 'Trailer package not found.' });
     return;
   }
-  res.json({ trailer, workspace: aiposStore.getSnapshot() });
+  res.json({ trailer, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/production/trailers/:id/lifecycle', (req, res) => {
@@ -795,10 +828,10 @@ apiRouter.post('/production/trailers/:id/lifecycle', (req, res) => {
   }
   const result = aiposStore.advanceTrailerLifecycle(id, nextState, Boolean(verifiedPlatformConfirmation));
   if (result.error) {
-    res.status(400).json({ error: result.error, workspace: aiposStore.getSnapshot() });
+    res.status(400).json({ error: result.error, workspace: scopedSnapshot() });
     return;
   }
-  res.json({ trailer: result.trailer, workspace: aiposStore.getSnapshot() });
+  res.json({ trailer: result.trailer, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/production/campaigns/:id/update', (req, res) => {
@@ -806,10 +839,10 @@ apiRouter.post('/production/campaigns/:id/update', (req, res) => {
   const { status, approvalStatus, plannedDate } = req.body ?? {};
   const result = aiposStore.updateCampaignItem(id, { status, approvalStatus, plannedDate });
   if (result.error) {
-    res.status(400).json({ error: result.error, workspace: aiposStore.getSnapshot() });
+    res.status(400).json({ error: result.error, workspace: scopedSnapshot() });
     return;
   }
-  res.json({ item: result.item, workspace: aiposStore.getSnapshot() });
+  res.json({ item: result.item, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/production/faceless/channels', (req, res) => {
@@ -827,7 +860,7 @@ apiRouter.post('/production/faceless/channels', (req, res) => {
     narratorVoice: String(narratorVoice || 'Warm Studio Narrator (Consent-Locked)').slice(0, 120),
     cadence: String(cadence || '2 Long-Form/wk + 3 Shorts').slice(0, 80),
   });
-  res.status(201).json({ channel, workspace: aiposStore.getSnapshot() });
+  res.status(201).json({ channel, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/production/faceless/topics', (req, res) => {
@@ -847,7 +880,7 @@ apiRouter.post('/production/faceless/topics', (req, res) => {
     res.status(404).json({ error: 'Target faceless channel not found.' });
     return;
   }
-  res.status(201).json({ topic, workspace: aiposStore.getSnapshot() });
+  res.status(201).json({ topic, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/production/faceless/topics/:id/advance', (req, res) => {
@@ -858,7 +891,7 @@ apiRouter.post('/production/faceless/topics/:id/advance', (req, res) => {
     res.status(404).json({ error: 'Faceless topic not found.' });
     return;
   }
-  res.json({ topic, workspace: aiposStore.getSnapshot() });
+  res.json({ topic, workspace: scopedSnapshot() });
 });
 
 apiRouter.post('/projects/:id/sources', (req, res) => {
@@ -902,241 +935,6 @@ apiRouter.post('/projects/:id/sources', (req, res) => {
     res.status(404).json({ error: 'Target isolated project not found.' });
     return;
   }
-  res.status(201).json({ record, workspace: aiposStore.getSnapshot() });
+  res.status(201).json({ record, workspace: scopedSnapshot() });
 });
-
-// ─── Autonomous Learning Center Endpoints (Online Courses, Docs, Self-Practice & Playbooks) ───
-
-apiRouter.post('/brain/courses/ingest', async (req, res) => {
-  const { title, sourceType, url, content, divisionFocus, mode } = req.body ?? {};
-  const validSourceTypes: LearningCourseSourceType[] = [
-    'online_course_url',
-    'documentation_url',
-    'uploaded_doc',
-    'manual_curriculum',
-  ];
-  const cleanSourceType: LearningCourseSourceType = validSourceTypes.includes(sourceType)
-    ? sourceType
-    : 'manual_curriculum';
-
-  const cleanDivision: 'Production Studio' | 'Clipping Studio' | 'Both Divisions' =
-    divisionFocus === 'Production Studio' || divisionFocus === 'Clipping Studio'
-      ? divisionFocus
-      : 'Both Divisions';
-
-  let cleanTitle = typeof title === 'string' ? title.trim().slice(0, 140) : '';
-  let rawText = typeof content === 'string' ? content.trim() : '';
-  let sourceUrlOrRef = typeof url === 'string' && url.trim() ? url.trim().slice(0, 320) : 'Direct Course Notes';
-  let fetchMethodNote =
-    cleanSourceType === 'uploaded_doc'
-      ? 'Uploaded Documentation File'
-      : 'Manual Course / Syllabus Notes';
-
-  // Safe remote course / doc fetch when an online URL is given without full pasted content
-  if ((cleanSourceType === 'online_course_url' || cleanSourceType === 'documentation_url') && rawText.length < 40) {
-    if (typeof url !== 'string' || !url.trim()) {
-      res.status(400).json({ error: 'Please provide an online course or documentation URL (starting with https://) or paste the lesson content.' });
-      return;
-    }
-    try {
-      const fetched = await fetchPublicCourseOrDocUrl(url.trim());
-      rawText = fetched.plainText;
-      sourceUrlOrRef = fetched.finalUrl;
-      if (!cleanTitle && fetched.extractedTitle) {
-        cleanTitle = fetched.extractedTitle;
-      }
-      fetchMethodNote = fetched.promptInjectionDetected
-        ? 'Live Public URL Fetch (Sanitized Filter Triggered)'
-        : 'Live Public URL Fetch (Verified Clean)';
-    } catch (err) {
-      res.status(400).json({
-        error: err instanceof Error ? err.message : 'Unable to fetch public course/documentation URL safely.',
-      });
-      return;
-    }
-  }
-
-  if (rawText.length < 15) {
-    res.status(400).json({ error: 'Please provide course notes, a syllabus, or a valid public course/documentation URL (minimum 15 characters).' });
-    return;
-  }
-
-  if (!cleanTitle) {
-    cleanTitle = sourceUrlOrRef.startsWith('http')
-      ? new URL(sourceUrlOrRef).hostname.replace(/^www\./, '') + ' Curriculum'
-      : 'Custom Studio Course';
-  }
-
-  const useGemini = mode === 'gemini';
-  if (useGemini && !isGeminiConfigured()) {
-    res.status(400).json({
-      error: 'Server GEMINI_API_KEY is not configured. Switch to Demo Autonomous Trainer or configure GEMINI_API_KEY in platform secrets.',
-    });
-    return;
-  }
-
-  try {
-    const parsed = useGemini
-      ? await parseCourseCurriculumWithGemini({
-          title: cleanTitle,
-          sourceType: cleanSourceType,
-          sourceUrlOrRef,
-          rawContent: rawText,
-          divisionFocus: cleanDivision,
-        })
-      : parseCourseCurriculumDemoFallback({
-          title: cleanTitle,
-          sourceType: cleanSourceType,
-          sourceUrlOrRef,
-          rawContent: rawText,
-          divisionFocus: cleanDivision,
-        });
-
-    const course = aiposStore.ingestLearningCourse({
-      sourceType: cleanSourceType,
-      sourceUrlOrRef,
-      fetchMethodNote,
-      parsed,
-    });
-    res.status(201).json({ course, workspace: aiposStore.getSnapshot() });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Curriculum parsing failed.';
-    res.status(502).json({ error: `Course parsing error: ${message}` });
-  }
-});
-
-apiRouter.post('/brain/courses/:id/toggle', (req, res) => {
-  const course = aiposStore.toggleCourseStatus(String(req.params.id || '').trim());
-  if (!course) {
-    res.status(404).json({ error: 'Course not found.' });
-    return;
-  }
-  res.json({ course, workspace: aiposStore.getSnapshot() });
-});
-
-apiRouter.post('/brain/courses/:id/apply', (req, res) => {
-  const result = aiposStore.applyCourseToBrain(String(req.params.id || '').trim());
-  if (!result.course) {
-    res.status(404).json({ error: 'Course not found.' });
-    return;
-  }
-  res.json({ ...result, workspace: aiposStore.getSnapshot() });
-});
-
-apiRouter.post('/brain/learn/cycle', async (req, res) => {
-  const { courseId, lessonId, mode, completeCourse } = req.body ?? {};
-  const useGemini = mode === 'gemini';
-  if (useGemini && !isGeminiConfigured()) {
-    res.status(400).json({
-      error: 'Server GEMINI_API_KEY is not configured. Switch to Demo Autonomous Trainer or configure GEMINI_API_KEY on the server.',
-    });
-    return;
-  }
-
-  try {
-    if (completeCourse && typeof courseId === 'string' && courseId) {
-      const runs = [];
-      let lastResult = null;
-      // Bounded at most 6 lessons in one batch so requests stay fast & bounded
-      for (let i = 0; i < 6; i += 1) {
-        const snapCourse = aiposStore.getSnapshot().learningCourses.find((c) => c.id === courseId);
-        if (!snapCourse || snapCourse.lessons.every((l) => l.status === 'mastered')) break;
-        const step = await aiposStore.runAutonomousLearningCycle({ courseId, useGemini });
-        if (step.error) break;
-        lastResult = step;
-        if (step.practiceRun) runs.push(step.practiceRun);
-      }
-      res.json({ runs, lastResult, workspace: aiposStore.getSnapshot() });
-      return;
-    }
-
-    const result = await aiposStore.runAutonomousLearningCycle({
-      courseId: typeof courseId === 'string' && courseId ? courseId : undefined,
-      lessonId: typeof lessonId === 'string' && lessonId ? lessonId : undefined,
-      useGemini,
-    });
-    if (result.error) {
-      res.status(400).json({ error: result.error, workspace: aiposStore.getSnapshot() });
-      return;
-    }
-    res.json({ ...result, workspace: aiposStore.getSnapshot() });
-  } catch (err) {
-    res.status(502).json({
-      error: err instanceof Error ? err.message : 'Autonomous study cycle failed.',
-    });
-  }
-});
-
-apiRouter.post('/brain/autolearn/config', (req, res) => {
-  const { enabled, autoApplyVerifiedRules, preferredMode, targetScope } = req.body ?? {};
-  const updates: Record<string, unknown> = {};
-  if (typeof enabled === 'boolean') updates.enabled = enabled;
-  if (typeof autoApplyVerifiedRules === 'boolean') updates.autoApplyVerifiedRules = autoApplyVerifiedRules;
-  if (preferredMode === 'demo' || preferredMode === 'gemini') updates.preferredMode = preferredMode;
-  if (
-    targetScope === 'Global Brain' ||
-    targetScope === 'Production Only' ||
-    targetScope === 'Clipping Only'
-  ) {
-    updates.targetScope = targetScope;
-  }
-
-  const config = aiposStore.updateAutoLearnerConfig(updates);
-  res.json({ config, workspace: aiposStore.getSnapshot() });
-});
-
-// ─── Content Studio (External Social Pages & Audience) & SEO Team Endpoints ───
-
-apiRouter.post('/content/packages/:id/stage', (req, res) => {
-  const { stage } = req.body ?? {};
-  const validStages: ContentDistributionPackage['stage'][] = [
-    'received_from_production',
-    'seo_packaging',
-    'awaiting_owner_release_gate',
-    'scheduled_demo',
-    'published_verified',
-  ];
-  if (!validStages.includes(stage)) {
-    res.status(400).json({ error: 'Invalid Content Studio package stage.' });
-    return;
-  }
-  const result = aiposStore.advanceContentPackageStage(String(req.params.id || '').trim(), stage);
-  if (result.error) {
-    res.status(400).json({ error: result.error, workspace: aiposStore.getSnapshot() });
-    return;
-  }
-  res.json({ pkg: result.pkg, workspace: aiposStore.getSnapshot() });
-});
-
-apiRouter.post('/content/interactions/:id/respond', (req, res) => {
-  const { action, replyText } = req.body ?? {};
-  if (action !== 'reply' && action !== 'route_to_production') {
-    res.status(400).json({ error: 'Action must be reply or route_to_production.' });
-    return;
-  }
-  const result = aiposStore.handleAudienceInteraction(
-    String(req.params.id || '').trim(),
-    action,
-    typeof replyText === 'string' ? replyText : undefined
-  );
-  if (result.error) {
-    res.status(404).json({ error: result.error, workspace: aiposStore.getSnapshot() });
-    return;
-  }
-  res.json({ ...result, workspace: aiposStore.getSnapshot() });
-});
-
-apiRouter.post('/seo/briefs/:id/optimize', (req, res) => {
-  const { customKeyword } = req.body ?? {};
-  const brief = aiposStore.optimizeSeoBrief(
-    String(req.params.id || '').trim(),
-    typeof customKeyword === 'string' ? customKeyword : undefined
-  );
-  if (!brief) {
-    res.status(404).json({ error: 'SEO optimization brief not found.' });
-    return;
-  }
-  res.json({ brief, workspace: aiposStore.getSnapshot() });
-});
-
 

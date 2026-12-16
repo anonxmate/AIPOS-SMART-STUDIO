@@ -1,5 +1,13 @@
-import {createRoot} from 'react-dom/client';
+import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { AuthGate } from './components/auth/AuthGate.tsx';
 import './index.css';
+import { applyInitialTheme } from './lib/theme.ts';
 
-createRoot(document.getElementById('root')!).render(<App />);
+applyInitialTheme();
+
+createRoot(document.getElementById('root')!).render(
+  <AuthGate>
+    <App />
+  </AuthGate>
+);

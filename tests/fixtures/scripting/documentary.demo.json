@@ -1,0 +1,87 @@
+{
+  "logline": "An evidence-backed technology feature documentary (Investigative) unpacking \"Sahel Solar Corridors\" — How solar micro-grids are changing market towns across the Sahel, told through engineers and traders.",
+  "treatmentSummary": "Directed under Documentary Research & Verification Desk (20 min Episode), this documentary opens on verified field telemetry before tracing human stakes through primary-source interviews and dated archival graphics. Every illustrative reenactment carries explicit audience labelling.",
+  "ideaHooks": [
+    "Cold Open Paradox: contrast public assumptions against metered primary-source ledger data in the first 12 seconds.",
+    "Ground-Truth Witness Spine: anchor each chapter on one practitioner confronting operational trade-offs.",
+    "Visual Evidence Split: pair dated field footage with transparent timeline overlays."
+  ],
+  "alternateTitles": [
+    "Sahel Solar Corridors: Inside the Verified Ledger",
+    "The Hidden Architecture Behind Sahel Solar Corridors",
+    "What Primary Evidence Reveals About Sahel Solar Corridors",
+    "Sahel Solar Corridors — Ground-Truth Investigation",
+    "Beyond the Headline: Sahel Solar Corridors"
+  ],
+  "beatSheet": [
+    {
+      "act": "01 · Inciting Question",
+      "beat": "Establish verifiable central tension and what is measurably at stake.",
+      "directorNote": "Naturalistic observational 50mm lens; ambient sound first."
+    },
+    {
+      "act": "02 · Primary Evidence",
+      "beat": "Present dated institutional records and on-record witness testimony.",
+      "directorNote": "Lower-third provenance tags verified against Source Register."
+    },
+    {
+      "act": "03 · Counter-Claim Audit",
+      "beat": "Examine opposing viewpoints and conflicting evidence transparently.",
+      "directorNote": "Avoid sensationalist sting music; hold eye-level framing."
+    },
+    {
+      "act": "04 · Verified Resolution",
+      "beat": "Synthesise documented outcomes without speculative forecasts.",
+      "directorNote": "Leave 1.8s silence gap for optional editorial chapter break."
+    }
+  ],
+  "scenes": [
+    {
+      "sceneHeading": "AV SEG 01 · EXT. FIELD LOCATION - DAWN [00:00:00]",
+      "visualOrDirectionCue": "Slow establishing aerial push; overlay dated GPS & provenance lower-third.",
+      "videoGenerationPrompt": "Documentary drone establishing shot at dawn, overcast warm sunlight, crisp architectural realism, subtle atmospheric haze, clean 24fps observational camera glide, Investigative mood",
+      "voiceoverDirection": "Measured authoritative documentary baritone, calm cadence (135 WPM), 0.5s pause before final clause (Fish Audio / ElevenLabs adapter profile).",
+      "speakerOrCharacter": "Narrator (Primary Script)",
+      "dialogueOrNarration": "How solar micro-grids are changing market towns across the Sahel, told through engineers and traders. — Every claim in this investigation traces directly to verified records.",
+      "continuityOrFactNote": "FACTUAL CHECK: Attach primary institution URL and access date before assembly.",
+      "contextTag": "narration"
+    },
+    {
+      "sceneHeading": "AV SEG 02 · INT. ARCHIVE / INTERVIEW ROOM [00:03:15]",
+      "visualOrDirectionCue": "Medium close-up on primary subject; B-roll cutaways clearly stamped if illustrative.",
+      "videoGenerationPrompt": "Editorial studio interview setup, soft key light, shallow depth of field, documentary ledger documents on desk, authentic naturalistic grain, labelled B-roll placeholder",
+      "voiceoverDirection": "Authentic witness dialogue track; preserve natural pauses and room tone.",
+      "speakerOrCharacter": "Primary Witness [SLOT: VERIFY SIGNED RELEASE]",
+      "dialogueOrNarration": "\"When you inspect the operational logs side by side, the bottleneck was never hardware—it was governance.\"",
+      "continuityOrFactNote": "ZERO FABRICATION RULE: Replace placeholder slot strictly with verified verbatim transcript.",
+      "contextTag": "evidence_quote"
+    }
+  ],
+  "packagingDraft": {
+    "thumbnailConcept": "High-contrast split frame: field photograph on left + clean archival ledger callout stamp on right.",
+    "descriptionSummary": "Deep-dive Technology documentary (20 min Episode) backed by verified primary records and dated source disclosures.",
+    "tags": [
+      "Technology",
+      "Documentary",
+      "PrimarySource",
+      "Investigative",
+      "AIPOS"
+    ]
+  },
+  "researchDossier": {
+    "researchInsights": [
+      "Cross-referenced investigative structure: anchor narrative tension on verifiable timeline discrepancies rather than dramatic conjecture.",
+      "Retention pacing analysis: front-load stakes inside first 15s while reserving detailed methodology for Act 2.",
+      "Dialect & localization readiness: flag technical terminology early for English/French/Pidgin glossary sync."
+    ],
+    "brainKnowledgeApplied": [
+      "KN-003: Real Estate & Documentary Source Verification Discipline",
+      "KN-004: Final-Audio Subtitle Timing <= 17 CPS"
+    ],
+    "verificationChecklist": [
+      "Attach dated primary institution URLs for every statistical claim before edit assembly.",
+      "Stamp any illustrative reconstruction frames visibly as [REENACTMENT / ILLUSTRATIVE]."
+    ]
+  },
+  "guardrailCompliance": "Documentary Non-Fabrication & Source Provenance Active (Demo Prototype Engine)."
+}

@@ -2,16 +2,10 @@ import crypto from 'crypto';
 import type {
   ApprovalInboxItem,
   AuditEvent,
-  AutoLearnerConfig,
   ClipCandidate,
   ClipCandidateStatus,
-  ContentDistributionPackage,
-  CourseLessonModule,
   KnowledgeLibraryItem,
   KnowledgeProposal,
-  LearningCourse,
-  LearningCourseSourceType,
-  PracticeRunRecord,
   ProjectDivision,
   ProjectStatus,
   ProjectSummary,
@@ -20,9 +14,7 @@ import type {
   RightsRiskState,
   ScriptLengthCategory,
   ScriptPackage,
-  SeoOptimizationBrief,
   SkillTeachingPlan,
-  SocialAudienceInteraction,
   TrailerCutPackage,
   TrailerLifecycleState,
   TrailerSpoilerCeiling,
@@ -39,17 +31,42 @@ import {
   applyFineTuneToScriptPackage,
   buildCostEstimateForScript,
   evaluateScriptViralPotential,
-  executeAutonomousPracticeDemoFallback,
-  executeAutonomousPracticeWithGemini,
   getConfiguredAiProviders,
   isGeminiConfigured,
   type ClipAnalysisOutput,
-  type ParsedCurriculumResult,
   type ScriptGenerationOutput,
 } from './services/geminiService.ts';
+import { currentPrincipal } from './access/requestContext.ts';
+
+/** Kinds of stored record that belong to a project, for access checks. */
+export type ProjectScopedKind =
+  | 'scriptPackage'
+  | 'clipCandidate'
+  | 'task'
+  | 'rightsRecord'
+  | 'trailerCut'
+  | 'campaignItem'
+  | 'facelessTopic';
+
+export interface AuditSinkEvent extends AuditEvent {
+  actorUserId: string | null;
+}
+
+export type AuditSink = (event: AuditSinkEvent) => void;
+
+/** Name recorded on actions: the signed-in user, or an explicit system label. */
+function actorName(): string {
+  return currentPrincipal()?.name ?? 'System (no signed-in user)';
+}
+
+/** A clean copy of the DEMO workspace content. */
+export function createFreshSeed(): WorkspaceSnapshot {
+  return createInitialSeedData(isGeminiConfigured(), getConfiguredAiProviders());
+}
 
 class AiposStore {
   private state: WorkspaceSnapshot;
+  private auditSink: AuditSink | null = null;
 
   constructor() {
     this.state = createInitialSeedData(isGeminiConfigured(), getConfiguredAiProviders());
@@ -68,33 +85,51 @@ class AiposStore {
     return this.state;
   }
 
-  public resetDemoState(): WorkspaceSnapshot {
-    this.state = createInitialSeedData(isGeminiConfigured(), getConfiguredAiProviders());
-    this.logAudit('Adaeze Okonkwo (Owner)', 'Owner / Super Admin', 'DEMO_WORKSPACE_RESET', 'global://workspace', 'allowed', 'Reset workspace to clean DEMO baseline.');
+  /** The state as held, without refreshing computed fields; for saving and loading. */
+  public rawState(): WorkspaceSnapshot {
     return this.state;
   }
 
-  public getScopedProjectData(projectId: string) {
-    const project = this.state.projects.find((p) => p.id === projectId);
-    if (!project) return null;
+  /** Replaces the working copy, e.g. with what was loaded from the database. */
+  public replaceState(next: WorkspaceSnapshot) {
+    this.state = next;
+  }
 
-    return {
-      project,
-      planSteps: this.state.planSteps.filter((s) => s.projectId === projectId),
-      assets: this.state.assets.filter((a) => a.projectId === projectId),
-      characters: this.state.characters.filter((c) => c.projectId === projectId),
-      scripts: this.state.scripts.filter((s) => s.projectId === projectId),
-      scriptPackages: this.state.scriptPackages.filter((s) => s.projectId === projectId),
-      trailerCuts: this.state.trailerCuts.filter((t) => t.projectId === projectId),
-      campaignItems: this.state.campaignItems.filter((c) => c.projectId === projectId),
-      facelessTopics: this.state.facelessTopics.filter((f) => f.projectId === projectId),
-      documentarySources: this.state.documentarySources.filter((d) => d.projectId === projectId),
-      clipCandidates: this.state.clipCandidates.filter((c) => c.projectId === projectId),
-      tasks: this.state.tasks.filter((t) => t.projectId === projectId),
-      rightsRecords: this.state.rightsRecords.filter((r) => r.projectId === projectId),
-      costLedger: this.state.costLedger.filter((c) => c.projectId === projectId),
-      approvals: this.state.approvals.filter((a) => a.linkedEntityId === projectId),
+  public resetDemoState(): WorkspaceSnapshot {
+    // The audit trail is kept: a reset is itself an audited action, not a rewrite of history.
+    const auditEvents = this.state.auditEvents;
+    this.state = { ...createFreshSeed(), auditEvents };
+    this.logAudit(actorName(), 'Owner / Super Admin', 'DEMO_WORKSPACE_RESET', 'global://workspace', 'allowed', 'Reset workspace to clean DEMO baseline.');
+    return this.state;
+  }
+
+  /** Receives every audit event, e.g. to persist it. Pass null to detach. */
+  public setAuditSink(sink: AuditSink | null) {
+    this.auditSink = sink;
+  }
+
+  /** Project that owns a stored record, or undefined if the record does not exist. */
+  public projectIdOf(kind: ProjectScopedKind, id: string): string | undefined {
+    const collections: Record<ProjectScopedKind, readonly { id: string; projectId: string }[]> = {
+      scriptPackage: this.state.scriptPackages,
+      clipCandidate: this.state.clipCandidates,
+      task: this.state.tasks,
+      rightsRecord: this.state.rightsRecords,
+      trailerCut: this.state.trailerCuts,
+      campaignItem: this.state.campaignItems,
+      facelessTopic: this.state.facelessTopics,
     };
+    return collections[kind].find((item) => item.id === id)?.projectId;
+  }
+
+  /** Undo a just-created project when persisting its access record failed. */
+  public discardCreatedProject(projectId: string) {
+    this.state.projects = this.state.projects.filter((p) => p.id !== projectId);
+    this.state.planSteps = this.state.planSteps.filter((s) => s.projectId !== projectId);
+  }
+
+  public hasProject(projectId: string): boolean {
+    return this.state.projects.some((p) => p.id === projectId);
   }
 
   public createProject(input: {
@@ -119,7 +154,10 @@ class AiposStore {
               : input.vertical === 'faceless'
                 ? 'PRD-FAC'
                 : 'PRD-RED';
-    const num = String(this.state.projects.length + 1).padStart(3, '0');
+    const usedCodes = new Set(this.state.projects.map((p) => p.code));
+    let seq = this.state.projects.length + 1;
+    while (usedCodes.has(`${prefix}-${String(seq).padStart(3, '0')}`)) seq += 1;
+    const num = String(seq).padStart(3, '0');
     const slug = input.title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
@@ -141,10 +179,11 @@ class AiposStore {
       budgetCapUsd: Math.max(50, Math.min(50000, input.budgetCapUsd)),
       reservedUsd: 0,
       spentUsd: 0,
-      owner: 'Adaeze Okonkwo (Owner)',
+      owner: actorName(),
       manager: input.division === 'clipping' ? 'Ngozi Nwosu (Clipping Manager)' : 'Tunde Balogun (Production Manager)',
       updatedAt: new Date().toISOString(),
-      isolationNamespace: `iso://${input.division}/${slug || id}`,
+      // The id suffix keeps namespaces unique even when titles repeat (access filtering relies on it).
+      isolationNamespace: `iso://${input.division}/${slug ? `${slug}-` : ''}${id.slice('proj-'.length)}`,
       rightsState: 'Green',
       activeTasksCount: 1,
       summary: input.summary,
@@ -166,7 +205,7 @@ class AiposStore {
     });
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'PROJECT_CREATED',
       newProject.isolationNamespace,
@@ -193,7 +232,7 @@ class AiposStore {
     project.updatedAt = new Date().toISOString();
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'PROJECT_CONTROL_UPDATED',
       project.isolationNamespace,
@@ -235,7 +274,7 @@ class AiposStore {
       title: input.title,
       inputType: input.inputType,
       rawReference: input.rawReference,
-      submittedBy: 'Adaeze Okonkwo (Owner)',
+      submittedBy: actorName(),
       submittedAt: now,
       extractionLimitations: input.extracted.extractionLimitations,
       promptInjectionScan: (input.extracted.promptInjectionDetected ? 'flagged_sanitized' : 'clean') as
@@ -303,7 +342,7 @@ class AiposStore {
     });
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'BRAIN_FEED_SUBMITTED',
       `brain://proposals/${proposalId}`,
@@ -339,7 +378,7 @@ class AiposStore {
         targetEngines: [...proposal.targetEngines],
         sourceProvenance: proposal.sourceProvenance,
         confidence: proposal.extractedClaims[0]?.confidence ?? 85,
-        approvedBy: 'Adaeze Okonkwo (Owner)',
+        approvedBy: actorName(),
         approvedAt: new Date().toISOString(),
         usageCount: 0,
       };
@@ -360,7 +399,7 @@ class AiposStore {
     }
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       `KNOWLEDGE_PROPOSAL_${decision.toUpperCase()}`,
       `brain://proposals/${proposalId}`,
@@ -397,7 +436,7 @@ class AiposStore {
     if (!proposal && !libItem) return null;
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'KNOWLEDGE_DISTRIBUTION_UPDATED',
       `brain://distribution/${knowledgeOrProposalId}`,
@@ -423,7 +462,7 @@ class AiposStore {
     }
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       `KNOWLEDGE_VERSION_${status.toUpperCase()}`,
       `brain://library/${id}`,
@@ -532,7 +571,7 @@ class AiposStore {
     };
     this.state.skillPlans.unshift(plan);
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'SKILL_PLAN_CREATED',
       `brain://skills/${plan.id}`,
@@ -600,7 +639,7 @@ class AiposStore {
     }
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       `APPROVAL_GATE_${decision.toUpperCase()}`,
       `gate://${approvalId}`,
@@ -616,7 +655,7 @@ class AiposStore {
     if (!provider) return null;
     provider.ownerApprovalEnabled = enabled;
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'PROVIDER_APPROVAL_TOGGLED',
       `provider://${providerId}`,
@@ -695,19 +734,13 @@ class AiposStore {
     this.state.clipCandidates.unshift(candidate);
     project.candidateCount = (project.candidateCount ?? 0) + 1;
 
-    // Apply active Clipping / Global Brain playbooks & increment real usage count
-    const appliedClipRules = this.getApplicableBrainKnowledge('clipping', true);
-    if (appliedClipRules.length > 0) {
-      candidate.rationale = `${candidate.rationale} [Brain Playbooks Applied: ${appliedClipRules.slice(0, 2).join(' · ')}]`;
-    }
-
     this.logAudit(
       'Autonomous Clipping Agent',
       'AI Agent / Worker',
       'CLIP_CANDIDATE_EXTRACTED',
       `iso://clip/${project.id}/${candId}`,
       'pending_gate',
-      `Extracted clip candidate "${candidate.title}" (${candidate.startTimecode}–${candidate.endTimecode}) via ${input.providerLabel}.${appliedClipRules.length ? ` Applied ${appliedClipRules.length} Brain rule(s).` : ''}`
+      `Extracted clip candidate "${candidate.title}" (${candidate.startTimecode}–${candidate.endTimecode}) via ${input.providerLabel}.`
     );
 
     return candidate;
@@ -752,7 +785,7 @@ class AiposStore {
 
     task.updatedAt = new Date().toISOString();
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       `TASK_${action.toUpperCase()}`,
       `task://${taskId}`,
@@ -774,7 +807,7 @@ class AiposStore {
     rec.publicationHeld = publicationHeld;
     rec.humanReviewRequired = riskState !== 'Green';
     if (notes.trim()) rec.notes = notes.trim();
-    rec.reviewerName = 'Adaeze Okonkwo (Owner)';
+    rec.reviewerName = actorName();
     rec.reviewedAt = new Date().toISOString();
 
     const project = this.state.projects.find((p) => p.id === rec.projectId);
@@ -794,7 +827,7 @@ class AiposStore {
     }
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       `RIGHTS_HUMAN_REVIEW_${riskState.toUpperCase()}`,
       `rights://${rightsId}`,
@@ -817,7 +850,7 @@ class AiposStore {
     project.adInsertionEnabled = enabled;
     project.updatedAt = new Date().toISOString();
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'PROJECT_AD_POLICY_UPDATED',
       project.isolationNamespace,
@@ -882,15 +915,7 @@ class AiposStore {
         contextTag: sc.contextTag,
       })),
       packagingDraft: input.output.packagingDraft,
-      researchDossier: (() => {
-        const appliedRules = this.getApplicableBrainKnowledge('production', true);
-        const existingApplied = input.output.researchDossier?.brainKnowledgeApplied ?? [];
-        const mergedApplied = Array.from(new Set([...appliedRules, ...existingApplied]));
-        return {
-          ...input.output.researchDossier,
-          brainKnowledgeApplied: mergedApplied,
-        };
-      })(),
+      researchDossier: input.output.researchDossier,
       guardrailCompliance: input.output.guardrailCompliance,
       providerId: input.providerId,
       providerLabel: input.providerLabel,
@@ -1012,7 +1037,7 @@ class AiposStore {
     }
     this.state.scriptPackages[idx] = updated;
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       input.approveAsIs ? 'SCRIPT_APPROVED_AS_IS' : 'SCRIPT_APPROVED_AND_FINETUNED',
       `script://${updated.id}`,
@@ -1054,7 +1079,7 @@ class AiposStore {
 
     pkg.costEstimate = buildCostEstimateForScript(pkg, project, Array.from(currentIds));
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'SCRIPT_COST_SAVING_TOGGLED',
       project.isolationNamespace,
@@ -1174,7 +1199,7 @@ class AiposStore {
     });
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'DIRECTOR_TAKEOVER_EXECUTED',
       project.isolationNamespace,
@@ -1292,7 +1317,7 @@ class AiposStore {
     trailer.updatedAt = new Date().toISOString();
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'TRAILER_SPOILER_CEILING_UPDATED',
       `trailer://${trailer.id}`,
@@ -1327,7 +1352,7 @@ class AiposStore {
 
     trailer.lifecycleState = nextState;
     if (nextState === 'Approved' || nextState === 'Exported' || nextState === 'Delivered to Content Team' || nextState === 'Published') {
-      trailer.approvedBy = 'Adaeze Okonkwo (Owner)';
+      trailer.approvedBy = actorName();
       trailer.contentTeamHandoffReady = nextState === 'Delivered to Content Team' || nextState === 'Exported' || nextState === 'Published';
     } else {
       trailer.contentTeamHandoffReady = false;
@@ -1335,7 +1360,7 @@ class AiposStore {
     trailer.updatedAt = new Date().toISOString();
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'TRAILER_LIFECYCLE_UPDATED',
       `trailer://${trailer.id}`,
@@ -1371,7 +1396,7 @@ class AiposStore {
     if (updates.plannedDate) item.plannedDate = updates.plannedDate;
 
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'CAMPAIGN_ITEM_UPDATED',
       `campaign://${item.id}`,
@@ -1406,7 +1431,7 @@ class AiposStore {
     };
     this.state.facelessChannels.unshift(channel);
     this.logAudit(
-      'Adaeze Okonkwo (Owner)',
+      actorName(),
       'Owner / Super Admin',
       'FACELESS_CHANNEL_CREATED',
       `faceless://channel/${channel.id}`,
@@ -1540,530 +1565,6 @@ class AiposStore {
     return record;
   }
 
-  // ─── Autonomous Learning Center, Playbook Application & Content Studio / SEO Helpers ───
-
-  public getApplicableBrainKnowledge(
-    target: 'production' | 'clipping' | 'content' | 'seo',
-    incrementUsage = false
-  ): string[] {
-    const activeItems = this.state.knowledgeLibrary.filter((k) => {
-      if (k.status !== 'approved_active') return false;
-      if (k.scope === 'Global Brain') return true;
-      if (target === 'production' && (k.scope === 'Production Only' || k.targetDivisions.includes('Production Studio'))) {
-        return true;
-      }
-      if (target === 'clipping' && (k.scope === 'Clipping Only' || k.targetDivisions.includes('Clipping Studio'))) {
-        return true;
-      }
-      if (
-        (target === 'content' || target === 'seo') &&
-        (k.targetDivisions.includes('Shared Services') ||
-          k.targetEngines.some((e) => /seo|content|hook|subtitle/i.test(e)))
-      ) {
-        return true;
-      }
-      return false;
-    });
-
-    if (incrementUsage) {
-      activeItems.forEach((item) => {
-        item.usageCount += 1;
-      });
-      this.state.learningCourses.forEach((course) => {
-        if (
-          course.appliedToStudio &&
-          course.linkedKnowledgeIds.some((id) => activeItems.some((item) => item.id === id))
-        ) {
-          course.appliedCount += 1;
-        }
-      });
-    }
-
-    return activeItems.map((item) => `${item.id.toUpperCase()}: ${item.title}`);
-  }
-
-  public ingestLearningCourse(input: {
-    sourceType: LearningCourseSourceType;
-    sourceUrlOrRef: string;
-    fetchMethodNote: string;
-    parsed: ParsedCurriculumResult;
-  }): LearningCourse {
-    const now = new Date().toISOString();
-    const courseId = `crs-${crypto.randomUUID().slice(0, 6)}`;
-    const lessons: CourseLessonModule[] = input.parsed.lessons.map((l, idx) => ({
-      ...l,
-      id: `lsn-${courseId}-${idx + 1}`,
-      order: idx + 1,
-      status: 'queued',
-      baselineScore: 68 + ((idx * 3) % 9),
-      masteryScore: 0,
-      attemptsCount: 0,
-    }));
-
-    const course: LearningCourse = {
-      id: courseId,
-      title: input.parsed.title,
-      sourceType: input.sourceType,
-      sourceUrlOrRef: input.sourceUrlOrRef,
-      fetchedExcerptSummary: input.parsed.fetchedExcerptSummary,
-      fetchMethodNote: input.fetchMethodNote,
-      promptInjectionScan: input.parsed.promptInjectionDetected ? 'flagged_sanitized' : 'clean',
-      divisionFocus: input.parsed.divisionFocus,
-      targetEngines: input.parsed.targetEngines,
-      status: 'queued',
-      lessons,
-      keyRulesLearned: [],
-      linkedKnowledgeIds: [],
-      appliedToStudio: false,
-      appliedCount: 0,
-      createdAt: now,
-      updatedAt: now,
-    };
-
-    this.state.learningCourses.unshift(course);
-    this.state.autoLearnerConfig.activeStatusSummary = `Queued "${course.title}" (${lessons.length} modules ready for study & self-practice).`;
-
-    this.logAudit(
-      'Adaeze Okonkwo (Owner)',
-      'Researcher / Knowledge Curator',
-      'COURSE_CURRICULUM_INGESTED',
-      `brain://courses/${courseId}`,
-      course.promptInjectionScan === 'flagged_sanitized' ? 'pending_gate' : 'allowed',
-      `Ingested ${input.sourceType} "${course.title}" (${lessons.length} modules); scan=${course.promptInjectionScan}.`
-    );
-
-    return course;
-  }
-
-  public toggleCourseStatus(courseId: string): LearningCourse | null {
-    const course = this.state.learningCourses.find((c) => c.id === courseId);
-    if (!course) return null;
-    if (course.status === 'paused') {
-      const hasMastered = course.lessons.some((l) => l.status === 'mastered');
-      course.status = course.lessons.every((l) => l.status === 'mastered')
-        ? 'mastered'
-        : hasMastered
-          ? 'practicing'
-          : 'queued';
-    } else if (course.status !== 'mastered') {
-      course.status = 'paused';
-    }
-    course.updatedAt = new Date().toISOString();
-    return course;
-  }
-
-  public updateAutoLearnerConfig(updates: Partial<AutoLearnerConfig>): AutoLearnerConfig {
-    this.state.autoLearnerConfig = {
-      ...this.state.autoLearnerConfig,
-      ...updates,
-    };
-    this.logAudit(
-      'Adaeze Okonkwo (Owner)',
-      'Owner / Super Admin',
-      'AUTO_LEARNER_CONFIG_UPDATED',
-      'brain://autolearn/config',
-      'allowed',
-      `Autonomous Learning Mode ${this.state.autoLearnerConfig.enabled ? 'ENABLED' : 'PAUSED'} (${this.state.autoLearnerConfig.preferredMode}, autoApply=${this.state.autoLearnerConfig.autoApplyVerifiedRules}).`
-    );
-    return this.state.autoLearnerConfig;
-  }
-
-  public applyCourseToBrain(courseId: string): {
-    course?: LearningCourse;
-    knowledgeItemsCreated: KnowledgeLibraryItem[];
-    queuedForHumanReview: boolean;
-  } {
-    const course = this.state.learningCourses.find((c) => c.id === courseId);
-    if (!course) return { knowledgeItemsCreated: [], queuedForHumanReview: false };
-
-    const now = new Date().toISOString();
-    const ruleSummary =
-      course.keyRulesLearned.length > 0
-        ? course.keyRulesLearned[0]
-        : course.lessons[0]?.keyTakeawayRule || course.fetchedExcerptSummary;
-
-    // Security & governance rule: if untrusted URL/doc had prompt-injection detected, require human review proposal instead of auto-applying
-    if (course.promptInjectionScan === 'flagged_sanitized') {
-      const propId = `prop-crs-${crypto.randomUUID().slice(0, 5)}`;
-      const proposal: KnowledgeProposal = {
-        id: propId,
-        submissionId: course.id,
-        title: `Course Takeaway Review: ${course.title}`,
-        changeType: 'Intelligence improvement',
-        category: course.divisionFocus,
-        sourceTitle: course.title,
-        sourceProvenance: `${course.sourceUrlOrRef} (Quarantined Study Takeaway ${now.slice(0, 10)})`,
-        sourceDate: now.slice(0, 10),
-        extractedClaims: course.lessons.map((l, idx) => ({
-          id: `cl-${propId}-${idx + 1}`,
-          claim: l.keyTakeawayRule,
-          classification: 'instruction',
-          provenanceRef: course.sourceUrlOrRef,
-          confidence: l.masteryScore || 80,
-        })),
-        duplicateOrConflictCheck: {
-          status: 'potential_duplicate',
-          details: 'Untrusted source triggered prompt-injection filter; human review mandatory before studio distribution.',
-        },
-        proposedScope:
-          course.divisionFocus === 'Production Studio'
-            ? 'Production Only'
-            : course.divisionFocus === 'Clipping Studio'
-              ? 'Clipping Only'
-              : 'Global Brain',
-        targetDivisions:
-          course.divisionFocus === 'Both Divisions'
-            ? ['Production Studio', 'Clipping Studio', 'Shared Services']
-            : [course.divisionFocus],
-        targetEngines: course.targetEngines,
-        sensitivity: 'Public/Internal',
-        status: 'awaiting_approval',
-        version: 'v1.0-quarantined',
-        labTestSummary: 'Autonomous practice completed; held for Owner verification due to sanitized source.',
-        createdAt: now,
-      };
-      this.state.proposals.unshift(proposal);
-      this.logAudit(
-        'Autonomous Learning Gate',
-        'Researcher / Knowledge Curator',
-        'COURSE_APPLICATION_HELD_FOR_REVIEW',
-        `brain://courses/${course.id}`,
-        'pending_gate',
-        `Held "${course.title}" takeaways in Proposal Queue for Owner sign-off due to untrusted input quarantine.`
-      );
-      return { course, knowledgeItemsCreated: [], queuedForHumanReview: true };
-    }
-
-    const created: KnowledgeLibraryItem[] = [];
-    const existingLink = course.linkedKnowledgeIds
-      .map((id) => this.state.knowledgeLibrary.find((k) => k.id === id))
-      .find(Boolean);
-
-    if (existingLink) {
-      existingLink.status = 'approved_active';
-      existingLink.usageCount += 1;
-      course.appliedToStudio = true;
-      course.updatedAt = now;
-      return { course, knowledgeItemsCreated: [existingLink], queuedForHumanReview: false };
-    }
-
-    const knId = `kn-lrn-${crypto.randomUUID().slice(0, 5)}`;
-    const avgScore =
-      Math.round(
-        course.lessons.reduce((s, l) => s + (l.masteryScore || l.baselineScore), 0) /
-          Math.max(1, course.lessons.length)
-      ) || 88;
-
-    const item: KnowledgeLibraryItem = {
-      id: knId,
-      title: `${course.title} — ${ruleSummary.slice(0, 110)}`,
-      category: 'Learned Studio Playbook',
-      changeType: 'Intelligence improvement',
-      version: 'v1.0',
-      status: 'approved_active',
-      scope:
-        course.divisionFocus === 'Production Studio'
-          ? 'Production Only'
-          : course.divisionFocus === 'Clipping Studio'
-            ? 'Clipping Only'
-            : 'Global Brain',
-      targetDivisions:
-        course.divisionFocus === 'Both Divisions'
-          ? ['Production Studio', 'Clipping Studio', 'Shared Services']
-          : [course.divisionFocus, 'Shared Services'],
-      targetEngines: course.targetEngines,
-      sourceProvenance: `${course.sourceUrlOrRef} (Autonomous Mastery ${now.slice(0, 10)})`,
-      confidence: avgScore,
-      approvedBy: 'Autonomous Academy (Verified Safe Policy)',
-      approvedAt: now,
-      usageCount: 1,
-    };
-
-    this.state.knowledgeLibrary.unshift(item);
-    course.linkedKnowledgeIds.push(knId);
-    course.appliedToStudio = true;
-    course.appliedCount += 1;
-    course.updatedAt = now;
-    created.push(item);
-
-    this.logAudit(
-      'Autonomous Learning Academy',
-      'AI Agent / Worker',
-      'LEARNED_PLAYBOOK_APPLIED_TO_BRAIN',
-      `brain://library/${knId}`,
-      'allowed',
-      `Activated learned playbook "${item.title}" across [${item.targetEngines.join(', ')}] (no security/policy alteration).`
-    );
-
-    return { course, knowledgeItemsCreated: created, queuedForHumanReview: false };
-  }
-
-  public async runAutonomousLearningCycle(input: {
-    courseId?: string;
-    lessonId?: string;
-    useGemini?: boolean;
-  }): Promise<{
-    course?: LearningCourse;
-    lesson?: CourseLessonModule;
-    practiceRun?: PracticeRunRecord;
-    autoAppliedKnowledge?: KnowledgeLibraryItem[];
-    error?: string;
-  }> {
-    const activeCourses = this.state.learningCourses.filter((c) => c.status !== 'paused');
-    const targetCourse = input.courseId
-      ? this.state.learningCourses.find((c) => c.id === input.courseId)
-      : activeCourses.find((c) => c.lessons.some((l) => l.status !== 'mastered')) ?? activeCourses[0];
-
-    if (!targetCourse) {
-      return { error: 'No active or queued courses available to study. Feed a course URL, doc, or skill topic first.' };
-    }
-
-    const targetLesson = input.lessonId
-      ? targetCourse.lessons.find((l) => l.id === input.lessonId)
-      : targetCourse.lessons.find((l) => l.status !== 'mastered') ?? targetCourse.lessons[0];
-
-    if (!targetLesson) {
-      return { error: 'Selected course has no lessons to practice.' };
-    }
-
-    const existingRules = this.state.knowledgeLibrary
-      .filter((k) => k.status === 'approved_active')
-      .map((k) => k.title);
-
-    targetCourse.status = 'practicing';
-    targetLesson.status = 'practicing';
-
-    let providerUsed: PracticeRunRecord['providerUsed'] = 'demo-autonomous-trainer';
-    let outcome;
-
-    if (input.useGemini && isGeminiConfigured()) {
-      outcome = await executeAutonomousPracticeWithGemini({
-        courseTitle: targetCourse.title,
-        divisionFocus: targetCourse.divisionFocus,
-        lesson: targetLesson,
-        existingKnowledgeRules: existingRules,
-      });
-      providerUsed = 'gemini-4-hydrogen (server)';
-    } else {
-      outcome = executeAutonomousPracticeDemoFallback({
-        courseTitle: targetCourse.title,
-        divisionFocus: targetCourse.divisionFocus,
-        lesson: targetLesson,
-        existingKnowledgeRules: existingRules,
-      });
-    }
-
-    const now = new Date().toISOString();
-    targetLesson.attemptsCount += 1;
-    targetLesson.baselineScore = outcome.baselineScore;
-    targetLesson.masteryScore = outcome.postPracticeScore;
-    targetLesson.keyTakeawayRule = outcome.appliedTakeaway || targetLesson.keyTakeawayRule;
-    targetLesson.lastPracticedAt = now;
-    targetLesson.status = outcome.passedRegressionCheck && outcome.postPracticeScore >= 82 ? 'mastered' : 'needs_review';
-
-    if (!targetCourse.keyRulesLearned.includes(targetLesson.keyTakeawayRule)) {
-      targetCourse.keyRulesLearned.push(targetLesson.keyTakeawayRule);
-    }
-
-    const allMastered = targetCourse.lessons.every((l) => l.status === 'mastered');
-    targetCourse.status = allMastered ? 'mastered' : 'practicing';
-    targetCourse.updatedAt = now;
-
-    const practiceRun: PracticeRunRecord = {
-      id: `prac-${crypto.randomUUID().slice(0, 6)}`,
-      courseId: targetCourse.id,
-      lessonId: targetLesson.id,
-      courseTitle: targetCourse.title,
-      lessonTitle: targetLesson.title,
-      engineTarget: targetLesson.targetEngine,
-      scenarioPrompt: targetLesson.practiceScenario,
-      baselineScore: outcome.baselineScore,
-      postPracticeScore: outcome.postPracticeScore,
-      deltaScore: outcome.postPracticeScore - outcome.baselineScore,
-      beforeSample: outcome.beforeSample,
-      practiceOutputSample: outcome.practiceOutputSample,
-      selfCritiqueReflection: outcome.selfCritiqueReflection,
-      appliedTakeaway: targetLesson.keyTakeawayRule,
-      passedRegressionCheck: outcome.passedRegressionCheck,
-      providerUsed,
-      executedAt: now,
-    };
-
-    this.state.practiceRuns.unshift(practiceRun);
-
-    let autoAppliedKnowledge: KnowledgeLibraryItem[] = [];
-    if (
-      this.state.autoLearnerConfig.autoApplyVerifiedRules &&
-      outcome.passedRegressionCheck &&
-      (allMastered || targetLesson.status === 'mastered')
-    ) {
-      const applyRes = this.applyCourseToBrain(targetCourse.id);
-      autoAppliedKnowledge = applyRes.knowledgeItemsCreated;
-    }
-
-    const remainingQueued = this.state.learningCourses
-      .filter((c) => c.status !== 'paused')
-      .reduce((acc, c) => acc + c.lessons.filter((l) => l.status !== 'mastered').length, 0);
-
-    this.state.autoLearnerConfig.lastAutoRunAt = now;
-    this.state.autoLearnerConfig.totalCyclesCompleted += 1;
-    this.state.autoLearnerConfig.activeStatusSummary =
-      remainingQueued > 0
-        ? `Practiced "${targetLesson.title}" (${outcome.baselineScore} -> ${outcome.postPracticeScore}). ${remainingQueued} module(s) remaining.`
-        : `All active courses mastered! ${this.state.knowledgeLibrary.filter((k) => k.status === 'approved_active').length} playbooks ready in studio engines.`;
-
-    this.logAudit(
-      'Autonomous Study & Practice Agent',
-      'AI Agent / Worker',
-      'AUTONOMOUS_PRACTICE_COMPLETED',
-      `brain://courses/${targetCourse.id}/${targetLesson.id}`,
-      outcome.passedRegressionCheck ? 'allowed' : 'pending_gate',
-      `Studied & practiced "${targetLesson.title}" (${outcome.baselineScore} -> ${outcome.postPracticeScore}/100, +${practiceRun.deltaScore} pts) via ${providerUsed}.`
-    );
-
-    return {
-      course: targetCourse,
-      lesson: targetLesson,
-      practiceRun,
-      autoAppliedKnowledge,
-    };
-  }
-
-  public advanceContentPackageStage(
-    packageId: string,
-    nextStage: ContentDistributionPackage['stage']
-  ): { pkg?: ContentDistributionPackage; error?: string } {
-    const pkg = this.state.contentPackages.find((p) => p.id === packageId);
-    if (!pkg) return { error: 'Content Studio package not found.' };
-
-    if ((nextStage === 'scheduled_demo' || nextStage === 'published_verified') && pkg.rightsState !== 'Green') {
-      return {
-        error: `Content Studio Release Hold: Rights state is "${pkg.rightsState}". Clear rights to Green before scheduling external social pages.`,
-      };
-    }
-
-    pkg.stage = nextStage;
-    pkg.updatedAt = new Date().toISOString();
-
-    this.logAudit(
-      'Zuri Bello (Content Studio Manager)',
-      'Content Studio Manager',
-      'CONTENT_PACKAGE_STAGE_UPDATED',
-      `content://packages/${pkg.id}`,
-      nextStage === 'published_verified' || nextStage === 'scheduled_demo' ? 'allowed' : 'pending_gate',
-      `Moved Content Studio package "${pkg.title}" to "${nextStage}" across [${pkg.channels.join(', ')}].`
-    );
-
-    return { pkg };
-  }
-
-  public handleAudienceInteraction(
-    interactionId: string,
-    action: 'reply' | 'route_to_production',
-    replyText?: string
-  ): { interaction?: SocialAudienceInteraction; facelessTopic?: FacelessTopicItem; error?: string } {
-    const item = this.state.audienceInteractions.find((a) => a.id === interactionId);
-    if (!item) return { error: 'Audience comment not found.' };
-
-    const now = new Date().toISOString();
-    if (action === 'reply') {
-      item.status = 'replied_by_content_team';
-      if (replyText && replyText.trim().length > 2) {
-        item.suggestedReply = replyText.trim().slice(0, 400);
-      }
-      this.logAudit(
-        'Content Studio Community Lead',
-        'Audience & Community Lead',
-        'SOCIAL_AUDIENCE_REPLIED',
-        `content://social/${item.platform}/${item.id}`,
-        'allowed',
-        `Replied to ${item.authorName} on ${item.platform} (${item.handleOrChannel}).`
-      );
-      return { interaction: item };
-    }
-
-    // Route audience question/request back into Production Pipeline & Faceless Backlog!
-    item.status = 'routed_to_production_idea';
-    item.routedIdeaNote = `Sent to Production Pipeline & Faceless Backlog (${now.slice(0, 10)})`;
-    const topic: FacelessTopicItem = {
-      id: `ftop-aud-${crypto.randomUUID().slice(0, 5)}`,
-      channelId: this.state.facelessChannels[0]?.id || 'fch-01',
-      channelName: this.state.facelessChannels[0]?.name || 'Everyday Systems Unpacked',
-      projectId: 'proj-faceless-01',
-      title: `Audience Request: ${item.commentText.slice(0, 95)}`,
-      sourceEvidenceRef: `${item.platform} ${item.authorName} community demand on "${item.linkedProjectTitle}"`,
-      relevanceScore: 93,
-      originalityScore: 89,
-      audienceFitScore: 95,
-      evidenceScore: 84,
-      channelFitScore: 92,
-      currentStep: 'Topic',
-      nativeFormats: ['YouTube Long-Form 16:9', 'YouTube Shorts 9:16', 'TikTok 9:16'],
-      authorisedMetricsNote: 'Generated directly from verified Content Studio audience question (DEMO).',
-      updatedAt: now,
-    };
-    this.state.facelessTopics.unshift(topic);
-    this.state.notifications.unshift({
-      id: `ntf-${crypto.randomUUID().slice(0, 6)}`,
-      severity: 'info',
-      title: `Audience Request Routed to Production`,
-      detail: `Content Studio converted ${item.authorName}'s ${item.platform} question into a Production topic backlog item.`,
-      timestamp: now,
-      read: false,
-      targetScreen: 'production-faceless',
-    });
-
-    this.logAudit(
-      'Content Studio Community Lead',
-      'Audience & Community Lead',
-      'AUDIENCE_REQUEST_ROUTED_TO_PRODUCTION',
-      `content://social/${item.id}`,
-      'allowed',
-      `Converted ${item.platform} comment by ${item.authorName} into Production topic "${topic.title}".`
-    );
-    return { interaction: item, facelessTopic: topic };
-  }
-
-  public optimizeSeoBrief(briefId: string, customKeyword?: string): SeoOptimizationBrief | null {
-    const brief = this.state.seoBriefs.find((b) => b.id === briefId);
-    if (!brief) return null;
-
-    const appliedRules = this.getApplicableBrainKnowledge('seo', true);
-    if (customKeyword && customKeyword.trim().length > 2) {
-      brief.primaryKeyword = customKeyword.trim().slice(0, 80);
-    }
-    brief.organicViralityScore = Math.min(97, brief.organicViralityScore + 4);
-    brief.appliedBrainRules = Array.from(new Set([...appliedRules, ...brief.appliedBrainRules]));
-    brief.status = 'applied_to_content_package';
-    brief.updatedAt = new Date().toISOString();
-
-    if (!brief.recommendedHooks.some((h) => h.includes('SEO Tune-Up'))) {
-      brief.recommendedHooks.unshift(
-        `SEO Tune-Up (${brief.primaryKeyword}): Front-load exact search phrase in Title + first 15s spoken voiceover cadence for organic algorithm indexing.`
-      );
-    }
-
-    const linkedPkg = this.state.contentPackages.find((p) => p.seoBriefId === brief.id);
-    if (linkedPkg) {
-      linkedPkg.seoScore = brief.organicViralityScore;
-      if (linkedPkg.stage === 'seo_packaging') {
-        linkedPkg.stage = 'awaiting_owner_release_gate';
-      }
-      linkedPkg.updatedAt = brief.updatedAt;
-    }
-
-    this.logAudit(
-      'SEO & Organic Growth Lead',
-      'SEO & Organic Growth Lead',
-      'SEO_ORGANIC_BRIEF_OPTIMIZED',
-      `seo://briefs/${brief.id}`,
-      'allowed',
-      `Optimized organic search & hook metadata for "${brief.projectTitle}" (score ${brief.organicViralityScore}/100; applied ${appliedRules.length} Brain rules).`
-    );
-
-    return brief;
-  }
-
   private logAudit(
     actor: string,
     role: string,
@@ -2072,17 +1573,20 @@ class AiposStore {
     outcome: AuditEvent['outcome'],
     detail: string
   ) {
-    this.state.auditEvents.unshift({
-      id: `aud-${crypto.randomUUID().slice(0, 6)}`,
-      correlationId: `corr-${crypto.randomUUID().slice(0, 6)}`,
+    const principal = currentPrincipal();
+    const event: AuditEvent = {
+      id: `aud-${crypto.randomUUID()}`,
+      correlationId: principal?.correlationId ?? `corr-${crypto.randomUUID()}`,
       timestamp: new Date().toISOString(),
-      actor,
-      role,
+      actor: principal?.name ?? actor,
+      role: principal?.roleLabel ?? role,
       action,
       scope,
       outcome,
       detail,
-    });
+    };
+    this.state.auditEvents.unshift(event);
+    this.auditSink?.({ ...event, actorUserId: principal?.userId ?? null });
   }
 }
 

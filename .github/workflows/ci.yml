@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'm*/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Type-check
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Dependency audit (production)
+        run: npm audit --omit=dev --audit-level=high
+
+  postgres-migrations:
+    # Tests use in-process PGlite; this job proves the same migrations apply to a real PostgreSQL server.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: aipos
+          POSTGRES_PASSWORD: aipos-ci-only
+          POSTGRES_DB: aipos
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U aipos" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Apply migrations twice (must be idempotent) and check the audit trigger
+        env:
+          DATABASE_URL: postgresql://aipos:aipos-ci-only@localhost:5432/aipos
+        run: npm run db:check && npm run db:check
+
+  browser-tests:
+    # Playwright sign-in, two-step and project-isolation tests against a throwaway server
+    # with an in-memory database (see playwright.config.ts). No secrets are used.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests
+        run: npm run test:e2e
+      - name: Keep traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7
