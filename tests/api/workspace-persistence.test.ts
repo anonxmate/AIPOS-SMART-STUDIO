@@ -95,17 +95,18 @@ describe('workspace content is stored in the database', () => {
     vi.spyOn(ctx.database.db, 'transaction').mockRejectedValueOnce(new Error('database unavailable'));
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    const [failed, kept] = await Promise.all([
-      owner.post('/api/projects').send({ title: 'First Fails', division: 'production', vertical: 'movie' }),
-      owner.post('/api/projects').send({ title: 'Second Kept', division: 'production', vertical: 'movie' }),
-    ]);
+    // Either request may reach the save queue first; the one that does is the one whose save fails.
+    const titlesSent = ['Project One', 'Project Two'];
+    const replies = await Promise.all(
+      titlesSent.map((title) => owner.post('/api/projects').send({ title, division: 'production', vertical: 'movie' }))
+    );
+    const titleWithStatus = (status: number) => titlesSent.filter((_, i) => replies[i].status === status);
     const again = await restart(ctx);
     const titles = (await again.get('/api/workspace')).body.projects.map((p: { title: string }) => p.title);
 
-    expect(failed.status).toBe(500);
-    expect(kept.status).toBe(201);
-    expect(titles).toContain('Second Kept');
-    expect(titles).not.toContain('First Fails');
+    expect(replies.map((r) => r.status).sort()).toEqual([201, 500]);
+    expect(titles).toContain(titleWithStatus(201)[0]);
+    expect(titles).not.toContain(titleWithStatus(500)[0]);
   });
 
   it('a repeated record id does not stop later changes from being saved', async () => {
