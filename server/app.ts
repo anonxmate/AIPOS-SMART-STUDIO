@@ -26,6 +26,7 @@ import { WorkspacePersistence } from './persistence/workspaceState.ts';
 import { bindWorkspace, saveBeforeReply } from './persistence/saveMiddleware.ts';
 import { createFilesRouter, createUploadReceiver } from './routes/files.ts';
 import type { FileStorage } from './storage/fileStorage.ts';
+import { keepAwakeFor } from './afterReply.ts';
 import { sharedLimit } from './limits/requestCounter.ts';
 import { createAnswerWithChanges } from './access/answerWithChanges.ts';
 
@@ -94,7 +95,7 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
   });
 
   aiposStore.setAuditSink((event) => {
-    recordAudit(db, {
+    const saved = recordAudit(db, {
       workspaceId: DEFAULT_WORKSPACE_ID,
       actorUserId: event.actorUserId,
       actorLabel: event.actor,
@@ -107,6 +108,7 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
     }).catch((err: unknown) => {
       console.error(`[audit] failed to persist ${event.action} (${event.correlationId}):`, err);
     });
+    keepAwakeFor(saved);
   });
 
   const services: ApiServices = {

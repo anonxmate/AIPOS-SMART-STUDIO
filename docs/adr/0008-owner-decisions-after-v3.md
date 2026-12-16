@@ -30,11 +30,11 @@ Limits read from the official documentation on 15 December 2026.
 | Supabase's pooled connection for serverless does not support prepared statements | A connection setting to check when connecting. |
 | Supabase Storage on the Free plan takes files up to 50 MB | Our 200 MB limit must drop to 50 MB there, or use the Pro plan. |
 
-**Set `TRUST_PROXY_HOPS` when deploying behind a proxy, and check it.** At 0 behind Vercel, every visitor appears to have the proxy's address, so all of them share one sign-in limit. Too high, and a visitor can make up an address and escape the limit.
+**`TRUST_PROXY_HOPS` must match the host.** The Vercel build sets it to 1. At 0 behind a proxy, every visitor appears to have the proxy's address, so all of them share one sign-in limit. Too high, and a visitor can make up an address and escape the limit.
 
 When this version is first deployed over an older one, stop the old servers first: they do not move the version, so new servers would not notice their changes.
 
-**Before the database moves to Supabase:** Supabase can serve tables in the `public` schema through its own web API. Ours hold accounts and password hashes, and only the AIPOS server may reach them. Turn that API off for the project, or enable row-level security on every table with no policies, and check from outside that the tables cannot be read.
+**Before the database moves to Supabase:** Supabase can serve tables in the `public` schema through its own web API. Ours hold accounts and password hashes, and only the AIPOS server may reach them. Turn that API off for the project, or enable row-level security on every table with no policies, and check from outside that the tables cannot be read. Migration 0008 enables row-level security on every table; a test fails if a new table lacks it. The API must still be turned off.
 
 Supabase provides PostgreSQL, so the schema, migrations and Better Auth stay. Supabase's own sign-in product is not needed.
 

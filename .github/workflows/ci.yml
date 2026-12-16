@@ -63,6 +63,14 @@ jobs:
         env:
           TEST_DATABASE_URL: postgresql://aipos:aipos-ci-only@localhost:5432/aipos
         run: npx vitest run tests/api/workspace-versions.test.ts tests/api/request-counter.test.ts
+      - name: Several servers starting at once, table protection, and the Vercel function
+        env:
+          PGPASSWORD: aipos-ci-only
+          TEST_DATABASE_URL: postgresql://aipos:aipos-ci-only@localhost:5432/aipos
+          TEST_EMPTY_DATABASE_URL: postgresql://aipos:aipos-ci-only@localhost:5432/aipos_start
+        run: |
+          createdb -h localhost -U aipos aipos_start
+          npx vitest run tests/api/database-safety.test.ts tests/api/vercel-build.test.ts
       - name: Back up one database and restore into another
         env:
           PGPASSWORD: aipos-ci-only

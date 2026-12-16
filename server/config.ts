@@ -82,6 +82,9 @@ export function resolveMaxUploadBytes(env: NodeJS.ProcessEnv, storage: FileStora
 export function loadServerConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   const isProduction = env.NODE_ENV === 'production';
   const port = Number(env.PORT) || 3000;
+  if (isProduction && !env.BETTER_AUTH_URL && !env.APP_URL) {
+    throw new Error('BETTER_AUTH_URL must be set in production to the public address of the app.');
+  }
   const baseURL = (env.BETTER_AUTH_URL || env.APP_URL || `http://localhost:${port}`).replace(/\/$/, '');
   const extraOrigins = (env.TRUSTED_ORIGINS ?? '')
     .split(',')

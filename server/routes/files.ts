@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { Router, type Request, type Response } from 'express';
 import { pipeline } from 'node:stream/promises';
 import { UPLOAD_TYPES } from '../../src/lib/uploadTypes.ts';
+import { afterReply, keepAwakeFor } from '../afterReply.ts';
 import { currentPrincipal } from '../access/requestContext.ts';
 import { projectRecords, scopedSnapshot } from '../access/scopeSnapshot.ts';
 import { fileExtension, uploadFileName } from '../contracts/apiRequests.ts';
@@ -86,17 +87,17 @@ export function createUploadReceiver({ storage, maxBytes, ticketSecret, isRecord
    */
   function handOver(res: Response, next: () => void, name: string, file: StoredFile) {
     const discard = () => {
-      if (res.statusCode === 201) return;
+      if (res.statusCode === 201) return undefined;
       // The database can save and then lose the connection before saying so: look before deleting.
-      isRecorded(file.key)
+      return isRecorded(file.key)
         .then((recorded) => (recorded ? undefined : removeFile(file.key)))
         .catch((err: unknown) => console.error(`[files] could not check ${file.key}:`, err));
     };
     if (res.closed) {
-      discard();
+      keepAwakeFor(Promise.resolve(discard()));
       return;
     }
-    res.once('close', discard);
+    afterReply(res, discard);
     if (file.sizeBytes === 0) {
       res.status(400).json({ error: 'The file is empty.' });
       return;
