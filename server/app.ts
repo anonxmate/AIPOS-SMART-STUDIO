@@ -25,7 +25,7 @@ import { createInvitationRouter } from './routes/invitations.ts';
 import { WorkspacePersistence } from './persistence/workspaceState.ts';
 import { bindWorkspace, saveBeforeReply } from './persistence/saveMiddleware.ts';
 import { createFilesRouter, createUploadReceiver } from './routes/files.ts';
-import { LocalFileStorage } from './storage/fileStorage.ts';
+import type { FileStorage } from './storage/fileStorage.ts';
 import { createAnswerWithChanges } from './access/answerWithChanges.ts';
 
 export interface AppOptions {
@@ -37,8 +37,8 @@ export interface AppOptions {
   setupToken?: string;
   /** Reverse proxies in front of the app; decides which address `req.ip` trusts. */
   trustProxyHops?: number;
-  /** Folder for uploaded project files. */
-  filesDir: string;
+  /** Where uploaded project files live. */
+  storage: FileStorage;
   maxUploadBytes?: number;
   /** Off in tests so repeated sign-ins are not throttled. */
   rateLimit?: boolean;
@@ -52,7 +52,8 @@ export interface AiposApp {
 const API_REQUESTS_PER_MINUTE = 300;
 const OWNER_SETUP_ATTEMPTS_PER_15_MIN = 5;
 const INVITATION_REQUESTS_PER_15_MIN = 30;
-const UPLOADS_PER_15_MIN = 60;
+/** One upload takes two or three requests. */
+const UPLOAD_REQUESTS_PER_15_MIN = 180;
 const DEFAULT_MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
 
 /** Registers the workspace and the prototype's seeded projects for access control. */
@@ -73,7 +74,7 @@ export async function bootstrapDirectory(db: AiposDatabase) {
 
 /** Builds the HTTP app without the web front end (server.ts adds Vite or static files). */
 export async function createApp(options: AppOptions): Promise<AiposApp> {
-  const { db } = options;
+  const { db, storage } = options;
   const rateLimitOn = options.rateLimit ?? true;
   await ensureWorkspace(db);
   const persistence = new WorkspacePersistence(db, DEFAULT_WORKSPACE_ID, createFreshSeed);
@@ -112,8 +113,6 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
     },
   };
 
-  const storage = new LocalFileStorage(options.filesDir);
-
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', options.trustProxyHops ?? 0);
@@ -129,7 +128,7 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
               'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
               'font-src': ["'self'", 'https://fonts.gstatic.com'],
               'img-src': ["'self'", 'data:', 'blob:'],
-              'connect-src': ["'self'"],
+              'connect-src': ["'self'", ...(storage.kind === 'direct' ? [storage.browserOrigin] : [])],
               'object-src': ["'none'"],
               'frame-ancestors': ["'none'"],
             },
@@ -176,8 +175,8 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
   app.use('/api/invitations', createInvitationRouter(auth, db));
   if (rateLimitOn) {
     app.post(
-      '/api/projects/:id/assets',
-      rateLimit({ windowMs: 15 * 60_000, limit: UPLOADS_PER_15_MIN, standardHeaders: 'draft-8', legacyHeaders: false })
+      ['/api/projects/:id/assets', '/api/projects/:id/assets/uploads', '/api/projects/:id/assets/complete'],
+      rateLimit({ windowMs: 15 * 60_000, limit: UPLOAD_REQUESTS_PER_15_MIN, standardHeaders: 'draft-8', legacyHeaders: false })
     );
   }
   app.use(
@@ -188,9 +187,12 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
     requireAuthorised,
     validationRouter,
     requireValidated,
-    createUploadReceiver(storage, options.maxUploadBytes ?? DEFAULT_MAX_UPLOAD_BYTES, async (key) =>
-      (await persistence.current()).state.assets.some((a) => a.storageKey === key)
-    ),
+    createUploadReceiver({
+      storage,
+      maxBytes: options.maxUploadBytes ?? DEFAULT_MAX_UPLOAD_BYTES,
+      ticketSecret: options.authSecret,
+      isRecorded: async (key) => (await persistence.current()).state.assets.some((a) => a.storageKey === key),
+    }),
     saveBeforeReply(persistence),
     createAnswerWithChanges(persistence),
     apiRouter,

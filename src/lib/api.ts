@@ -400,13 +400,28 @@ export const aiposApi = {
         body: JSON.stringify({ nextStep }),
       }
     ),
-  /** Sends the file itself as the body; a file with the same name becomes the next version. */
-  uploadProjectFile: (projectId: string, file: File) =>
-    request<{ asset: AssetRecord } & WriteReply>(`/api/projects/${encodeURIComponent(projectId)}/assets`, {
+  /**
+   * Uploads a file; one with the same name becomes the next version. The server decides where the
+   * bytes go: to itself, or straight to cloud storage through a one-time link.
+   */
+  uploadProjectFile: async (projectId: string, file: File): Promise<{ asset: AssetRecord } & WriteReply> => {
+    const assets = `/api/projects/${encodeURIComponent(projectId)}/assets`;
+    const upload = await request<{ uploadUrl: string | null; ticket?: string }>(`${assets}/uploads`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/octet-stream', 'X-AIPOS-File-Name': encodeURIComponent(file.name) },
-      body: file,
-    }),
+      body: JSON.stringify({ name: file.name, sizeBytes: file.size }),
+    });
+    const bytes = { headers: { 'Content-Type': 'application/octet-stream' }, body: file };
+    if (!upload.uploadUrl) {
+      return request(assets, {
+        method: 'POST',
+        ...bytes,
+        headers: { ...bytes.headers, 'X-AIPOS-File-Name': encodeURIComponent(file.name) },
+      });
+    }
+    const sent = await fetch(upload.uploadUrl, { method: 'PUT', ...bytes, credentials: 'omit' });
+    if (!sent.ok) throw new Error('The file could not be sent to storage. Try again.');
+    return request(`${assets}/complete`, { method: 'POST', body: JSON.stringify({ ticket: upload.ticket }) });
+  },
   projectFileUrl: (projectId: string, assetId: string) =>
     `/api/projects/${encodeURIComponent(projectId)}/assets/${encodeURIComponent(assetId)}/file`,
   addDocumentarySource: (

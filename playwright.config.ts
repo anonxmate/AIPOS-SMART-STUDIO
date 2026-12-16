@@ -35,6 +35,8 @@ export default defineConfig({
       AIPOS_SETUP_TOKEN: '',
       DATABASE_URL: 'memory://',
       AIPOS_FILES_DIR: 'test-results/files',
+      SUPABASE_URL: '',
+      AIPOS_MAX_UPLOAD_MB: '',
       BETTER_AUTH_SECRET: 'e2e-only-secret-that-is-at-least-32-characters',
       AIPOS_HMR: 'off',
       NODE_ENV: 'development',

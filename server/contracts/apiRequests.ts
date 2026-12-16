@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { UPLOAD_TYPES } from '../../src/lib/uploadTypes.ts';
 
 /**
  * Request-body contracts for every write route in server/routes/api.ts (M1: "Zod validation on
@@ -18,6 +19,21 @@ const shortList = (max: number, itemMax = 120) => z.array(text(itemMax)).max(max
 
 /** Routes whose identity is in the URL and that take no body. */
 export const emptyBody = z.object({});
+
+export const fileExtension = (name: string) => name.slice(name.lastIndexOf('.') + 1).toLowerCase();
+
+export const uploadFileName = z
+  .string()
+  .trim()
+  .min(1)
+  .max(150)
+  // No control characters, path separators, characters Windows forbids, or text-direction marks,
+  // which can make "gpj.exe" read as "exe.jpg".
+  .regex(/^[^\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069/\\:*?"<>|]+$/, 'This file name has characters that are not allowed.')
+  .refine((name) => name.includes('.') && Object.hasOwn(UPLOAD_TYPES, fileExtension(name)), 'This file type is not accepted.');
+
+export const startUploadBody = z.object({ name: uploadFileName, sizeBytes: z.number().int().positive() });
+export const completeUploadBody = z.object({ ticket: z.string().min(1).max(2000) });
 
 export const productionVertical = z.enum(['movie', 'documentary', 'cartoon', 'real-estate', 'faceless']);
 const lengthCategory = z.enum(['short', 'medium', 'long']);

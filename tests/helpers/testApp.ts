@@ -8,6 +8,7 @@ import type { Express } from 'express';
 import { createApp, type AiposApp, type AppOptions } from '../../server/app.ts';
 import { openDatabase, type DatabaseHandle } from '../../server/db/client.ts';
 import { addProjectMember, DEFAULT_WORKSPACE_ID } from '../../server/access/directory.ts';
+import { LocalFileStorage } from '../../server/storage/fileStorage.ts';
 import { createAccount } from '../../server/auth/accounts.ts';
 import type { WorkspaceRole } from '../../server/access/roles.ts';
 
@@ -34,7 +35,7 @@ export async function createTestApp(overrides: Partial<AppOptions> = {}): Promis
     trustedOrigins: [TEST_ORIGIN],
     setupToken: 'test-setup-token',
     rateLimit: false,
-    filesDir,
+    storage: new LocalFileStorage(filesDir),
     ...overrides,
   });
   return {

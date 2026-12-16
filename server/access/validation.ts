@@ -48,6 +48,8 @@ v.patch('/projects/:id/control', validate(body.projectControlBody));
 v.patch('/projects/:id/ad-policy', validate(body.enabledBody));
 v.post('/projects/:id/sources', validate(body.documentarySourceBody));
 v.post('/projects/:id/assets', handlerValidates); // raw file; checked in server/routes/files.ts
+v.post('/projects/:id/assets/uploads', validate(body.startUploadBody));
+v.post('/projects/:id/assets/complete', validate(body.completeUploadBody));
 
 v.post('/production/scripts/suggest', validate(body.scriptSuggestBody));
 v.post('/production/scripts/generate', validate(body.scriptGenerateBody));

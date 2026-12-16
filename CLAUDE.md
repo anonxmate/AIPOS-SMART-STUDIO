@@ -16,7 +16,7 @@ This repository contains the initial navigable full-stack prototype of **AIPOS S
    - Persistence: PostgreSQL (PGlite locally), table `workspace_record`, loaded into `server/store.ts` and saved before each write is answered. First start seeds DEMO data from `server/seedData.ts`.
    - M0 audit complete and approved: `docs/audit/2026-12-10-engineering-audit-and-roadmap.md`, updated for v3.0 in `docs/audit/2026-12-15-blueprint-v3-audit-update.md`. Decisions: `docs/adr/`. Status: `docs/product/feature-status-register.md`.
    - Active stage: **v3.0 Stage 1, Secure platform foundation** (`docs/product/roadmap.md`). M1 is merged to `main`.
-   - Open Owner decisions, never to be guessed: tenant model, and the first episode's topic and spending limit. Division 03 is Music Entertainment, 26 is part of the Core Brain, and hosting while testing is Vercel and Supabase (`docs/adr/0008-owner-decisions-after-v3.md`). Divisions 24, 25 and 27 are not to be built. Baseline tag: `prototype-baseline-v0`.
+   - Open Owner decisions, never to be guessed: tenant model, and the first episode's topic and spending limit. Division 03 is Music Entertainment, 26 is part of the Core Brain, and hosting while testing is Vercel and Supabase, with Cloudflare R2, Neon and Redis required later, so add no Supabase-only features (`docs/adr/0008-owner-decisions-after-v3.md`). Divisions 24, 25 and 27 are not to be built. Baseline tag: `prototype-baseline-v0`.
 
 ## Engineering Rules (Blueprint v1.2 §21)
 
