@@ -12,7 +12,7 @@ import { hasPendingReenrolment } from '../auth/mfaReenrolment.ts';
  * Requires a valid session and workspace membership, then runs the rest of the
  * request as that principal (so audit entries carry the real actor).
  */
-export function requireSession(auth: AiposAuth, db: AiposDatabase): RequestHandler {
+export function requireSession(auth: AiposAuth, db: AiposDatabase, signInCodes = true): RequestHandler {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
@@ -27,7 +27,7 @@ export function requireSession(auth: AiposAuth, db: AiposDatabase): RequestHandl
       }
       const mfaEnrolled = (session.user as { twoFactorEnabled?: boolean | null }).twoFactorEnabled === true;
       // Only accounts without an authenticator pay for this lookup.
-      const mfaReenrolmentPending = !mfaEnrolled && (await hasPendingReenrolment(db, session.user.id));
+      const mfaReenrolmentPending = signInCodes && !mfaEnrolled && (await hasPendingReenrolment(db, session.user.id));
       const projectIds = roleHas(membership.role, 'project:all')
         ? 'all'
         : await listProjectIdsForUser(db, membership.workspaceId, session.user.id);
@@ -43,7 +43,7 @@ export function requireSession(auth: AiposAuth, db: AiposDatabase): RequestHandl
         correlationId: `corr-${crypto.randomUUID()}`,
         mfaEnrolled,
         // A reset authenticator must be replaced whatever the role, before anything else.
-        mfaSetupPending: (roleRequiresMfa(membership.role) || mfaReenrolmentPending) && !mfaEnrolled,
+        mfaSetupPending: signInCodes && (roleRequiresMfa(membership.role) || mfaReenrolmentPending) && !mfaEnrolled,
         mfaReenrolmentPending,
       };
       res.setHeader('X-Correlation-Id', principal.correlationId);

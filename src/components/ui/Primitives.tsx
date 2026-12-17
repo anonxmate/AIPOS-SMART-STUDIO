@@ -46,7 +46,7 @@ export function PageHeader({
         </h1>
         <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-[#52525B] dark:text-[#A1A1AA]">{subtitle}</p>
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>}
     </motion.div>
   );
 }
@@ -78,7 +78,7 @@ export function StatusText({
             : PauseCircle;
 
   return (
-    <span className={`inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap ${styles}`}>
+    <span className={`inline-flex items-center gap-1.5 text-xs font-medium sm:whitespace-nowrap ${styles}`}>
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{label}</span>
     </span>
@@ -115,7 +115,7 @@ export function SectionCard({
             )}
             {meta && <p className="mt-1 max-w-3xl text-[13px] text-[#52525B] dark:text-[#A1A1AA]">{meta}</p>}
           </div>
-          {action && <div className="shrink-0">{action}</div>}
+          {action && <div className="max-w-full sm:shrink-0">{action}</div>}
         </div>
       )}
       {children}

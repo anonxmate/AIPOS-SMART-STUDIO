@@ -452,6 +452,7 @@ export function ScriptProductionEngine({
   const [handingOver, setHandingOver] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState('');
 
   const [outputTab, setOutputTab] = useState<OutputRoomTab>('script');
   const [selectedSuggestionIds, setSelectedSuggestionIds] = useState<string[]>([]);
@@ -625,8 +626,14 @@ export function ScriptProductionEngine({
     }
   };
 
-  const handleCopyPrompt = (id: string, text: string) => {
-    void navigator.clipboard?.writeText(text);
+  const handleCopyPrompt = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      setCopyError('Could not copy. Select the prompt and copy it by hand.');
+      return;
+    }
+    setCopyError('');
     setCopiedId(id);
     window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1800);
   };
@@ -1448,6 +1455,9 @@ export function ScriptProductionEngine({
 
                     {/* Scenes + Storyboard & Voice Prompts */}
                     <div className="space-y-3">
+                      {copyError && (
+                        <p role="alert" className="text-xs text-rose-700 dark:text-rose-400">{copyError}</p>
+                      )}
                       <div className="flex items-center justify-between">
                         <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                           Formatted Script Scenes ({activePackage.scenes.length})

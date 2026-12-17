@@ -398,7 +398,7 @@ export function PeopleAccessScreen({ projects }: { projects: ProjectSummary[] })
         {loading ? (
           <Loader2 className="h-5 w-5 animate-spin text-slate-400" aria-label="Loading members" />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead>
                 <tr className="border-b border-[#E4E4E7] text-xs text-[#52525B] dark:border-[#2A2A2A] dark:text-[#A1A1AA]">

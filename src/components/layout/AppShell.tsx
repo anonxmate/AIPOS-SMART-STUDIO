@@ -210,7 +210,7 @@ export function AppShell({
   const [formVertical, setFormVertical] = useState<ProductionVertical | 'universal-clipping'>('movie');
   const [formGenre, setFormGenre] = useState('Drama / Thriller');
   const [formFormat, setFormFormat] = useState('Feature Film');
-  const [formBudget, setFormBudget] = useState('1200');
+  const [formBudget, setFormBudget] = useState('0');
   const [formSummary, setFormSummary] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -255,6 +255,7 @@ export function AppShell({
   const currentFolio = currentGroup ? splitFolio(currentGroup.label) : null;
   const pendingApprovals = workspace.approvals.filter((a) => a.status === 'pending');
   const unreadNotifications = workspace.notifications.filter((n) => !n.read);
+  const redProjects = workspace.projects.filter((p) => p.rightsState === 'Red').length;
   const totalSpent = workspace.projects.reduce((sum, p) => sum + p.spentUsd, 0);
   const totalCap = workspace.projects.reduce((sum, p) => sum + p.budgetCapUsd, 0);
   const activeProject: ProjectSummary | undefined = selectedProjectId
@@ -286,7 +287,7 @@ export function AppShell({
         vertical: formDivision === 'clipping' ? 'universal-clipping' : formVertical,
         genreOrCategory: formGenre.trim() || 'General',
         format: formFormat.trim() || 'Standard',
-        budgetCapUsd: Number(formBudget) || 500,
+        budgetCapUsd: Number(formBudget) || 0,
         summary: formSummary.trim() || 'Isolated project workspace created in DEMO mode.',
       });
       setNewProjectOpen(false);
@@ -474,17 +475,17 @@ export function AppShell({
                 <Menu className="h-4 w-4" />
               </button>
 
-              <div className="hidden items-center gap-2 text-xs text-slate-500 sm:flex dark:text-slate-400">
+              <div className="hidden min-w-0 items-center gap-2 text-xs text-slate-500 sm:flex dark:text-slate-400">
                 {currentFolio?.folio && (
                   <span className="flex items-baseline gap-1.5 whitespace-nowrap">
                     <span className="folio text-lg text-blue-700 dark:text-blue-400">{currentFolio.folio}</span>
-                    <span className="hidden text-[11px] font-semibold uppercase tracking-[0.08em] md:inline">
+                    <span className="hidden text-[11px] font-semibold uppercase tracking-[0.08em] 2xl:inline">
                       {currentFolio.name}
                     </span>
                     <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">/</span>
                   </span>
                 )}
-                <span className="font-semibold text-[#0A0A0A] whitespace-nowrap dark:text-[#F5F5F5]">
+                <span className="truncate font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                   {activeScreen === 'project-workspace' && activeProject
                     ? activeProject.title
                     : SCREEN_TITLES[activeScreen]}
@@ -493,7 +494,7 @@ export function AppShell({
               </div>
 
               {/* On phones the project list is reached through search (Ctrl/Cmd+K) to keep the bar usable. */}
-              <div className="relative hidden items-center sm:flex">
+              <div className="relative hidden min-w-0 shrink-[2] items-center sm:flex">
                 <label htmlFor="project-switcher" className="sr-only">
                   Switch Isolated Project Workspace
                 </label>
@@ -505,7 +506,7 @@ export function AppShell({
                       onOpenProject(e.target.value);
                     }
                   }}
-                  className="h-9 max-w-[230px] appearance-none rounded-md border border-[#E4E4E7] bg-[#FAFAFA] pr-8 pl-3 text-xs font-medium text-[#0A0A0A] transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
+                  className="h-9 w-full max-w-[230px] min-w-0 appearance-none truncate rounded-md border border-[#E4E4E7] bg-[#FAFAFA] pr-8 pl-3 text-xs font-medium text-[#0A0A0A] transition-colors focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
                 >
                   <option value="">Jump to isolated project…</option>
                   <optgroup label="Production Studio">
@@ -638,14 +639,14 @@ export function AppShell({
                 Rights Gate:{' '}
                 <strong
                   className={
-                    activeProject?.rightsState === 'Red'
+                    activeProject?.rightsState === 'Red' || (!activeProject && redProjects > 0)
                       ? 'text-rose-600 dark:text-rose-400'
                       : activeProject?.rightsState === 'Amber'
                         ? 'text-amber-600 dark:text-amber-400'
                         : 'text-emerald-700 dark:text-emerald-400'
                   }
                 >
-                  {activeProject ? activeProject.rightsState : 'Enforced'}
+                  {activeProject ? activeProject.rightsState : redProjects ? `${redProjects} on hold` : 'No holds'}
                 </strong>
               </span>
             </div>
@@ -938,8 +939,8 @@ export function AppShell({
                       <input
                         id="np-budget"
                         type="number"
-                        min="50"
-                        max="50000"
+                        min="0"
+                        max="10000000"
                         value={formBudget}
                         onChange={(e) => setFormBudget(e.target.value)}
                         className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 font-mono text-sm text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
@@ -983,8 +984,8 @@ export function AppShell({
                     <input
                       id="np-budget-prod"
                       type="number"
-                      min="50"
-                      max="50000"
+                      min="0"
+                      max="10000000"
                       value={formBudget}
                       onChange={(e) => setFormBudget(e.target.value)}
                       className="mt-1 w-full rounded-md border border-[#E4E4E7] bg-white px-3 py-2 font-mono text-sm text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"

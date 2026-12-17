@@ -155,3 +155,10 @@
   letter-spacing: -0.04em;
   line-height: 1;
 }
+
+/* In the base layer, so that a width set on one picker still wins. */
+@layer base {
+  select {
+    max-width: 100%;
+  }
+}

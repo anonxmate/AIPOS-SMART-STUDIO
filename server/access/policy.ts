@@ -25,6 +25,8 @@ interface Rule {
   allowBeforeMfa?: boolean;
 }
 
+const GLOBAL_BRAIN_SCOPE = 'brain-global';
+
 const AUTHORISED = Symbol('aipos.authorised');
 
 type AuthorisedRequest = Request & { [AUTHORISED]?: true };
@@ -67,6 +69,12 @@ function guard(rule: Rule): RequestHandler {
     }
     if (rule.project) {
       const projectId = resolveProjectId(req, rule.project);
+      // Tasks of the shared Brain belong to no project; whoever governs the Brain controls them.
+      if (projectId === GLOBAL_BRAIN_SCOPE && rule.project.from === 'record' && roleHas(principal.role, 'brain:govern')) {
+        (req as AuthorisedRequest)[AUTHORISED] = true;
+        next();
+        return;
+      }
       if (!projectId && rule.project.from === 'body') {
         res.status(400).json({ error: 'projectId is required.' });
         return;

@@ -17,9 +17,12 @@ export interface ServerConfig {
   setupToken?: string;
   /** Number of reverse proxies in front of the app (Express `trust proxy`); 0 = none. */
   trustProxyHops: number;
+  /** Two-step sign-in. Off for now on the Owner's own computer (Owner, 16 Dec 2026); always on anywhere else. */
+  signInCodes: boolean;
 }
 
 const MIN_SECRET_LENGTH = 32;
+const LOOPBACK_HOSTS = ['localhost', '127.0.0.1'];
 
 const devAuthSecretFile = () => path.resolve(process.cwd(), '.data', 'dev-auth-secret');
 
@@ -79,13 +82,15 @@ export function resolveMaxUploadBytes(env: NodeJS.ProcessEnv, storage: FileStora
   return megabytes * 1024 * 1024;
 }
 
-export function loadServerConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
+export function loadServerConfig(env: NodeJS.ProcessEnv = process.env, args: readonly string[] = []): ServerConfig {
   const isProduction = env.NODE_ENV === 'production';
   const port = Number(env.PORT) || 3000;
   if (isProduction && !env.BETTER_AUTH_URL && !env.APP_URL) {
     throw new Error('BETTER_AUTH_URL must be set in production to the public address of the app.');
   }
   const baseURL = (env.BETTER_AUTH_URL || env.APP_URL || `http://localhost:${port}`).replace(/\/$/, '');
+  const onlyThisComputer = !isProduction && LOOPBACK_HOSTS.includes(new URL(baseURL).hostname);
+  const signInCodes = !onlyThisComputer || args.includes('--sign-in-codes');
   const extraOrigins = (env.TRUSTED_ORIGINS ?? '')
     .split(',')
     .map((o) => o.trim())
@@ -114,5 +119,6 @@ export function loadServerConfig(env: NodeJS.ProcessEnv = process.env): ServerCo
     baseURL,
     trustedOrigins: [...new Set([new URL(baseURL).origin, ...devOrigins, ...extraOrigins])],
     setupToken,
+    signInCodes,
   };
 }

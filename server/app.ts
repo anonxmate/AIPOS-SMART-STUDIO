@@ -44,6 +44,8 @@ export interface AppOptions {
   maxUploadBytes?: number;
   /** Off in tests so repeated sign-ins are not throttled. */
   rateLimit?: boolean;
+  /** Two-step sign-in; see server/config.ts for when it is off. */
+  signInCodes?: boolean;
 }
 
 export interface AiposApp {
@@ -80,6 +82,8 @@ export async function bootstrapDirectory(db: AiposDatabase) {
 export async function createApp(options: AppOptions): Promise<AiposApp> {
   const { db, storage } = options;
   const rateLimitOn = options.rateLimit ?? true;
+  const signInCodes = options.signInCodes ?? true;
+  if (!signInCodes && options.isProduction) throw new Error('Sign-in codes cannot be off in production.');
   await ensureWorkspace(db);
   const persistence = new WorkspacePersistence(db, DEFAULT_WORKSPACE_ID, createFreshSeed);
   aiposStore.replaceState((await persistence.current()).state);
@@ -92,6 +96,7 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
     trustedOrigins: options.trustedOrigins,
     secureCookies: options.isProduction,
     rateLimit: rateLimitOn,
+    signInCodes,
   });
 
   aiposStore.setAuditSink((event) => {
@@ -186,7 +191,7 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
   }
   app.use(
     '/api',
-    requireSession(auth, db),
+    requireSession(auth, db, signInCodes),
     bindWorkspace(persistence),
     policyRouter,
     requireAuthorised,
@@ -203,7 +208,7 @@ export async function createApp(options: AppOptions): Promise<AiposApp> {
     apiRouter,
     createFilesRouter(storage),
     collectionsRouter,
-    createAdminRouter(db, options.baseURL)
+    createAdminRouter(db, options.baseURL, signInCodes)
   );
 
   const onError: ErrorRequestHandler = (err, _req, res, _next) => {

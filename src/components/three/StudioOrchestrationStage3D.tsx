@@ -905,7 +905,7 @@ export function StudioOrchestrationStage3D({
 
       {/* Unified Collapsible Bottom Control Dock (Zero Center Viewport Occlusion) */}
       <div
-        className="pointer-events-none absolute bottom-3 left-1/2 z-10 flex w-[min(900px,95%)] -translate-x-1/2 flex-col items-center transition-transform duration-300"
+        className="pointer-events-none absolute bottom-3 left-1/2 z-10 flex w-[min(900px,95%)] flex-col items-center transition-transform duration-300"
         style={{
           transform: dockCollapsed
             ? 'translateX(-50%) translateY(calc(100% - 30px))'

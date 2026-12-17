@@ -13,6 +13,7 @@ export interface AuthConfig {
   trustedOrigins: string[];
   secureCookies: boolean;
   rateLimit: boolean;
+  signInCodes: boolean;
 }
 
 export const MIN_PASSWORD_LENGTH = 12;
@@ -47,6 +48,8 @@ export function createAuth(config: AuthConfig) {
     },
     rateLimit: { enabled: config.rateLimit, window: 60, max: 100, customStorage: createAuthLimitStorage(config.db) },
     advanced: {
+      // Its own cookie, so a browser signed in without a code must sign in again once codes are back on.
+      cookiePrefix: config.signInCodes ? undefined : 'aipos-no-codes',
       ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
       useSecureCookies: config.secureCookies,
       defaultCookieAttributes: { httpOnly: true, sameSite: 'lax', secure: config.secureCookies },
@@ -56,7 +59,7 @@ export function createAuth(config: AuthConfig) {
     plugins: [
       // Authenticator-app codes plus one-time backup codes. Required for the Owner (server/access/session.ts).
       twoFactor({ issuer: 'AIPOS Studios' }),
-    ],
+    ].filter(() => config.signInCodes),
   });
 }
 

@@ -143,7 +143,7 @@ export function TrailerAndCampaignStudio({
           subtitle="Seven-stage promotional roadmap from mystery teaser through genuine BTS, countdowns, premiere announcement, and authorised post-release learning."
           maturity="Implemented (Demo)"
           actions={
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center gap-1 rounded-md bg-slate-100 p-1 dark:bg-[#1A1A1A]">
                 <button
                   type="button"
@@ -283,7 +283,7 @@ export function TrailerAndCampaignStudio({
                           {item.approvalStatus !== 'approved' && (
                             <button
                               type="button"
-                              disabled={busyId === item.id}
+                              disabled={busyId === item.id || Boolean(item.missingAssetsAlert)}
                               onClick={async () => {
                                 setBusyId(item.id);
                                 try {
@@ -383,13 +383,15 @@ export function TrailerAndCampaignStudio({
                         {item.approvalStatus !== 'approved' ? (
                           <button
                             type="button"
+                            disabled={Boolean(item.missingAssetsAlert)}
+                            title={item.missingAssetsAlert}
                             onClick={() =>
                               onUpdateCampaignItem(item.id, {
                                 approvalStatus: 'approved',
                                 status: 'ready_for_content_team',
                               })
                             }
-                            className="rounded bg-blue-700 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-blue-800 dark:bg-blue-600"
+                            className="rounded bg-blue-700 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-blue-800 disabled:opacity-50 dark:bg-blue-600"
                           >
                             Approve Gate
                           </button>
@@ -421,7 +423,7 @@ export function TrailerAndCampaignStudio({
         subtitle="Assemble authentic teasers, main trailers, character cuts, and platform variants strictly from traced production scenes while enforcing spoiler ceilings, loudness QC, 4K honesty, and Owner approval."
         maturity="Implemented (Demo)"
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex max-w-full flex-wrap items-center gap-2">
             <select
               aria-label="Select Trailer Package"
               value={selectedTrailer?.id ?? ''}

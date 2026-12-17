@@ -63,6 +63,9 @@ export function createFreshSeed(): WorkspaceSnapshot {
   return createInitialSeedData(isGeminiConfigured(), getConfiguredAiProviders());
 }
 
+const OVER_BUDGET = 'Over remaining project budget cap — Owner approval gate queued.';
+const CANCELLED = 'Cancelled by operator.';
+
 class AiposStore {
   /** Used outside requests (start-up); inside one, the request's own workspace is used. */
   private startupState: WorkspaceSnapshot;
@@ -189,7 +192,7 @@ class AiposStore {
       priority: 'normal',
       currentStage: input.division === 'clipping' ? 'Import authorised source' : 'Idea & Research',
       progressPct: 8,
-      budgetCapUsd: Math.max(50, Math.min(50000, input.budgetCapUsd)),
+      budgetCapUsd: input.budgetCapUsd,
       reservedUsd: 0,
       spentUsd: 0,
       owner: actorName(),
@@ -594,6 +597,41 @@ class AiposStore {
     return plan;
   }
 
+  private isPublicationHeld(projectId: string): boolean {
+    return this.state.rightsRecords.some((r) => r.projectId === projectId && (r.riskState === 'Red' || r.publicationHeld));
+  }
+
+  /** A new hold takes back earlier approvals, so nothing approved before it can still go out. */
+  private withdrawExportApprovals(projectId: string) {
+    for (const clip of this.state.clipCandidates) {
+      if (clip.projectId !== projectId || clip.status !== 'approved') continue;
+      clip.status = 'held_rights';
+      const gate = this.approvalFor(clip.id);
+      if (gate) gate.status = 'pending';
+    }
+    for (const trailer of this.state.trailerCuts) {
+      if (trailer.projectId !== projectId || !['Approved', 'Exported', 'Delivered to Content Team'].includes(trailer.lifecycleState)) continue;
+      trailer.lifecycleState = 'Rights Review';
+      trailer.contentTeamHandoffReady = false;
+    }
+  }
+
+  /** Why this clip may not be approved for export yet, or null when nothing is in the way. */
+  public clipExportHold(candidateId: string): string | null {
+    const candidate = this.state.clipCandidates.find((c) => c.id === candidateId);
+    if (!candidate) return null;
+    const held = candidate.rightsState === 'Red' || this.isPublicationHeld(candidate.projectId);
+    return held ? 'This clip is on a rights hold. Clear it in Quality & Rights first.' : null;
+  }
+
+  public approvalFor(entityId: string): ApprovalInboxItem | undefined {
+    return this.state.approvals.find((a) => a.linkedEntityId === entityId);
+  }
+
+  public approvalById(approvalId: string): ApprovalInboxItem | undefined {
+    return this.state.approvals.find((a) => a.id === approvalId);
+  }
+
   public decideClipCandidate(
     candidateId: string,
     status: ClipCandidateStatus,
@@ -632,7 +670,9 @@ class AiposStore {
   public decideApproval(approvalId: string, decision: 'approved' | 'rejected' | 'pending'): ApprovalInboxItem | null {
     const item = this.state.approvals.find((a) => a.id === approvalId);
     if (!item) return null;
+    const previous = item.status;
     item.status = decision;
+    if (item.category === 'budget_threshold') this.applyBudgetDecision(item, previous);
 
     if (item.linkedEntityId && item.category === 'knowledge_promotion') {
       const prop = this.state.proposals.find((p) => p.id === item.linkedEntityId);
@@ -661,6 +701,37 @@ class AiposStore {
     );
 
     return item;
+  }
+
+  /** Reserves the approved money, raising the cap only by what does not fit, or takes it back; then updates the waiting task. */
+  private applyBudgetDecision(item: ApprovalInboxItem, previous: ApprovalInboxItem['status']) {
+    if (item.status === previous) return;
+    const project = this.state.projects.find((p) => p.id === item.linkedEntityId);
+    const amount = item.estimatedFinancialImpactUsd;
+    if (project && item.status === 'approved') {
+      const missing = project.spentUsd + project.reservedUsd + amount - project.budgetCapUsd;
+      item.capRaisedUsd = Number(Math.max(0, missing).toFixed(2));
+      project.budgetCapUsd = Number((project.budgetCapUsd + item.capRaisedUsd).toFixed(2));
+      project.reservedUsd = Number((project.reservedUsd + amount).toFixed(2));
+    } else if (project && previous === 'approved') {
+      project.budgetCapUsd = Number((project.budgetCapUsd - (item.capRaisedUsd ?? 0)).toFixed(2));
+      project.reservedUsd = Number((project.reservedUsd - amount).toFixed(2));
+      item.capRaisedUsd = undefined;
+    }
+    const task = this.state.tasks.find((t) => t.id === item.linkedTaskId);
+    if (!task || task.status === 'completed' || task.blocker === CANCELLED) return;
+    if (item.status === 'approved') {
+      const heldByRights = project?.rightsState === 'Red';
+      task.status = heldByRights ? 'blocked' : 'running';
+      task.blocker = heldByRights ? 'Held by a rights review.' : undefined;
+    } else if (item.status === 'rejected') {
+      task.status = 'failed';
+      task.blocker = 'The additional budget was refused.';
+    } else {
+      task.status = 'awaiting_approval';
+      task.blocker = OVER_BUDGET;
+    }
+    task.updatedAt = new Date().toISOString();
   }
 
   public toggleProviderApproval(providerId: string, enabled: boolean) {
@@ -765,6 +836,16 @@ class AiposStore {
   ): { task?: WorkspaceSnapshot['tasks'][number]; error?: string } {
     const task = this.state.tasks.find((t) => t.id === taskId);
     if (!task) return { error: 'Task not found.' };
+    if (action !== 'cancel') {
+      const gate = this.state.approvals.find((a) => a.linkedTaskId === taskId);
+      if (gate && gate.status !== 'approved') {
+        return { error: 'This task needs its budget approved first, in Approvals.' };
+      }
+      const rightsState = this.state.projects.find((p) => p.id === task.projectId)?.rightsState;
+      if (task.status === 'blocked' || rightsState === 'Red') {
+        return { error: 'This task is held by a rights review. Clear it in Quality & Rights first.' };
+      }
+    }
 
     if (action === 'retry') {
       if (task.retries >= task.maxRetries) {
@@ -787,13 +868,10 @@ class AiposStore {
     } else if (action === 'pause') {
       task.status = 'queued';
     } else if (action === 'resume') {
-      if (task.status === 'blocked') {
-        return { error: 'Cannot resume a task blocked by a human rights/approval gate.' };
-      }
       task.status = 'running';
     } else if (action === 'cancel') {
       task.status = 'failed';
-      task.blocker = 'Cancelled by operator.';
+      task.blocker = CANCELLED;
     }
 
     task.updatedAt = new Date().toISOString();
@@ -823,6 +901,8 @@ class AiposStore {
     rec.reviewerName = actorName();
     rec.reviewedAt = new Date().toISOString();
 
+    if (this.isPublicationHeld(rec.projectId)) this.withdrawExportApprovals(rec.projectId);
+
     const project = this.state.projects.find((p) => p.id === rec.projectId);
     if (project) {
       const projectRights = this.state.rightsRecords.filter((r) => r.projectId === project.id);
@@ -835,6 +915,11 @@ class AiposStore {
         if (project.status === 'blocked') {
           project.status = 'running';
           project.blockedReason = undefined;
+        }
+        for (const task of this.state.tasks) {
+          if (task.projectId !== project.id || task.status !== 'blocked') continue;
+          task.status = 'queued';
+          task.blocker = undefined;
         }
       }
     }
@@ -1102,18 +1187,21 @@ class AiposStore {
     return pkg;
   }
 
-  public triggerDirectorTakeover(scriptId: string): { scriptPackage?: ScriptPackage; error?: string } {
+  public triggerDirectorTakeover(scriptId: string): { scriptPackage?: ScriptPackage; error?: string; alreadyTakenOver?: boolean } {
     const pkg = this.state.scriptPackages.find((s) => s.id === scriptId);
     if (!pkg) return { error: 'Script package not found.' };
     const project = this.state.projects.find((p) => p.id === pkg.projectId);
     if (!project) return { error: 'Linked isolated project not found.' };
+    if (pkg.directorTakeover.takenOver) {
+      return { error: 'The Director has already taken over this script.', alreadyTakenOver: true };
+    }
 
     if (pkg.viralCheck.approvalStatus === 'not_evaluated') {
       pkg.viralCheck = evaluateScriptViralPotential(pkg);
     }
-    if (pkg.costEstimate.costApprovalStatus === 'not_estimated') {
-      pkg.costEstimate = buildCostEstimateForScript(pkg, project);
-    }
+    // Always costed again: other scripts may have used the project's money since the last estimate.
+    const appliedIds = pkg.costEstimate.savingSuggestions.filter((s) => s.applied).map((s) => s.id);
+    pkg.costEstimate = buildCostEstimateForScript(pkg, project, appliedIds);
 
     pkg.viralCheck.approvalStatus =
       pkg.viralCheck.approvalStatus === 'approved_finetuned' ? 'approved_finetuned' : 'approved_as_is';
@@ -1151,7 +1239,7 @@ class AiposStore {
         estimatedCostUsd: pkg.costEstimate.finalEstimatedCostUsd,
         assignee: `Autonomous Director (${pkg.vertical.toUpperCase()})`,
         updatedAt: now,
-        blocker: withinBudget ? undefined : 'Over remaining project budget cap — Owner approval gate queued.',
+        blocker: withinBudget ? undefined : OVER_BUDGET,
       },
       {
         id: voiceTaskId,
@@ -1184,6 +1272,7 @@ class AiposStore {
         estimatedFinancialImpactUsd: pkg.costEstimate.finalEstimatedCostUsd,
         status: 'pending',
         linkedEntityId: project.id,
+        linkedTaskId: storyboardTaskId,
       });
     }
 
@@ -1351,6 +1440,9 @@ class AiposStore {
 
     const gatedStates: TrailerLifecycleState[] = ['Approved', 'Exported', 'Delivered to Content Team', 'Published'];
     if (gatedStates.includes(nextState)) {
+      if (this.isPublicationHeld(trailer.projectId)) {
+        return { error: 'This project is on a rights hold. Clear it in Quality & Rights first.' };
+      }
       if (trailer.rightsState === 'Red' || trailer.moments.some((m) => m.includedInCut && m.rightsStatus === 'Red')) {
         return { error: 'Cannot approve or deliver trailer while any included moment or master audio carries a Red rights hold.' };
       }
@@ -1395,16 +1487,15 @@ class AiposStore {
     const item = this.state.campaignItems.find((c) => c.id === campaignId);
     if (!item) return { error: 'Campaign item not found.' };
 
-    if (updates.status === 'delivered_to_content_team' && item.missingAssetsAlert && updates.approvalStatus !== 'approved') {
-      return { error: 'Cannot mark Ready for Content Team while required genuine assets remain missing.' };
+    const goesForward =
+      updates.approvalStatus === 'approved' ||
+      updates.status === 'ready_for_content_team' ||
+      updates.status === 'delivered_to_content_team';
+    if (goesForward && item.missingAssetsAlert) {
+      return { error: 'This item cannot be approved or delivered while its required assets are missing.' };
     }
 
-    if (updates.approvalStatus) {
-      item.approvalStatus = updates.approvalStatus;
-      if (updates.approvalStatus === 'approved') {
-        item.missingAssetsAlert = undefined;
-      }
-    }
+    if (updates.approvalStatus) item.approvalStatus = updates.approvalStatus;
     if (updates.status) item.status = updates.status;
     if (updates.plannedDate) item.plannedDate = updates.plannedDate;
 

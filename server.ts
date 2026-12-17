@@ -10,7 +10,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function startServer() {
-  const config = loadServerConfig();
+  const config = loadServerConfig(process.env, process.argv);
   const database = await openDatabase(config.databaseLocation);
   console.log(`AIPOS database ready (${database.kind}).`);
 
@@ -24,6 +24,7 @@ async function startServer() {
     trustProxyHops: config.trustProxyHops,
     storage: config.storage,
     maxUploadBytes: config.maxUploadBytes,
+    signInCodes: config.signInCodes,
   });
 
   if (config.isProduction) {
@@ -43,8 +44,11 @@ async function startServer() {
     app.use(vite.middlewares);
   }
 
-  const server = app.listen(config.port, '0.0.0.0', () => {
-    console.log(`AIPOS STUDIOS server listening on http://0.0.0.0:${config.port}`);
+  // Without sign-in codes the password is the only lock, so other devices must not reach the app.
+  const host = config.signInCodes ? '0.0.0.0' : '127.0.0.1';
+  if (!config.signInCodes) console.warn('Two-step sign-in is off. Only this computer can open the app.');
+  const server = app.listen(config.port, host, () => {
+    console.log(`AIPOS STUDIOS server listening on http://${host}:${config.port}`);
   });
 
   const shutdown = () => {

@@ -352,7 +352,7 @@ export function ProductionStudio({
                   Combines guided ideation sparks, 3 high-retention opening hooks, alternate working titles, research verification, formatted scenes, voiceover direction cues, and upload packaging for Movies, Documentaries, Cartoons, and Real Estate.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2 shrink-0">
+              <div className="flex flex-wrap gap-2 2xl:shrink-0">
                 {(
                   [
                     { id: 'movie', label: 'Movie Script Engine' },

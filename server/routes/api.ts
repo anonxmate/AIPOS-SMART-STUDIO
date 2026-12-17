@@ -117,7 +117,7 @@ apiRouter.post('/projects', async (req, res, next) => {
     vertical,
     genreOrCategory: String(genreOrCategory || 'General').slice(0, 80),
     format: String(format || 'Standard').slice(0, 80),
-    budgetCapUsd: Number(budgetCapUsd) || 500,
+    budgetCapUsd: budgetCapUsd ?? 0,
     summary: String(summary || 'New isolated project workspace created in DEMO mode.').slice(0, 500),
   });
 
@@ -419,7 +419,7 @@ apiRouter.post('/production/scripts/:id/toggle-saving', (req, res) => {
 apiRouter.post('/production/scripts/:id/director-takeover', (req, res) => {
   const result = aiposStore.triggerDirectorTakeover(req.params.id);
   if (result.error || !result.scriptPackage) {
-    res.status(404).json({ error: result.error || 'Failed to execute Director takeover.' });
+    res.status(result.alreadyTakenOver ? 409 : 404).json({ error: result.error || 'Failed to execute Director takeover.' });
     return;
   }
   res.json({ scriptPackage: result.scriptPackage, workspace: scopedSnapshot() });
@@ -690,6 +690,20 @@ apiRouter.post('/clipping/candidates/:id/decision', (req, res) => {
     res.status(400).json({ error: 'Invalid clip candidate status.' });
     return;
   }
+  const principal = currentPrincipal();
+  const gate = aiposStore.approvalFor(id);
+  const changesOwnerDecision = gate && (status === 'approved' || gate.status === 'approved');
+  if (changesOwnerDecision && !(principal && roleHas(principal.role, 'approval:decide'))) {
+    res.status(403).json({ error: "Only the Owner can approve this clip, or change the Owner's approval." });
+    return;
+  }
+  if (status === 'approved') {
+    const hold = aiposStore.clipExportHold(id);
+    if (hold) {
+      res.status(409).json({ error: hold });
+      return;
+    }
+  }
   const updated = aiposStore.decideClipCandidate(
     id,
     status,
@@ -744,6 +758,15 @@ apiRouter.post('/approvals/:id/decision', (req, res) => {
   const { decision } = req.body ?? {};
   if (!['approved', 'rejected', 'pending'].includes(decision)) {
     res.status(400).json({ error: 'Decision must be approved, rejected, or pending.' });
+    return;
+  }
+  const gate = aiposStore.approvalById(id);
+  const hold =
+    decision === 'approved' && gate?.category === 'external_publishing' && gate.linkedEntityId
+      ? aiposStore.clipExportHold(gate.linkedEntityId)
+      : null;
+  if (hold) {
+    res.status(409).json({ error: hold });
     return;
   }
   const updated = aiposStore.decideApproval(id, decision);
