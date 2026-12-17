@@ -64,5 +64,5 @@ export async function enterSignInCode(page: Page, secret: string) {
 }
 
 export async function expectSignedIn(page: Page) {
-  await expect(page.getByRole('heading', { level: 1, name: 'Global Command Centre' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Studio Command Centre' })).toBeVisible();
 }

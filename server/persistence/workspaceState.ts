@@ -1,6 +1,7 @@
 import { and, desc, eq, sql } from 'drizzle-orm';
 import type { AuditEvent, WorkspaceSnapshot } from '../../src/types/aipos.ts';
 import type { AiposDatabase } from '../db/client.ts';
+import { withCurrentSampleText } from '../demoContentUpdate.ts';
 import { auditEvent, workspace, workspaceRecord } from '../db/schema.ts';
 import type { AuditSinkEvent, RequestWorkspace } from './requestWorkspace.ts';
 
@@ -210,7 +211,7 @@ export class WorkspacePersistence {
     for (const row of rows) {
       saved.set(rowKey(row.collection, row.id), fingerprint(row));
       if ((PERSISTED_COLLECTIONS as readonly string[]).includes(row.collection)) {
-        (state[row.collection as PersistedCollection] as unknown[]).push(row.data);
+        (state[row.collection as PersistedCollection] as unknown[]).push(withCurrentSampleText(row.data));
       } else if ((SINGLETONS as readonly string[]).includes(row.collection)) {
         (state as unknown as Record<string, unknown>)[row.collection] = row.data;
       }

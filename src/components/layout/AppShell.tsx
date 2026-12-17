@@ -22,6 +22,7 @@ import {
   Layers,
   Menu,
   Moon,
+  Music,
   PenTool,
   Plus,
   Radio,
@@ -63,13 +64,18 @@ interface NavGroup {
 const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Command',
-    items: [{ id: 'command-centre', label: 'Global Command Centre', icon: Gauge }],
+    items: [
+      { id: 'command-centre', label: 'Studio Command Centre', icon: Gauge },
+      { id: 'team-tasks', label: 'AI Departments & Agents', icon: Cpu },
+      { id: 'studio-divisions', label: 'All Divisions', icon: Layers },
+    ],
   },
   {
     label: '01. Production Studio',
     items: [
       { id: 'production-home', label: 'Production Studio Home', icon: Clapperboard },
       { id: 'production-script-engine', label: 'Script Production Engine', icon: PenTool },
+      { id: 'character-universe', label: 'Characters & Worlds', icon: Users },
       { id: 'production-movies', label: 'Movies', icon: Film },
       { id: 'production-documentaries', label: 'Documentaries', icon: Video },
       { id: 'production-cartoons', label: 'Cartoons', icon: Tv },
@@ -80,7 +86,11 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: '02. Clipping Studio',
+    label: '02. Music Entertainment',
+    items: [{ id: 'music-entertainment', label: 'Music Entertainment', icon: Music }],
+  },
+  {
+    label: '03. Clipping Studio',
     items: [
       { id: 'clipping-home', label: 'Clipping Studio Home', icon: Scissors },
       { id: 'clipping-analysis', label: 'Universal Content Analysis', icon: Activity },
@@ -91,7 +101,7 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: '03. AIPOS Brain Centre',
+    label: '04. AIPOS Brain Centre',
     items: [
       { id: 'brain-home', label: 'Brain Centre Overview', icon: Brain },
       { id: 'brain-feeding', label: 'Brain Feeding Centre', icon: Inbox },
@@ -103,11 +113,10 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: '04. Shared Operations',
+    label: '05. Shared Operations',
     items: [
       { id: 'provider-registry', label: 'Provider Registry', icon: Cpu },
       { id: 'library', label: 'Project & Asset Library', icon: FolderKanban },
-      { id: 'team-tasks', label: 'Team & Tasks', icon: Users },
       { id: 'people-access', label: 'People & Access', icon: UserCog, ownerOnly: true },
       { id: 'quality-rights', label: 'Quality & Rights Centre', icon: CheckSquare },
       { id: 'cost-usage', label: 'Cost & Usage Centre', icon: DollarSign },
@@ -123,7 +132,10 @@ function splitFolio(label: string): { folio: string | null; name: string } {
 }
 
 const SCREEN_TITLES: Record<ScreenId, string> = {
-  'command-centre': 'Global Command Centre',
+  'command-centre': 'Studio Command Centre',
+  'character-universe': 'Characters & Worlds',
+  'music-entertainment': 'Music Entertainment',
+  'studio-divisions': 'All Divisions',
   'production-home': 'Production Studio Home',
   'production-script-engine': 'Script Production Engine',
   'production-movies': 'Movies',
@@ -148,7 +160,7 @@ const SCREEN_TITLES: Record<ScreenId, string> = {
   'brain-distribution': 'Knowledge Distribution',
   'provider-registry': 'Provider Registry',
   library: 'Project & Asset Library',
-  'team-tasks': 'Team & Tasks',
+  'team-tasks': 'AI Departments & Agents',
   'quality-rights': 'Quality & Rights Centre',
   'cost-usage': 'Cost & Usage Centre',
   settings: 'Settings, Roles & Audit Log',
@@ -200,9 +212,9 @@ export function AppShell({
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState('');
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({
-    '02. Clipping Studio': true,
-    '03. AIPOS Brain Centre': true,
-    '04. Shared Operations': true,
+    '03. Clipping Studio': true,
+    '04. AIPOS Brain Centre': true,
+    '05. Shared Operations': true,
   });
 
   const [formTitle, setFormTitle] = useState('');
@@ -244,9 +256,9 @@ export function AppShell({
       setCollapsedGroups({});
     } else {
       setCollapsedGroups({
-        '02. Clipping Studio': true,
-        '03. AIPOS Brain Centre': true,
-        '04. Shared Operations': true,
+        '03. Clipping Studio': true,
+        '04. AIPOS Brain Centre': true,
+        '05. Shared Operations': true,
       });
     }
   };
@@ -313,7 +325,7 @@ export function AppShell({
             AIPOS Studios
           </span>
           <span className="mt-0.5 block text-xs text-[#52525B] dark:text-[#A1A1AA]">
-            Production Operating System
+            AI Cinematic Production Studio
           </span>
         </button>
       </div>

@@ -26,6 +26,9 @@ export type ScreenId =
   | 'brain-distribution'
   | 'provider-registry'
   | 'library'
+  | 'character-universe'
+  | 'music-entertainment'
+  | 'studio-divisions'
   | 'team-tasks'
   | 'quality-rights'
   | 'cost-usage'
@@ -425,7 +428,6 @@ export interface RoleDefinition {
   canApproveKnowledge: boolean;
   canPublishExternally: boolean;
   canModifySecurity: boolean;
-  memberCount: number;
 }
 
 export interface SkillTeachingPlan {
@@ -646,7 +648,7 @@ export type CampaignStageKey =
   | 'Stage 1: Mystery Teaser'
   | 'Stage 2: Character Introductions'
   | 'Stage 3: Official Main Trailer'
-  | 'Stage 4: Supporting Promos (Genuine BTS)'
+  | 'Stage 4: Making-Of (AI Production Process)'
   | 'Stage 5: Countdown Posts'
   | 'Stage 6: Premiere Announcement'
   | 'Stage 7: Post-Release Learning';

@@ -16,6 +16,7 @@ import type {
   FeatureStatus,
   RightsRecord,
   RightsRiskState,
+  ScreenId,
   TaskStatus,
   WorkspaceSnapshot,
 } from '../../types/aipos';
@@ -27,6 +28,7 @@ import {
   StatusText,
 } from '../ui/Primitives';
 import { TiltCard3D } from '../ui/TiltCard3D';
+import { AiDepartments } from './AiDepartments';
 
 const FEATURE_MATURITY_MATRIX: {
   capability: string;
@@ -35,7 +37,7 @@ const FEATURE_MATURITY_MATRIX: {
   boundaryNote: string;
 }[] = [
   {
-    capability: 'Global Command Centre, 3D Orchestration Stage, Command Palette & Resource Telemetry',
+    capability: 'Studio Command Centre, 3D Orchestration Stage, Command Palette & Resource Telemetry',
     pillar: 'Core Shell',
     status: 'Implemented (Demo)',
     boundaryNote: 'Content is stored in PostgreSQL (a local copy while developing). Sample projects and figures are demo data.',
@@ -50,7 +52,7 @@ const FEATURE_MATURITY_MATRIX: {
     capability: 'SITE Trailer Engine & Movie Anticipation Campaign Manager',
     pillar: 'Production Promotion',
     status: 'Implemented (Demo)',
-    boundaryNote: '14-section SITE cockpit with traced moments, spoiler ceiling, 4K/1080p honesty, 11-state lifecycle & 7-stage genuine-BTS campaign board.',
+    boundaryNote: '14-section SITE cockpit with traced moments, spoiler ceiling, 4K/1080p honesty, 11-state lifecycle & 7-stage campaign board.',
   },
   {
     capability: 'Faceless Social Content Factory (Channels, Scored Topics & 14-Step Native Pipeline)',
@@ -235,6 +237,7 @@ export const OPERATIONS_LISTS = ['assets', 'auditEvents', 'costLedger', 'project
 export function OperationsScreens({
   screen,
   workspace,
+  onNavigate,
   onOpenProject,
   onToggleProvider,
   onControlTask,
@@ -249,6 +252,7 @@ export function OperationsScreens({
     | 'settings';
   /** Only the lists named in OPERATIONS_LISTS. */
   workspace: Pick<WorkspaceSnapshot, (typeof OPERATIONS_LISTS)[number]>;
+  onNavigate: (screen: ScreenId) => void;
   onOpenProject: (projectId: string) => void;
   onToggleProvider: (providerId: string, enabled: boolean) => void;
   onControlTask: (taskId: string, action: 'pause' | 'resume' | 'retry' | 'cancel') => void;
@@ -275,8 +279,8 @@ export function OperationsScreens({
       subtitle: 'Authoritative registry of isolated projects, immutable source masters, and labelled synthetic/proposed renders.',
     },
     'team-tasks': {
-      title: 'Team & Task Orchestration',
-      subtitle: 'Idempotent background job queues, retry ceilings, dead-letter isolation, and team workload visibility.',
+      title: 'AI Departments & Agents',
+      subtitle: 'The agents that make your productions, what each one is responsible for, and the tasks they hold.',
     },
     'quality-rights': {
       title: 'Quality & Rights Centre',
@@ -312,7 +316,7 @@ export function OperationsScreens({
       <PageHeader
         title={titles[screen].title}
         subtitle={titles[screen].subtitle}
-        maturity="Implemented (Demo)"
+        maturity={screen === 'team-tasks' ? 'Partially Implemented' : 'Implemented (Demo)'}
       />
 
       {screen === 'provider-registry' && (
@@ -489,9 +493,11 @@ export function OperationsScreens({
         </div>
       )}
 
+      {screen === 'team-tasks' && <AiDepartments tasks={workspace.tasks} onNavigate={onNavigate} />}
+
       {screen === 'team-tasks' && (
         <SectionCard
-          title="Background Orchestration Queue (DEMO)"
+          title="Agent Task Queue (DEMO)"
           meta="Idempotent jobs with bounded retries; dead-letter isolation prevents runaway paid execution"
         >
           <div className="mb-4 flex flex-wrap gap-1.5 text-xs">
@@ -761,7 +767,6 @@ export function OperationsScreens({
                     <th className="py-2 pr-4 text-center font-medium">Spend</th>
                     <th className="py-2 pr-4 text-center font-medium">Brain Approve</th>
                     <th className="py-2 pr-4 text-center font-medium">Publish</th>
-                    <th className="py-2 text-right font-medium">Members (DEMO)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E4E4E7]/70 dark:divide-[#2A2A2A]">
@@ -779,7 +784,6 @@ export function OperationsScreens({
                       <td className="py-3 pr-4 text-center font-mono">{r.canApproveSpend ? 'Yes' : 'No'}</td>
                       <td className="py-3 pr-4 text-center font-mono">{r.canApproveKnowledge ? 'Yes' : 'No'}</td>
                       <td className="py-3 pr-4 text-center font-mono">{r.canPublishExternally ? 'Yes' : 'No'}</td>
-                      <td className="py-3 text-right font-mono tabular-nums">{r.memberCount}</td>
                     </tr>
                   ))}
                 </tbody>

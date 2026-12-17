@@ -327,7 +327,7 @@ export function ProjectWorkspace({
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">Project Manager</dt>
+                    <dt className="text-slate-500">Managed by</dt>
                     <dd className="mt-0.5 font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">{project.manager}</dd>
                   </div>
                   <div>
@@ -719,7 +719,7 @@ export function ProjectWorkspace({
                 return (
                   <SectionCard
                     title="Script / Verified Transcript"
-                    meta="Primary-source quotes, writers-room screenplay scenes, and final-edited-audio diarised timecodes"
+                    meta="Primary-source quotes, screenplay scenes, and final-edited-audio diarised timecodes"
                     action={
                       <button
                         type="button"

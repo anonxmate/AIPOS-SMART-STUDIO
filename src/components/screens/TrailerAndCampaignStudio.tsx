@@ -57,11 +57,15 @@ const TRAILER_LIFECYCLE: TrailerLifecycleState[] = [
   'Published',
 ];
 
+/** The saved state keeps its old name; AIPOS makes a release package, there is no content team. */
+const lifecycleLabel = (state: TrailerLifecycleState) =>
+  state === 'Delivered to Content Team' ? 'Release Package Made' : state;
+
 const CAMPAIGN_STAGES: CampaignStageKey[] = [
   'Stage 1: Mystery Teaser',
   'Stage 2: Character Introductions',
   'Stage 3: Official Main Trailer',
-  'Stage 4: Supporting Promos (Genuine BTS)',
+  'Stage 4: Making-Of (AI Production Process)',
   'Stage 5: Countdown Posts',
   'Stage 6: Premiere Announcement',
   'Stage 7: Post-Release Learning',
@@ -140,7 +144,7 @@ export function TrailerAndCampaignStudio({
       <div className="space-y-6">
         <PageHeader
           title="Movie Anticipation Campaign Manager"
-          subtitle="Seven-stage promotional roadmap from mystery teaser through genuine BTS, countdowns, premiere announcement, and authorised post-release learning."
+          subtitle="Seven-stage promotional roadmap from mystery teaser through the making-of, countdowns, premiere announcement, and authorised post-release learning."
           maturity="Implemented (Demo)"
           actions={
             <div className="flex flex-wrap items-center gap-2">
@@ -184,7 +188,7 @@ export function TrailerAndCampaignStudio({
         {/* Safeguard Notice */}
         <div className="rounded-lg border border-[#E4E4E7] bg-white px-4 py-3 text-xs text-[#52525B] dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-[#A1A1AA]">
           <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">Campaign Governance Safeguard:</span>{' '}
-          Stage 4 supporting promos accept <strong>genuine behind-the-scenes material only</strong> (never fabricate BTS footage). External publishing is never implied automatically—approved packs hand off to the Content Team. No guaranteed views, virality, growth, or revenue.
+          Stage 4 shows <strong>the real AI production process only</strong>: prompts, references, takes and edit decisions. Generated images are never presented as footage from a real set. Nothing is published automatically; approved packs become a release package. No guaranteed views, virality, growth, or revenue.
         </div>
 
         {/* Summary Strip */}
@@ -204,7 +208,7 @@ export function TrailerAndCampaignStudio({
             <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Mystery teaser to post-release</div>
           </SectionCard>
           <SectionCard>
-            <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Content-Team Ready</div>
+            <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Release Packages Ready</div>
             <div className="mt-1 font-mono text-xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
               {readyCount}
             </div>
@@ -215,7 +219,7 @@ export function TrailerAndCampaignStudio({
             <div className="mt-1 font-mono text-xl font-semibold tabular-nums text-amber-700 dark:text-amber-400">
               {missingCount}
             </div>
-            <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Require verified footage</div>
+            <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Waiting for approved takes</div>
           </SectionCard>
         </div>
 
@@ -260,7 +264,7 @@ export function TrailerAndCampaignStudio({
                           {item.title}
                         </h3>
                         <p className="mt-1 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
-                          Owner: {item.owner} · Languages: {item.languageVariants.join(', ')}
+                          Prepared by: {item.owner} · Languages: {item.languageVariants.join(', ')}
                         </p>
                         <div className="mt-2 space-y-1 text-[11px] text-slate-600 dark:text-slate-300">
                           <div className="font-medium">Required Assets:</div>
@@ -316,7 +320,7 @@ export function TrailerAndCampaignStudio({
                               }}
                               className="rounded border border-[#E4E4E7] px-2.5 py-1 text-[11px] font-medium text-[#0A0A0A] hover:bg-slate-50 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
                             >
-                              Deliver to Content Team
+                              Make Release Package
                             </button>
                           )}
                           <button
@@ -397,7 +401,7 @@ export function TrailerAndCampaignStudio({
                           </button>
                         ) : (
                           <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
-                            Content Team Ready
+                            Release Package Ready
                           </span>
                         )}
                       </td>
@@ -436,7 +440,7 @@ export function TrailerAndCampaignStudio({
             >
               {workspace.trailerCuts.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.title} ({t.lifecycleState})
+                  {t.title} ({lifecycleLabel(t.lifecycleState)})
                 </option>
               ))}
             </select>
@@ -458,7 +462,7 @@ export function TrailerAndCampaignStudio({
             <SectionCard>
               <div className="text-xs text-[#52525B] dark:text-[#A1A1AA]">Trailer Lifecycle State</div>
               <div className="mt-1.5 text-base font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
-                {selectedTrailer.lifecycleState}
+                {lifecycleLabel(selectedTrailer.lifecycleState)}
               </div>
               <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                 {selectedTrailer.trailerType} · {selectedTrailer.version}
@@ -779,7 +783,7 @@ export function TrailerAndCampaignStudio({
                         }`}
                       >
                         <span>
-                          {idx + 1}. {st}
+                          {idx + 1}. {lifecycleLabel(st)}
                         </span>
                         {isDone && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
                         {st === 'Published' && !isCurrent && (
@@ -852,7 +856,7 @@ export function TrailerAndCampaignStudio({
                             className="flex w-full items-center justify-center gap-1.5 rounded-md bg-emerald-700 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
                           >
                             <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Deliver Package to Content Team</span>
+                            <span>Make Release Package</span>
                           </button>
                         )}
 
@@ -894,7 +898,7 @@ export function TrailerAndCampaignStudio({
 
                   {selectedTrailer.contentTeamHandoffReady && (
                     <div className="rounded bg-emerald-50 p-2.5 text-[11px] text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
-                      Content-team package delivered (master, 5 native cuts, captions, source manifest, rights proof). External publishing requires separate verified auth.
+                      Release package made (master, 5 native cuts, captions, source manifest, rights proof). External publishing requires separate verified auth.
                     </div>
                   )}
                 </div>

@@ -11,6 +11,7 @@ import { ProductionStudio, PRODUCTION_STUDIO_LISTS } from './components/screens/
 import { ProjectWorkspaceLoader } from './components/screens/ProjectWorkspaceLoader';
 import { ScriptProductionEngine, SCRIPT_ENGINE_LISTS } from './components/screens/ScriptProductionEngine';
 import { TrailerAndCampaignStudio, TRAILER_CAMPAIGN_LISTS } from './components/screens/TrailerAndCampaignStudio';
+import { StudioScreens, STUDIO_SCREEN_LISTS } from './components/screens/StudioScreens';
 import { ToastNotice } from './components/ui/Primitives';
 import { aiposApi, type VersionedWorkspace, type WriteReply } from './lib/api';
 import { pickLists } from './lib/pickLists';
@@ -225,7 +226,7 @@ export default function App() {
     try {
       const res = await aiposApi.triggerDirectorTakeover(scriptId);
       applyChanges(res);
-      showNotice('Approved! Autonomous Production Director has taken over and launched Storyboard & Voice tasks.');
+      showNotice('Approved! The Creative Director Agent has taken over and launched Storyboard & Voice tasks.');
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Director handover failed.', 'error');
     }
@@ -242,7 +243,7 @@ export default function App() {
   }) => {
     const res = await aiposApi.appendScriptScene(payload);
     applyChanges(res);
-    showNotice('Appended writers-room scene block to active script package and project script.');
+    showNotice('Added your scene to the script package and project script.');
   };
 
   const handleCreateProject = async (payload: {
@@ -770,10 +771,22 @@ export default function App() {
           <OperationsScreens
             screen={activeScreen}
             workspace={pickLists(workspace, OPERATIONS_LISTS)}
+            onNavigate={setActiveScreen}
             onOpenProject={handleOpenProject}
             onToggleProvider={handleToggleProvider}
             onControlTask={handleControlTask}
             onDecideRights={handleDecideRights}
+          />
+        )}
+
+        {(activeScreen === 'character-universe' ||
+          activeScreen === 'music-entertainment' ||
+          activeScreen === 'studio-divisions') && (
+          <StudioScreens
+            screen={activeScreen}
+            workspace={pickLists(workspace, STUDIO_SCREEN_LISTS)}
+            onNavigate={setActiveScreen}
+            onOpenProject={handleOpenProject}
           />
         )}
 

@@ -148,7 +148,7 @@ const VERTICAL_CONFIG: Record<
       'Mythic Folklore Grandeur',
       'Playful Comedy Energy',
     ],
-    teamLead: 'Head Story & Script Director + Cultural & Continuity Research Squad',
+    teamLead: 'Screenwriter Agent + Research & Fact-Check Agent',
     sparks: [
       {
         label: 'Midnight Bridge Rescue',
@@ -186,7 +186,7 @@ const VERTICAL_CONFIG: Record<
       'Investigative Deep Dive',
       'Warm Human Observational',
     ],
-    teamLead: 'Documentary Investigative Lead + Primary-Source Provenance Team',
+    teamLead: 'Screenwriter Agent + Research & Fact-Check Agent',
     sparks: [
       {
         label: 'How Undersea Cables Work',
@@ -223,7 +223,7 @@ const VERTICAL_CONFIG: Record<
       'Silly Visual Slapstick',
       'Gentle Curious Storytelling',
     ],
-    teamLead: 'Cartoon Canonical Showrunner + Lip-Sync & Kid-Safe Research Team',
+    teamLead: 'Screenwriter Agent + Character Director Agent',
     sparks: [
       {
         label: 'Bouncing Talking Drum',
@@ -259,7 +259,7 @@ const VERTICAL_CONFIG: Record<
       'Architectural Design Tour',
       'Buyer & Investor Reality Check',
     ],
-    teamLead: 'Real Estate Doc Lead + Map Licensing & Yield Proof Squad',
+    teamLead: 'Screenwriter Agent + Rights Review Agent',
     sparks: [
       {
         label: 'Train-to-Home Walk Test',
@@ -301,7 +301,7 @@ const VERTICAL_CONFIG: Record<
       'Fast High-Retention Storyteller',
       'Investigative Documentary Voice',
     ],
-    teamLead: 'Faceless Factory Lead + Channel Voice & Retention Squad',
+    teamLead: 'Screenwriter Agent + Channel Operations Agent',
     sparks: [
       {
         label: 'Subsea FinTech Backbone',
@@ -327,19 +327,19 @@ const CHAIN_OF_COMMAND = [
   },
   {
     step: '02',
-    who: 'Script Director & Research Squad',
+    who: 'Screenwriter & Research Agents',
     role: 'Cooks & Verifies',
     detail: 'Writes hooks, scenes, AI video prompts & voice cues while checking cultural accuracy, facts, and character sheets.',
   },
   {
     step: '03',
-    who: 'Viral Simulator & Costing Agent',
+    who: 'Story Editor & Cost Agents',
     role: 'Tests & Saves Money',
     detail: 'Tests if the story will hold viewers, suggests improvements to fine-tune, and calculates exact cost + how to reduce spend.',
   },
   {
     step: '04',
-    who: 'Autonomous Production Director',
+    who: 'Creative Director Agent',
     role: 'Takes Over After Approval',
     detail: 'Once you approve script + budget, the Director takes over and launches Storyboard, Voiceover & Editing queues automatically.',
   },
@@ -459,8 +459,8 @@ export function ScriptProductionEngine({
   const [customFineTuneNote, setCustomFineTuneNote] = useState('');
   const [showFineOptions, setShowFineOptions] = useState(false);
 
-  // Manual Writers Room Scene Composer
-  const [manualHeading, setManualHeading] = useState('SC 04 · INT. WRITERS ROOM - DAY');
+  // Manual scene composer
+  const [manualHeading, setManualHeading] = useState('SC 04 · INT. CONTROL ROOM - DAY');
   const [manualSpeaker, setManualSpeaker] = useState('Hero / Narrator');
   const [manualCue, setManualCue] = useState('Bright warm key light, crisp close-up reaction.');
   const [manualVideoPrompt, setManualVideoPrompt] = useState('');
@@ -1890,7 +1890,7 @@ export function ScriptProductionEngine({
                           </div>
                           <h3 className="mt-1 text-base font-bold text-[#0A0A0A] dark:text-[#F5F5F5]">
                             {activePackage.directorTakeover.takenOver
-                              ? 'Approved! Autonomous Director Has Taken Charge'
+                              ? 'Approved! Creative Director Agent Has Taken Over'
                               : 'Ready for Your Final Approval — Director Standing By'}
                           </h3>
                         </div>
@@ -1962,10 +1962,10 @@ export function ScriptProductionEngine({
         </SectionCard>
       </div>
 
-      {/* Writers Room Quick Scene Composer */}
+      {/* Quick scene composer */}
       <SectionCard
         delay={0.16}
-        title="Writers Room — Add Your Own Custom Scene or Line"
+        title="Add Your Own Scene or Line"
         meta="Write directly into your isolated project's Script & Storyboard list anytime"
       >
         <form onSubmit={handleAddScene} className="grid grid-cols-1 gap-3 text-xs md:grid-cols-12">
