@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
   Building2,
   CalendarDays,
   Clapperboard,
-  Cpu,
   Film,
   Layers,
   MapPin,
@@ -15,32 +14,14 @@ import {
   Tv,
   Video,
 } from 'lucide-react';
+import { AI_DEPARTMENTS, MEDIA_WORKFLOW } from '../../data/aiStudio';
 import type {
   ProductionVertical,
   ScreenId,
   WorkspaceSnapshot,
 } from '../../types/aipos';
-import { AnimatedProgressBar, PageHeader, STUDIO_EASE, SectionCard, StatusText } from '../ui/Primitives';
+import { AnimatedProgressBar, PageHeader, SectionCard, StatusText } from '../ui/Primitives';
 import { TiltCard3D } from '../ui/TiltCard3D';
-
-const PRODUCTION_WORKFLOW_STAGES = [
-  'Idea',
-  'Research',
-  'Treatment',
-  'Script',
-  'Pre-production',
-  'Storyboard / Shot Plan',
-  'Generation / Filming',
-  'Asset Review',
-  'Edit',
-  'Sound',
-  'Subtitles / Localization',
-  'QC',
-  'Rights Review',
-  'Trailer / Package',
-  'Owner Approval',
-  'Delivery / Publishing Approval',
-];
 
 const EXCELLENCE_WEIGHTS = [
   { label: 'Story / Screenplay', weight: '15%', pct: 100 },
@@ -54,73 +35,6 @@ const EXCELLENCE_WEIGHTS = [
   { label: 'Technical Delivery', weight: '5%', pct: 33 },
   { label: 'Originality / Experience', weight: '5%', pct: 33 },
 ];
-
-const SPECIALIST_ENGINE_CLUSTERS = [
-  {
-    id: 'story-craft',
-    title: 'Story, Direction & Performance',
-    scope: 'Movies · Documentaries · Cartoons',
-    engines: [
-      'Screenwriting & Story Intelligence',
-      'Autonomous Direction Engine',
-      'Cinematography & Lens Framing',
-      'Acting & Performance Guidance',
-      'Production Design Intelligence',
-      'Action & Stunt Choreography',
-    ],
-    guardrail: 'Preserves human creative sign-off on treatments, final scripts, and sensitive editorial framing.',
-  },
-  {
-    id: 'craft-finishing',
-    title: 'Previs, VFX, Sound & Editing',
-    scope: 'All Production Verticals',
-    engines: [
-      'Previsualisation & Animatics',
-      'VFX & Scene Compositing',
-      'Sound Design & Music Direction',
-      'Intelligent Multi-Pass Editing',
-      'Casting Chemistry Engine',
-    ],
-    guardrail: 'Every generated render or audio stem tracks provider adapter provenance and never overwrites masters.',
-  },
-  {
-    id: 'continuity-matrix',
-    title: 'Continuity & Location Intelligence',
-    scope: '100+ Cast Target · Multi-Episode',
-    engines: [
-      'Script-to-Screen Verification',
-      'Location & Geographic Intelligence',
-      'Wardrobe, Makeup & Prop Continuity',
-      'Timeline, Lighting & Weather Continuity',
-    ],
-    guardrail: 'Cross-checks canonical identity sheets, seasonal timelines, and physical continuity before assembly.',
-  },
-  {
-    id: 'franchise-localization',
-    title: 'Universe, Promo & Localization',
-    scope: 'Global Distribution Ready',
-    engines: [
-      'Movie Universe & Franchise Intelligence',
-      'Trailer, Poster & Promotional Engine',
-      'Subtitles & Localization Engine (EN/Pidgin/Yoruba/Igbo/Hausa/FR)',
-      'Distribution Packaging & Ad Safe-Zones',
-    ],
-    guardrail: 'Transcribes final edited audio (not screenplay-only) and always keeps an ad-free master archive.',
-  },
-  {
-    id: 'cartoon-animation',
-    title: 'Cartoon & Canonical Animation',
-    scope: 'Cartoons & Family Series',
-    engines: [
-      'Cartoon Animation Direction',
-      'Canonical Character Design Lock',
-      'Animation Performance Curves',
-      'Multi-Dialect Lip-Sync Alignment',
-      'Episode-to-Season Visual Continuity',
-    ],
-    guardrail: 'Enforces strict child-safe ad exclusions (KN-002) and blocks unapproved canonical character drift.',
-  },
-] as const;
 
 const VERTICAL_CATALOGUE: Record<
   ProductionVertical,
@@ -151,7 +65,7 @@ const VERTICAL_CATALOGUE: Record<
       'Musical',
     ],
     formats: ['Short Film', 'Feature Film', 'Mini-Series', 'Episodic Series', 'Anthology Film'],
-    highlightNote: 'Supports 100+ cast characters with permanent internal identities and optional production aliases.',
+    highlightNote: 'Built for large casts of virtual actors, each with a permanent identity and optional aliases.',
   },
   documentary: {
     genres: [
@@ -249,7 +163,6 @@ export function ProductionStudio({
   onOpenProject: (projectId: string) => void;
   onOpenScriptEngine: (vertical?: ProductionVertical) => void;
 }) {
-  const [selectedClusterId, setSelectedClusterId] = useState<string>(SPECIALIST_ENGINE_CLUSTERS[0].id);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const prodProjects = workspace.projects.filter((p) => p.division === 'production');
 
@@ -268,17 +181,14 @@ export function ProductionStudio({
     ? prodProjects.filter((p) => p.vertical === verticalFilter)
     : prodProjects;
 
-  const activeCluster =
-    SPECIALIST_ENGINE_CLUSTERS.find((c) => c.id === selectedClusterId) ?? SPECIALIST_ENGINE_CLUSTERS[0];
-
   const titles: Record<typeof screen, { title: string; subtitle: string }> = {
     'production-home': {
       title: 'Full Media Production Studio',
-      subtitle: 'What would you like to produce? Choose a production vertical or inspect active isolated studios.',
+      subtitle: 'Realistic, cinematic content made entirely with AI. Scripting works today. Video and voice tools are not connected yet.',
     },
     'production-movies': {
       title: 'Movies Studio',
-      subtitle: 'Feature films, shorts, mini-series, episodic series, and anthologies with 100+ character continuity.',
+      subtitle: 'Feature films, shorts, mini-series, episodic series, and anthologies performed by virtual actors who stay the same in every scene.',
     },
     'production-documentaries': {
       title: 'Documentaries Studio',
@@ -340,7 +250,7 @@ export function ProductionStudio({
           <SectionCard
             delay={0.02}
             title="Script Production & Story Intelligence Engine"
-            meta="Directed by Head Story & Script Director + Deep Cultural, Factual & Continuity Research Squad"
+            meta="Written by the Screenwriter Agent and checked by the Research & Fact-Check Agent"
           >
             <div className="flex flex-col justify-between gap-4 rounded-lg border border-blue-200 bg-blue-50/70 p-4 lg:flex-row lg:items-center dark:border-blue-900/60 dark:bg-blue-950/25">
               <div className="space-y-1 text-xs">
@@ -408,7 +318,7 @@ export function ProductionStudio({
                   id: 'production-real-estate' as ScreenId,
                   name: 'Real Estate Documentary',
                   icon: Building2,
-                  desc: 'Geographic research, aerial cinematography, floor-plan animation, dated yield sources & map licensing.',
+                  desc: 'Geographic research, generated aerial views, floor-plan animation, dated yield sources & map licensing.',
                   count: prodProjects.filter((p) => p.vertical === 'real-estate').length,
                 },
                 {
@@ -460,7 +370,7 @@ export function ProductionStudio({
                     <span>SITE — Smart Intelligence Trailer Engine</span>
                   </div>
                   <p className="text-[#52525B] dark:text-[#A1A1AA]">
-                    Traced moment ranking, spoiler ceilings, 4K/1080p honesty & 11-state content-team delivery ({workspace.trailerCuts.length} demo cuts).
+                    Traced moment ranking, spoiler ceilings, 4K/1080p honesty & 11-state release packaging ({workspace.trailerCuts.length} demo cuts).
                   </p>
                 </div>
                 <button
@@ -478,7 +388,7 @@ export function ProductionStudio({
                     <span>Movie Anticipation Campaign Manager</span>
                   </div>
                   <p className="text-[#52525B] dark:text-[#A1A1AA]">
-                    7-stage promotional calendar & kanban with genuine-BTS enforcement and missing-asset alerts ({workspace.campaignItems.length} demo items).
+                    7-stage promotional calendar & kanban with a making-of stage and missing-asset alerts ({workspace.campaignItems.length} demo items).
                   </p>
                 </div>
                 <button
@@ -494,73 +404,38 @@ export function ProductionStudio({
 
           <SectionCard
             delay={0.08}
-            title="Autonomous Production Agent — 5 Specialist Engine Clusters"
-            meta="Coordinated modular intelligence engines sharing Core Brain governance, budgets, and audit logs"
-          >
-            <div className="flex flex-wrap gap-2">
-              {SPECIALIST_ENGINE_CLUSTERS.map((cluster) => {
-                const active = cluster.id === activeCluster.id;
-                return (
-                  <button
-                    key={cluster.id}
-                    type="button"
-                    onClick={() => setSelectedClusterId(cluster.id)}
-                    className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-                      active
-                        ? 'border-blue-700 bg-blue-700 text-white dark:border-blue-500 dark:bg-blue-600'
-                        : 'border-[#E4E4E7] bg-[#FAFAFA] text-[#0A0A0A] hover:bg-slate-100 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/60 dark:text-slate-200 dark:hover:bg-[#1A1A1A]'
-                    }`}
-                  >
-                    {cluster.title}
-                  </button>
-                );
-              })}
-            </div>
-
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeCluster.id}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: STUDIO_EASE }}
-                className="mt-4 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-4 text-xs dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40"
+            title="Your AI departments"
+            meta="AI agents do the production work. You approve scripts, budgets, rights and releases."
+            action={
+              <button
+                type="button"
+                onClick={() => onNavigate('team-tasks')}
+                className="text-xs font-medium text-blue-700 hover:underline dark:text-blue-400"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
-                    <Cpu className="h-4 w-4 text-blue-700 dark:text-blue-400" />
-                    <span>{activeCluster.title}</span>
-                  </div>
-                  <span className="font-mono text-[11px] text-amber-700 dark:text-amber-400">
-                    Scope: {activeCluster.scope}
-                  </span>
-                </div>
-                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                  {activeCluster.engines.map((engine) => (
-                    <div
-                      key={engine}
-                      className="rounded border border-[#E4E4E7] bg-white px-3 py-2 font-medium text-[#0A0A0A] dark:border-[#2A2A2A] dark:bg-[#111111] dark:text-slate-200"
-                    >
-                      {engine}
-                    </div>
-                  ))}
-                </div>
-                <p className="mt-3 border-t border-[#E4E4E7]/70 pt-2.5 text-[11px] text-[#52525B] dark:border-[#2A2A2A] dark:text-[#A1A1AA]">
-                  <span className="font-semibold text-[#0A0A0A] dark:text-slate-200">Governance Guardrail:</span>{' '}
-                  {activeCluster.guardrail}
-                </p>
-              </motion.div>
-            </AnimatePresence>
+                See all agents
+              </button>
+            }
+          >
+            <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 xl:grid-cols-4">
+              {AI_DEPARTMENTS.map((department) => (
+                <li key={department.id} className="border-t border-[#E4E4E7] py-3 dark:border-[#2A2A2A]">
+                  <h3 className="text-[15px] font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">{department.name}</h3>
+                  <p className="mt-1 text-[13px] leading-snug text-[#52525B] dark:text-[#A1A1AA]">
+                    {department.agents.map((agent) => agent.name.replace(' Agent', '')).join(', ')}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </SectionCard>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <SectionCard
               delay={0.12}
-              title="16-Stage Autonomous Production Workflow"
-              meta="Routine stages execute within permissions; budget, rights, and publishing require explicit human gates"
+              title="From idea to release"
+              meta="The 15 stages every production goes through. Budget, rights and release always wait for your approval."
             >
               <ol className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-                {PRODUCTION_WORKFLOW_STAGES.map((stage, idx) => (
+                {MEDIA_WORKFLOW.map((stage, idx) => (
                   <motion.li
                     key={stage}
                     initial={{ opacity: 0, y: 4 }}
@@ -579,7 +454,7 @@ export function ProductionStudio({
 
             <SectionCard
               delay={0.16}
-              title="Film Excellence Diagnostic Standard"
+              title="Quality Scorecard"
               meta="Internal weighted diagnostic (not an industry certification). Critical rights, factual, safety, or integrity defects override numeric scores."
             >
               <div className="grid grid-cols-1 gap-x-6 gap-y-2.5 text-xs sm:grid-cols-2">
@@ -664,7 +539,7 @@ export function ProductionStudio({
       {screen === 'production-movies' && (
         <SectionCard
           title="Movie Production Capabilities & Specialist Engines"
-          meta="Target capacity: 100+ cast characters per movie with permanent internal identity records"
+          meta="Target: up to 100 virtual characters per movie, each with a permanent identity"
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3 text-xs">
             <div className="rounded border border-[#E4E4E7] p-3.5 dark:border-[#2A2A2A] dark:bg-[#1A1A1A]/40">

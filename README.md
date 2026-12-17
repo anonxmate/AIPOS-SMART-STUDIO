@@ -6,7 +6,7 @@ This repository contains the navigable full-stack prototype for **AIPOS STUDIOS*
 1. **Full Media Production Studio** (`Movies`, `Documentaries`, `Cartoons`, `Real Estate Documentary Studio`, `Faceless Social Content Factory`, `Script Kitchen & Story Intelligence Engine`, `SITE — Smart Intelligence Trailer Engine`, and `Movie Anticipation Campaign Manager`)
 2. **Advanced Smart Intelligence Clipping Studio** (`Universal Content Analysis`, `Viral Moment Discovery`, `Hook Engineering`, `Reaction Intelligence`, `Clip Review Queue`)
 3. **AIPOS Brain Centre** (`Brain Feeding Centre`, `Discovery Intelligence`, `Teach AIPOS a New Skill`, `Knowledge Library`, `Brain Training Laboratory`, `Knowledge Distribution`)
-4. **Shared Operating Foundation** (`Global Command Centre` with Resource Telemetry, `Cmd/Ctrl+K` Global Command Palette, `Provider Registry`, `Project & Asset Library`, `Team & Tasks`, `Quality & Rights Centre`, `Cost & Usage Centre`, `Settings, Roles & Audit Log`, plus isolated **15-tab Project Workspaces**).
+4. **Shared Operating Foundation** (`Studio Command Centre` with Resource Telemetry, `Cmd/Ctrl+K` Global Command Palette, `Provider Registry`, `Project & Asset Library`, `Team & Tasks`, `Quality & Rights Centre`, `Cost & Usage Centre`, `Settings, Roles & Audit Log`, plus isolated **15-tab Project Workspaces**).
 
 ---
 

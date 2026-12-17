@@ -1019,7 +1019,7 @@ export function ClippingStudio({
                             onClick={() =>
                               onDecideClipCandidate(activeCandidate.id, {
                                 status: 'corrections_requested',
-                                reviewerNote: noteDraft || 'Corrections requested by Clipping Manager.',
+                                reviewerNote: noteDraft || 'Corrections requested.',
                               })
                             }
                             className="inline-flex items-center gap-1.5 rounded-md border border-[#E4E4E7] px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"

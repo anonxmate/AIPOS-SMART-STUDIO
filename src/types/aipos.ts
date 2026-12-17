@@ -1,6 +1,29 @@
 export type PillarId = 'command' | 'production' | 'clipping' | 'brain' | 'operations';
 
+/** Blueprint divisions and tools that have a page but do not fully work yet (src/data/planPages.ts). */
+export type PlanScreenId =
+  | 'asset-marketplace'
+  | 'monetisation'
+  | 'marketing'
+  | 'ad-network'
+  | 'affiliate'
+  | 'customers'
+  | 'audience-psychology'
+  | 'community'
+  | 'ai-academy'
+  | 'data-reliability'
+  | 'system-monitoring'
+  | 'future-studios'
+  | 'ideation'
+  | 'storyboard'
+  | 'video-generation'
+  | 'sound-library'
+  | 'subtitle-studio'
+  | 'ad-insertion'
+  | 'design-edit';
+
 export type ScreenId =
+  | PlanScreenId
   | 'command-centre'
   | 'production-home'
   | 'production-script-engine'
@@ -26,6 +49,9 @@ export type ScreenId =
   | 'brain-distribution'
   | 'provider-registry'
   | 'library'
+  | 'character-universe'
+  | 'music-entertainment'
+  | 'studio-divisions'
   | 'team-tasks'
   | 'quality-rights'
   | 'cost-usage'
@@ -425,7 +451,6 @@ export interface RoleDefinition {
   canApproveKnowledge: boolean;
   canPublishExternally: boolean;
   canModifySecurity: boolean;
-  memberCount: number;
 }
 
 export interface SkillTeachingPlan {
@@ -646,7 +671,7 @@ export type CampaignStageKey =
   | 'Stage 1: Mystery Teaser'
   | 'Stage 2: Character Introductions'
   | 'Stage 3: Official Main Trailer'
-  | 'Stage 4: Supporting Promos (Genuine BTS)'
+  | 'Stage 4: Making-Of (AI Production Process)'
   | 'Stage 5: Countdown Posts'
   | 'Stage 6: Premiere Announcement'
   | 'Stage 7: Post-Release Learning';

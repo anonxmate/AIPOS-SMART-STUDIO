@@ -196,7 +196,7 @@ class AiposStore {
       reservedUsd: 0,
       spentUsd: 0,
       owner: actorName(),
-      manager: input.division === 'clipping' ? 'Ngozi Nwosu (Clipping Manager)' : 'Tunde Balogun (Production Manager)',
+      manager: input.division === 'clipping' ? 'Clipping Manager Agent (AI)' : 'Production Manager Agent (AI)',
       updatedAt: new Date().toISOString(),
       // The id suffix keeps namespaces unique even when titles repeat (access filtering relies on it).
       isolationNamespace: `iso://${input.division}/${slug ? `${slug}-` : ''}${id.slice('proj-'.length)}`,
@@ -556,7 +556,7 @@ class AiposStore {
     });
 
     this.logAudit(
-      'Kemi Adeosun',
+      actorName(),
       'Researcher / Knowledge Curator',
       'DISCOVERY_PROMOTED_TO_PROPOSAL',
       `brain://proposals/${proposalId}`,
@@ -656,7 +656,7 @@ class AiposStore {
     }
 
     this.logAudit(
-      'Ngozi Nwosu',
+      actorName(),
       'Clipping Manager',
       `CLIP_CANDIDATE_${status.toUpperCase()}`,
       `iso://clip/${candidate.projectId}/${candidateId}`,
@@ -1041,7 +1041,7 @@ class AiposStore {
       },
       directorTakeover: {
         takenOver: false,
-        directorAgent: `Autonomous Production Director (${input.vertical.toUpperCase()} Unit)`,
+        directorAgent: `Creative Director Agent (${input.vertical})`,
         currentStage: 'In Script Kitchen',
         assignedUnitSummary: 'Waiting for viral review + costing approval before Director takeover.',
         dispatchedTaskIds: [],
@@ -1237,7 +1237,7 @@ class AiposStore {
         maxRetries: 2,
         idempotencyKey: `idem-dir-sb-${pkg.id}`,
         estimatedCostUsd: pkg.costEstimate.finalEstimatedCostUsd,
-        assignee: `Autonomous Director (${pkg.vertical.toUpperCase()})`,
+        assignee: 'Creative Director Agent (AI)',
         updatedAt: now,
         blocker: withinBudget ? undefined : OVER_BUDGET,
       },
@@ -1255,7 +1255,7 @@ class AiposStore {
         maxRetries: 2,
         idempotencyKey: `idem-dir-vo-${pkg.id}`,
         estimatedCostUsd: 0,
-        assignee: 'Voice & Localization Team',
+        assignee: 'Voice Director Agent (AI)',
         updatedAt: now,
       }
     );
@@ -1279,7 +1279,7 @@ class AiposStore {
     pkg.directorTakeover = {
       takenOver: true,
       takenOverAt: now,
-      directorAgent: `Autonomous Production Director (${pkg.vertical.toUpperCase()} Unit)`,
+      directorAgent: `Creative Director Agent (${pkg.vertical})`,
       currentStage: withinBudget ? 'Director Active — Storyboard & Shot Plan Running' : 'Director Queued — Budget Gate Pending',
       assignedUnitSummary: `Took over ${pkg.scenes.length} approved scenes (${pkg.targetLength}) at $${pkg.costEstimate.finalEstimatedCostUsd.toFixed(2)} est.`,
       dispatchedTaskIds: [storyboardTaskId, voiceTaskId],
@@ -1345,7 +1345,7 @@ class AiposStore {
         videoGenerationPrompt:
           input.videoGenerationPrompt ||
           `${project.genreOrCategory} scene: ${input.sceneHeading}. ${input.visualOrDirectionCue}`,
-        voiceoverDirection: 'Human / studio performance cue.',
+        voiceoverDirection: 'AI voice performance cue.',
         speakerOrCharacter: input.speakerOrCharacter,
         dialogueOrNarration: input.dialogueOrNarration,
         continuityOrFactNote: 'Added manually in Script Production Engine.',
@@ -1354,7 +1354,7 @@ class AiposStore {
     }
 
     this.logAudit(
-      'Writers Room / Script Director',
+      actorName(),
       'Editor / Creative Team',
       'SCRIPT_SCENE_APPENDED',
       project.isolationNamespace,
@@ -1452,7 +1452,7 @@ class AiposStore {
     }
 
     if (nextState === 'Published' && !verifiedPlatformConfirmation) {
-      return { error: 'Published state requires verified external platform confirmation after Content Team handoff.' };
+      return { error: 'Published state requires verified external platform confirmation after the release package is made.' };
     }
 
     trailer.lifecycleState = nextState;
@@ -1470,7 +1470,7 @@ class AiposStore {
       'TRAILER_LIFECYCLE_UPDATED',
       `trailer://${trailer.id}`,
       'allowed',
-      `Trailer "${trailer.title}" transitioned to "${nextState}".${trailer.contentTeamHandoffReady ? ' Content Team delivery package prepared (ad-free master preserved).' : ''}`
+      `Trailer "${trailer.title}" transitioned to "${nextState}".${trailer.contentTeamHandoffReady ? ' Release package prepared (ad-free master preserved).' : ''}`
     );
 
     return { trailer };
@@ -1658,7 +1658,7 @@ class AiposStore {
 
     this.state.documentarySources.unshift(record);
     this.logAudit(
-      'Kemi Adeosun',
+      actorName(),
       'Researcher / Knowledge Curator',
       'DOCUMENTARY_SOURCE_ADDED',
       project.isolationNamespace,

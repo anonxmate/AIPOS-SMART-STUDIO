@@ -3,15 +3,16 @@ import { motion } from 'motion/react';
 import {
   AlertTriangle,
   ArrowUpRight,
-  Brain,
   Film,
   Pause,
-  PenTool,
   Play,
   RotateCcw,
-  Scissors,
+  Tv,
+  Video,
   XCircle,
 } from 'lucide-react';
+import { MEDIA_WORKFLOW } from '../../data/aiStudio';
+import { DivisionList } from './DivisionList';
 import type { ProjectStatus, ScreenId, WorkspaceSnapshot } from '../../types/aipos';
 import {
   AnimatedProgressBar,
@@ -28,6 +29,12 @@ import { TiltCard3D } from '../ui/TiltCard3D';
 const StudioOrchestrationStage3D = lazy(() =>
   import('../three/StudioOrchestrationStage3D').then((m) => ({ default: m.StudioOrchestrationStage3D }))
 );
+
+const PRODUCTION_ROUTES: { screen: ScreenId; title: string; desc: string; icon: typeof Film }[] = [
+  { screen: 'production-movies', title: 'Movie', desc: 'Films and series performed by virtual actors who stay the same in every scene.', icon: Film },
+  { screen: 'production-documentaries', title: 'Documentary', desc: 'Narrated true stories where every claim needs a source.', icon: Video },
+  { screen: 'production-cartoons', title: 'Cartoon', desc: 'Animated characters with a fixed look, voice and personality.', icon: Tv },
+];
 
 /** Same size as the stage, so the page does not jump when it arrives. */
 function StagePlaceholder() {
@@ -117,8 +124,8 @@ export function CommandCentre({
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Global Command Centre"
-        subtitle="Unified orchestration across Full Media Production Studio, Advanced Smart Intelligence Clipping Studio, and AIPOS Brain Centre."
+        title="Studio Command Centre"
+        subtitle="A realistic cinematic studio run by AI departments. They research, write, design, voice and edit. You decide and approve."
         maturity="Implemented (Demo)"
         actions={
           <div className="flex items-center gap-2">
@@ -156,71 +163,58 @@ export function CommandCentre({
         All project counts, cost estimates, queue depths, and provider records shown below use sample demonstration data and mock adapters. External providers are explicitly marked unverified until credentials, terms, and Owner approvals are recorded.
       </motion.div>
 
-      {/* Start Here — 1-Click Studio Launchpad */}
-      <nav
-        aria-label="Start here"
-        className="grid grid-cols-1 border-y border-[#0A0A0A] sm:grid-cols-2 xl:grid-cols-4 dark:border-[#F5F5F5]"
-      >
-        {[
-          {
-            step: '01. Scripting',
-            title: 'Write & Spice a Script',
-            desc: 'Story Kitchen, viral retention check, costing & Director handover',
-            screen: 'production-script-engine' as ScreenId,
-            icon: PenTool,
-          },
-          {
-            step: '02. Promotion',
-            title: 'Trailers & Release Campaigns',
-            desc: 'SITE moment picker, spoiler ceiling & 7-stage rollout calendar',
-            screen: 'production-trailer' as ScreenId,
-            icon: Film,
-          },
-          {
-            step: '03. Clipping',
-            title: 'Clip Any Long Video',
-            desc: 'Source timecodes, truthful hooks, reaction proof & captions',
-            screen: 'clipping-home' as ScreenId,
-            icon: Scissors,
-          },
-          {
-            step: '04. Intelligence',
-            title: 'Feed & Train the Brain',
-            desc: 'Knowledge intake, verification conflicts & scoped skills',
-            screen: 'brain-feeding' as ScreenId,
-            icon: Brain,
-          },
-        ].map((card) => {
-          const Icon = card.icon;
-          const [folio, stepName] = card.step.split('. ');
-          return (
+      <section aria-labelledby="choose-route">
+        <h2 id="choose-route" className="text-lg font-bold tracking-[-0.02em] text-[#0A0A0A] dark:text-[#F5F5F5]">
+          What do you want to make?
+        </h2>
+        <div className="mt-4 grid grid-cols-1 border-y border-[#0A0A0A] md:grid-cols-3 dark:border-[#F5F5F5]">
+          {PRODUCTION_ROUTES.map(({ screen, title, desc, icon: Icon }) => (
             <button
-              key={card.screen}
+              key={screen}
               type="button"
-              onClick={() => onNavigate(card.screen)}
-              className="group relative flex flex-col gap-3 border-[#E4E4E7] p-5 text-left transition-colors hover:bg-white focus-visible:z-10 sm:border-l sm:first:border-l-0 sm:[&:nth-child(3)]:border-l-0 xl:[&:nth-child(3)]:border-l dark:border-[#2A2A2A] dark:hover:bg-[#111111] max-sm:border-t max-sm:first:border-t-0 sm:max-xl:[&:nth-child(n+3)]:border-t"
+              onClick={() => onNavigate(screen)}
+              className="group relative flex flex-col gap-2 border-[#E4E4E7] p-6 text-left transition-colors hover:bg-white focus-visible:z-10 max-md:border-t max-md:first:border-t-0 md:border-l md:first:border-l-0 dark:border-[#2A2A2A] dark:hover:bg-[#111111]"
             >
               <span
                 aria-hidden="true"
                 className="absolute inset-x-0 top-0 h-[3px] origin-left scale-x-0 bg-blue-700 transition-transform duration-300 ease-out group-hover:scale-x-100 dark:bg-blue-400"
               />
-              <span className="flex items-start justify-between">
-                <span className="folio text-5xl text-[#0A0A0A] transition-colors group-hover:text-blue-700 dark:text-[#F5F5F5] dark:group-hover:text-blue-400">
-                  {folio}
-                </span>
-                <Icon className="mt-1 h-4 w-4 text-slate-400 group-hover:text-blue-700 dark:group-hover:text-blue-400" aria-hidden="true" />
-              </span>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400">
-                {stepName}
-              </span>
-              <span className="text-base font-semibold leading-snug tracking-[-0.01em] text-[#0A0A0A] dark:text-[#F5F5F5]">
-                {card.title}
-              </span>
-              <span className="text-[13px] leading-snug text-[#52525B] dark:text-[#A1A1AA]">{card.desc}</span>
+              <Icon className="h-6 w-6 text-blue-700 dark:text-blue-400" aria-hidden="true" />
+              <span className="mt-4 text-3xl font-bold tracking-[-0.03em] text-[#0A0A0A] dark:text-[#F5F5F5]">{title}</span>
+              <span className="text-[13px] leading-snug text-[#52525B] dark:text-[#A1A1AA]">{desc}</span>
             </button>
-          );
-        })}
-      </nav>
+          ))}
+        </div>
+      </section>
+
+      <SectionCard
+        title="How every production is made"
+        meta="The AI departments are set up stage by stage; video and voice generation are not connected yet. You approve the script, the budget and the release."
+        action={
+          <button
+            type="button"
+            onClick={() => onNavigate('team-tasks')}
+            className="text-xs font-medium text-blue-700 hover:underline dark:text-blue-400"
+          >
+            Meet the AI departments
+          </button>
+        }
+      >
+        <ol className="grid grid-cols-2 gap-x-6 sm:grid-cols-3 xl:grid-cols-5">
+          {MEDIA_WORKFLOW.map((stage, index) => (
+            <li key={stage} className="flex items-baseline gap-2 border-t border-[#E4E4E7] py-2 text-[13px] dark:border-[#2A2A2A]">
+              <span className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span className="font-medium text-[#0A0A0A] dark:text-slate-200">{stage}</span>
+            </li>
+          ))}
+        </ol>
+      </SectionCard>
+
+      <SectionCard title="All 31 divisions" meta="Open a division to see what it does, what works today and what it still needs.">
+        <DivisionList onNavigate={onNavigate} />
+      </SectionCard>
 
       {/* Interactive 3D Spatial Orchestration Stage */}
       <Suspense fallback={<StagePlaceholder />}>
