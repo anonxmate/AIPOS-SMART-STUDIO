@@ -11,9 +11,11 @@ import { ProductionStudio, PRODUCTION_STUDIO_LISTS } from './components/screens/
 import { ProjectWorkspaceLoader } from './components/screens/ProjectWorkspaceLoader';
 import { ScriptProductionEngine, SCRIPT_ENGINE_LISTS } from './components/screens/ScriptProductionEngine';
 import { TrailerAndCampaignStudio, TRAILER_CAMPAIGN_LISTS } from './components/screens/TrailerAndCampaignStudio';
+import { PlanPageScreen } from './components/screens/PlanPageScreen';
 import { StudioScreens, STUDIO_SCREEN_LISTS } from './components/screens/StudioScreens';
 import { ToastNotice } from './components/ui/Primitives';
 import { aiposApi, type VersionedWorkspace, type WriteReply } from './lib/api';
+import { isPlanScreen } from './data/planPages';
 import { pickLists } from './lib/pickLists';
 import { useAppRoute } from './lib/appRoute';
 import { useDarkMode } from './lib/theme';
@@ -789,6 +791,8 @@ export default function App() {
             onOpenProject={handleOpenProject}
           />
         )}
+
+        {isPlanScreen(activeScreen) && <PlanPageScreen screen={activeScreen} onNavigate={setActiveScreen} />}
 
         {activeScreen === 'people-access' && <PeopleAccessScreen projects={workspace.projects} />}
 

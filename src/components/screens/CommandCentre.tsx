@@ -12,6 +12,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { MEDIA_WORKFLOW } from '../../data/aiStudio';
+import { DivisionList } from './DivisionList';
 import type { ProjectStatus, ScreenId, WorkspaceSnapshot } from '../../types/aipos';
 import {
   AnimatedProgressBar,
@@ -33,16 +34,6 @@ const PRODUCTION_ROUTES: { screen: ScreenId; title: string; desc: string; icon: 
   { screen: 'production-movies', title: 'Movie', desc: 'Films and series performed by virtual actors who stay the same in every scene.', icon: Film },
   { screen: 'production-documentaries', title: 'Documentary', desc: 'Narrated true stories where every claim needs a source.', icon: Video },
   { screen: 'production-cartoons', title: 'Cartoon', desc: 'Animated characters with a fixed look, voice and personality.', icon: Tv },
-];
-
-const OTHER_STUDIOS: { screen: ScreenId; label: string }[] = [
-  { screen: 'production-faceless', label: 'Faceless channels' },
-  { screen: 'production-real-estate', label: 'Real estate documentaries' },
-  { screen: 'production-trailer', label: 'Trailers' },
-  { screen: 'clipping-home', label: 'Clipping' },
-  { screen: 'music-entertainment', label: 'Music (planned)' },
-  { screen: 'character-universe', label: 'Characters & worlds' },
-  { screen: 'studio-divisions', label: 'All 31 divisions' },
 ];
 
 /** Same size as the stage, so the page does not jump when it arrives. */
@@ -194,18 +185,6 @@ export function CommandCentre({
             </button>
           ))}
         </div>
-        <nav aria-label="Other studios" className="flex flex-wrap gap-x-6 gap-y-2 border-b border-[#E4E4E7] py-3 dark:border-[#2A2A2A]">
-          {OTHER_STUDIOS.map(({ screen, label }) => (
-            <button
-              key={screen}
-              type="button"
-              onClick={() => onNavigate(screen)}
-              className="text-[13px] font-medium text-[#0A0A0A] hover:text-blue-700 hover:underline dark:text-slate-200 dark:hover:text-blue-400"
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
       </section>
 
       <SectionCard
@@ -231,6 +210,10 @@ export function CommandCentre({
             </li>
           ))}
         </ol>
+      </SectionCard>
+
+      <SectionCard title="All 31 divisions" meta="Open a division to see what it does, what works today and what it still needs.">
+        <DivisionList onNavigate={onNavigate} />
       </SectionCard>
 
       {/* Interactive 3D Spatial Orchestration Stage */}

@@ -1,43 +1,18 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  Activity,
   Bell,
-  BookOpen,
   Brain,
-  Building2,
-  CalendarDays,
-  CheckSquare,
   ChevronDown,
   ChevronRight,
-  Clapperboard,
-  Cpu,
-  DollarSign,
   Film,
-  FlaskConical,
-  FolderKanban,
-  Gauge,
-  GraduationCap,
   Inbox,
-  Layers,
   Menu,
   Moon,
-  Music,
-  PenTool,
   Plus,
-  Radio,
-  Scissors,
   Search,
-  Settings,
-  Share2,
-  Sparkles,
   Sun,
-  Tv,
-  Users,
-  UserCog,
-  Video,
   LogOut,
-  Wand2,
   X,
 } from 'lucide-react';
 import { useSession } from '../auth/AuthGate';
@@ -49,124 +24,7 @@ import type {
   WorkspaceSnapshot,
 } from '../../types/aipos';
 import { STUDIO_EASE, StatusText } from '../ui/Primitives';
-
-interface NavGroup {
-  label: string;
-  items: {
-    id: ScreenId;
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-    /** Shown only to people who can manage members. */
-    ownerOnly?: boolean;
-  }[];
-}
-
-const NAV_GROUPS: NavGroup[] = [
-  {
-    label: 'Command',
-    items: [
-      { id: 'command-centre', label: 'Studio Command Centre', icon: Gauge },
-      { id: 'team-tasks', label: 'AI Departments & Agents', icon: Cpu },
-      { id: 'studio-divisions', label: 'All Divisions', icon: Layers },
-    ],
-  },
-  {
-    label: '01. Production Studio',
-    items: [
-      { id: 'production-home', label: 'Production Studio Home', icon: Clapperboard },
-      { id: 'production-script-engine', label: 'Script Production Engine', icon: PenTool },
-      { id: 'character-universe', label: 'Characters & Worlds', icon: Users },
-      { id: 'production-movies', label: 'Movies', icon: Film },
-      { id: 'production-documentaries', label: 'Documentaries', icon: Video },
-      { id: 'production-cartoons', label: 'Cartoons', icon: Tv },
-      { id: 'production-real-estate', label: 'Real Estate Documentary', icon: Building2 },
-      { id: 'production-faceless', label: 'Faceless Content Factory', icon: Layers },
-      { id: 'production-trailer', label: 'Trailer Engine (SITE)', icon: Wand2 },
-      { id: 'production-campaign', label: 'Anticipation Campaign', icon: CalendarDays },
-    ],
-  },
-  {
-    label: '02. Music Entertainment',
-    items: [{ id: 'music-entertainment', label: 'Music Entertainment', icon: Music }],
-  },
-  {
-    label: '03. Clipping Studio',
-    items: [
-      { id: 'clipping-home', label: 'Clipping Studio Home', icon: Scissors },
-      { id: 'clipping-analysis', label: 'Universal Content Analysis', icon: Activity },
-      { id: 'clipping-discovery', label: 'Viral Moment Discovery', icon: Sparkles },
-      { id: 'clipping-hooks', label: 'Hook Engineering', icon: Radio },
-      { id: 'clipping-reactions', label: 'Reaction Intelligence', icon: Users },
-      { id: 'clipping-queue', label: 'Clip Review Queue', icon: CheckSquare },
-    ],
-  },
-  {
-    label: '04. AIPOS Brain Centre',
-    items: [
-      { id: 'brain-home', label: 'Brain Centre Overview', icon: Brain },
-      { id: 'brain-feeding', label: 'Brain Feeding Centre', icon: Inbox },
-      { id: 'brain-discovery', label: 'Discovery Intelligence', icon: Radio },
-      { id: 'brain-teach', label: 'Teach AIPOS a New Skill', icon: GraduationCap },
-      { id: 'brain-library', label: 'Knowledge Library', icon: BookOpen },
-      { id: 'brain-lab', label: 'Brain Training Laboratory', icon: FlaskConical },
-      { id: 'brain-distribution', label: 'Knowledge Distribution', icon: Share2 },
-    ],
-  },
-  {
-    label: '05. Shared Operations',
-    items: [
-      { id: 'provider-registry', label: 'Provider Registry', icon: Cpu },
-      { id: 'library', label: 'Project & Asset Library', icon: FolderKanban },
-      { id: 'people-access', label: 'People & Access', icon: UserCog, ownerOnly: true },
-      { id: 'quality-rights', label: 'Quality & Rights Centre', icon: CheckSquare },
-      { id: 'cost-usage', label: 'Cost & Usage Centre', icon: DollarSign },
-      { id: 'settings', label: 'Settings, Roles & Audit', icon: Settings },
-    ],
-  },
-];
-
-/** "01. Production Studio" → folio "01" and name "Production Studio". */
-function splitFolio(label: string): { folio: string | null; name: string } {
-  const match = /^(\d{2})\.\s+(.*)$/.exec(label);
-  return match ? { folio: match[1], name: match[2] } : { folio: null, name: label };
-}
-
-const SCREEN_TITLES: Record<ScreenId, string> = {
-  'command-centre': 'Studio Command Centre',
-  'character-universe': 'Characters & Worlds',
-  'music-entertainment': 'Music Entertainment',
-  'studio-divisions': 'All Divisions',
-  'production-home': 'Production Studio Home',
-  'production-script-engine': 'Script Production Engine',
-  'production-movies': 'Movies',
-  'production-documentaries': 'Documentaries',
-  'production-cartoons': 'Cartoons',
-  'production-real-estate': 'Real Estate Documentary Studio',
-  'production-faceless': 'Faceless Social Content Factory',
-  'production-trailer': 'Smart Intelligence Trailer Engine (SITE)',
-  'production-campaign': 'Movie Anticipation Campaign Manager',
-  'clipping-home': 'Clipping Studio Home',
-  'clipping-analysis': 'Universal Content Analysis',
-  'clipping-discovery': 'Viral Moment Discovery',
-  'clipping-hooks': 'Hook Engineering',
-  'clipping-reactions': 'Reaction Intelligence',
-  'clipping-queue': 'Clip Review Queue',
-  'brain-home': 'Brain Centre',
-  'brain-feeding': 'Brain Feeding Centre',
-  'brain-discovery': 'Discovery Intelligence',
-  'brain-teach': 'Teach AIPOS a New Skill',
-  'brain-library': 'Knowledge Library',
-  'brain-lab': 'Brain Training Laboratory',
-  'brain-distribution': 'Knowledge Distribution',
-  'provider-registry': 'Provider Registry',
-  library: 'Project & Asset Library',
-  'team-tasks': 'AI Departments & Agents',
-  'quality-rights': 'Quality & Rights Centre',
-  'cost-usage': 'Cost & Usage Centre',
-  settings: 'Settings, Roles & Audit Log',
-  'people-access': 'People & Access',
-  'project-workspace': 'Isolated Project Workspace',
-};
+import { NAV_GROUPS, screenTitle } from './navigation';
 
 export function AppShell({
   workspace,
@@ -211,11 +69,7 @@ export function AppShell({
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState('');
-  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({
-    '03. Clipping Studio': true,
-    '04. AIPOS Brain Centre': true,
-    '05. Shared Operations': true,
-  });
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
 
   const [formTitle, setFormTitle] = useState('');
   const [formDivision, setFormDivision] = useState<ProjectDivision>('production');
@@ -252,19 +106,9 @@ export function AppShell({
 
   const anyGroupCollapsed = NAV_GROUPS.some((g) => Boolean(collapsedGroups[g.label]));
   const toggleAllGroups = () => {
-    if (anyGroupCollapsed) {
-      setCollapsedGroups({});
-    } else {
-      setCollapsedGroups({
-        '03. Clipping Studio': true,
-        '04. AIPOS Brain Centre': true,
-        '05. Shared Operations': true,
-      });
-    }
+    setCollapsedGroups(anyGroupCollapsed ? {} : Object.fromEntries(NAV_GROUPS.map((g) => [g.label, true])));
   };
 
-  const currentGroup = NAV_GROUPS.find((g) => g.items.some((item) => item.id === activeScreen));
-  const currentFolio = currentGroup ? splitFolio(currentGroup.label) : null;
   const pendingApprovals = workspace.approvals.filter((a) => a.status === 'pending');
   const unreadNotifications = workspace.notifications.filter((n) => !n.read);
   const redProjects = workspace.projects.filter((p) => p.rightsState === 'Red').length;
@@ -350,15 +194,8 @@ export function AppShell({
                 aria-expanded={!isCollapsed}
                 className="group mb-1 flex w-full items-end justify-between gap-2 border-t border-[#E4E4E7] px-2.5 pt-3 pb-1 text-left transition-colors dark:border-[#2A2A2A]"
               >
-                <span className="flex min-w-0 items-baseline gap-2">
-                  {splitFolio(group.label).folio && (
-                    <span className="folio text-xl text-slate-300 transition-colors group-hover:text-blue-700 dark:text-slate-600 dark:group-hover:text-blue-400">
-                      {splitFolio(group.label).folio}
-                    </span>
-                  )}
-                  <span className="truncate text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 group-hover:text-[#0A0A0A] dark:text-slate-400 dark:group-hover:text-slate-100">
-                    {splitFolio(group.label).name}
-                  </span>
+                <span className="truncate text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 group-hover:text-[#0A0A0A] dark:text-slate-400 dark:group-hover:text-slate-100">
+                  {group.label}
                 </span>
                 {isCollapsed ? (
                   <ChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -481,32 +318,23 @@ export function AppShell({
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(true)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#E4E4E7] text-slate-600 hover:bg-slate-100 lg:hidden dark:border-[#2A2A2A] dark:text-slate-300 dark:hover:bg-[#1A1A1A]"
-                aria-label="Open navigation menu"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-[#0A0A0A] px-2.5 text-[13px] font-semibold text-[#0A0A0A] hover:bg-slate-100 lg:hidden dark:border-[#F5F5F5] dark:text-[#F5F5F5] dark:hover:bg-[#1A1A1A]"
               >
-                <Menu className="h-4 w-4" />
+                <Menu className="h-4 w-4" aria-hidden="true" />
+                Menu
               </button>
 
-              <div className="hidden min-w-0 items-center gap-2 text-xs text-slate-500 sm:flex dark:text-slate-400">
-                {currentFolio?.folio && (
-                  <span className="flex items-baseline gap-1.5 whitespace-nowrap">
-                    <span className="folio text-lg text-blue-700 dark:text-blue-400">{currentFolio.folio}</span>
-                    <span className="hidden text-[11px] font-semibold uppercase tracking-[0.08em] 2xl:inline">
-                      {currentFolio.name}
-                    </span>
-                    <span aria-hidden="true" className="text-slate-300 dark:text-slate-600">/</span>
-                  </span>
-                )}
+              <div className="hidden min-w-0 items-center gap-2 text-xs text-slate-500 lg:flex dark:text-slate-400">
                 <span className="truncate font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
                   {activeScreen === 'project-workspace' && activeProject
                     ? activeProject.title
-                    : SCREEN_TITLES[activeScreen]}
+                    : screenTitle(activeScreen)}
                 </span>
                 <span aria-hidden="true">/</span>
               </div>
 
-              {/* On phones the project list is reached through search (Ctrl/Cmd+K) to keep the bar usable. */}
-              <div className="relative hidden min-w-0 shrink-[2] items-center sm:flex">
+              {/* On phones and tablets the project list is reached through search (Ctrl/Cmd+K) to keep the bar usable. */}
+              <div className="relative hidden min-w-0 shrink-[2] items-center lg:flex">
                 <label htmlFor="project-switcher" className="sr-only">
                   Switch Isolated Project Workspace
                 </label>
@@ -636,7 +464,7 @@ export function AppShell({
               </span>
               <span aria-hidden="true">·</span>
               <span>
-                Stage: {activeProject ? activeProject.currentStage : SCREEN_TITLES[activeScreen]}
+                Stage: {activeProject ? activeProject.currentStage : screenTitle(activeScreen)}
               </span>
             </div>
             <div className="flex items-center gap-2 shrink-0">

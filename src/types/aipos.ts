@@ -1,6 +1,29 @@
 export type PillarId = 'command' | 'production' | 'clipping' | 'brain' | 'operations';
 
+/** Blueprint divisions and tools that have a page but do not fully work yet (src/data/planPages.ts). */
+export type PlanScreenId =
+  | 'asset-marketplace'
+  | 'monetisation'
+  | 'marketing'
+  | 'ad-network'
+  | 'affiliate'
+  | 'customers'
+  | 'audience-psychology'
+  | 'community'
+  | 'ai-academy'
+  | 'data-reliability'
+  | 'system-monitoring'
+  | 'future-studios'
+  | 'ideation'
+  | 'storyboard'
+  | 'video-generation'
+  | 'sound-library'
+  | 'subtitle-studio'
+  | 'ad-insertion'
+  | 'design-edit';
+
 export type ScreenId =
+  | PlanScreenId
   | 'command-centre'
   | 'production-home'
   | 'production-script-engine'
