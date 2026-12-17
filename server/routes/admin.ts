@@ -61,7 +61,10 @@ async function audit(db: AiposDatabase, principal: Principal, action: string, de
   });
 }
 
-export function createAdminRouter(db: AiposDatabase, baseURL: string): Router {
+export function createAdminRouter(db: AiposDatabase, baseURL: string, signInCodes = true): Router {
+  /** Nobody is shown as protected by two-step sign-in while codes are off for this run. */
+  const membersNow = async (workspaceId: string) =>
+    (await listMembers(db, workspaceId)).map((m) => ({ ...m, mfaEnrolled: signInCodes && m.mfaEnrolled }));
   const router = Router();
 
   router.get('/admin/members', async (_req, res, next) => {
@@ -69,7 +72,7 @@ export function createAdminRouter(db: AiposDatabase, baseURL: string): Router {
     if (!principal) return;
     try {
       res.json({
-        members: await listMembers(db, principal.workspaceId),
+        members: await membersNow(principal.workspaceId),
         assignableRoles: ASSIGNABLE_ROLES.map((id) => ({ id, label: ROLE_LABELS[id] })),
       });
     } catch (err) {
@@ -115,7 +118,7 @@ export function createAdminRouter(db: AiposDatabase, baseURL: string): Router {
         'MEMBER_ACCESS_CHANGED',
         `Changed access for user ${userId}: ${role ? `role ${role}` : 'role unchanged'}; ${projectIds ? `${projectIds.length} project(s)` : 'projects unchanged'}.`
       );
-      res.json({ members: await listMembers(db, principal.workspaceId) });
+      res.json({ members: await membersNow(principal.workspaceId) });
     } catch (err) {
       next(err);
     }
@@ -141,7 +144,7 @@ export function createAdminRouter(db: AiposDatabase, baseURL: string): Router {
       }
       await removeMember(db, principal.workspaceId, userId);
       await audit(db, principal, 'MEMBER_REMOVED', `Removed user ${userId} (${role}) and ended their sessions.`);
-      res.json({ members: await listMembers(db, principal.workspaceId) });
+      res.json({ members: await membersNow(principal.workspaceId) });
     } catch (err) {
       next(err);
     }
@@ -166,7 +169,7 @@ export function createAdminRouter(db: AiposDatabase, baseURL: string): Router {
         res.status(400).json({ error: firstIssue(parsed.error) });
         return;
       }
-      const members = await listMembers(db, principal.workspaceId);
+      const members = await membersNow(principal.workspaceId);
       if (members.some((m) => m.email === parsed.data.email)) {
         res.status(409).json({ error: 'This person is already a member.' });
         return;
@@ -185,7 +188,7 @@ export function createAdminRouter(db: AiposDatabase, baseURL: string): Router {
         await setWorkspaceRole(db, principal.workspaceId, existingUserId, role);
         await updateMemberAccess(db, principal.workspaceId, existingUserId, { projectIds });
         await audit(db, principal, 'MEMBER_RESTORED', `Restored access for user ${existingUserId} as ${role} with ${projectIds.length} project(s).`);
-        res.json({ restored: true, members: await listMembers(db, principal.workspaceId) });
+        res.json({ restored: true, members: await membersNow(principal.workspaceId) });
         return;
       }
       const created = await createInvitation(db, {
