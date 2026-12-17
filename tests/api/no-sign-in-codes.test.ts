@@ -7,7 +7,6 @@ import { loadServerConfig } from '../../server/config.ts';
 import { LocalFileStorage } from '../../server/storage/fileStorage.ts';
 import { createTestApp, OWNER, setUpOwner, signIn, TEST_ORIGIN, type TestContext } from '../helpers/testApp.ts';
 
-const FLAG = ['--no-sign-in-codes'];
 const SECRET = 'test-secret-that-is-at-least-32-characters-long';
 
 let withCodes: TestContext;
@@ -55,13 +54,14 @@ describe('running without sign-in codes', () => {
     await expect(signIn(app, OWNER.email, OWNER.password)).rejects.toThrow('needs a two-step code');
   });
 
-  it('is impossible in production or on a public address', async () => {
+  it('happens only on this computer, never in production or on a public address', async () => {
     const env = { AIPOS_FILES_DIR: path.join(os.tmpdir(), 'aipos-unused'), BETTER_AUTH_SECRET: SECRET };
-    const production = { ...env, NODE_ENV: 'production', BETTER_AUTH_URL: 'http://localhost:3000' };
-    expect(() => loadServerConfig(production, FLAG)).toThrow('only on this computer');
-    expect(() => loadServerConfig({ ...env, APP_URL: 'https://studio.example' }, FLAG)).toThrow('only on this computer');
-    expect(loadServerConfig(env, FLAG).signInCodes).toBe(false);
-    expect(loadServerConfig(env).signInCodes).toBe(true);
+    const production = { ...env, NODE_ENV: 'production', BETTER_AUTH_URL: 'http://localhost:3000', DATABASE_URL: 'postgres://db.example/aipos' };
+
+    expect(loadServerConfig(env).signInCodes).toBe(false);
+    expect(loadServerConfig(env, ['--sign-in-codes']).signInCodes).toBe(true);
+    expect(loadServerConfig(production).signInCodes).toBe(true);
+    expect(loadServerConfig({ ...env, APP_URL: 'https://studio.example' }).signInCodes).toBe(true);
     await expect(reopen({ signInCodes: false, isProduction: true })).rejects.toThrow('production');
   });
 });

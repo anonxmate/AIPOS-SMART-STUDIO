@@ -40,10 +40,11 @@ The code works for 24 hours and is cancelled after 5 wrong tries; each wrong try
 
 Without it, anyone who knew the password could sign in after the reset and link **their own** authenticator before the real person did. With it, the password alone is not enough. First-time Owner setup is protected differently: it is only possible from the server itself, or with the setup token.
 
-## Testing on one computer without codes
+## Codes are off for now on the Owner's computer
 
-`npm run dev:no-codes` starts the app with sign-in by password alone. It changes nothing in the account.
+The Owner asked on 16 December 2026 to leave two-step sign-in out while testing.
 
-- Only the computer running it can open the app. It refuses to start in production or on a public address.
-- Anyone who can use that computer and knows the password can sign in, and the password is the only lock.
-- `npm run dev` turns the codes back on and asks everyone to sign in again.
+- `npm run dev` signs in with email and password alone. Only the computer running it can open the app.
+- The password is the only lock: anyone who can use that computer and knows it can sign in.
+- Nothing is changed in any account. `npm run dev:codes` brings the codes back and asks for a new sign-in.
+- In production, or on a public address, codes are always on. Reset the Owner's authenticator (above) before the first deployment.

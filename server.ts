@@ -46,7 +46,7 @@ async function startServer() {
 
   // Without sign-in codes the password is the only lock, so other devices must not reach the app.
   const host = config.signInCodes ? '0.0.0.0' : '127.0.0.1';
-  if (!config.signInCodes) console.warn('Two-step sign-in is OFF for this run. Only this computer can open the app.');
+  if (!config.signInCodes) console.warn('Two-step sign-in is off. Only this computer can open the app.');
   const server = app.listen(config.port, host, () => {
     console.log(`AIPOS STUDIOS server listening on http://${host}:${config.port}`);
   });

@@ -17,7 +17,7 @@ export interface ServerConfig {
   setupToken?: string;
   /** Number of reverse proxies in front of the app (Express `trust proxy`); 0 = none. */
   trustProxyHops: number;
-  /** False only for `npm run dev:no-codes`: sign-in asks for the password alone, on this computer only. */
+  /** Two-step sign-in. Off for now on the Owner's own computer (Owner, 16 Dec 2026); always on anywhere else. */
   signInCodes: boolean;
 }
 
@@ -84,15 +84,13 @@ export function resolveMaxUploadBytes(env: NodeJS.ProcessEnv, storage: FileStora
 
 export function loadServerConfig(env: NodeJS.ProcessEnv = process.env, args: readonly string[] = []): ServerConfig {
   const isProduction = env.NODE_ENV === 'production';
-  const signInCodes = !args.includes('--no-sign-in-codes');
   const port = Number(env.PORT) || 3000;
   if (isProduction && !env.BETTER_AUTH_URL && !env.APP_URL) {
     throw new Error('BETTER_AUTH_URL must be set in production to the public address of the app.');
   }
   const baseURL = (env.BETTER_AUTH_URL || env.APP_URL || `http://localhost:${port}`).replace(/\/$/, '');
-  if (!signInCodes && (isProduction || !LOOPBACK_HOSTS.includes(new URL(baseURL).hostname))) {
-    throw new Error('--no-sign-in-codes works only on this computer, never in production or on a public address.');
-  }
+  const onlyThisComputer = !isProduction && LOOPBACK_HOSTS.includes(new URL(baseURL).hostname);
+  const signInCodes = !onlyThisComputer || args.includes('--sign-in-codes');
   const extraOrigins = (env.TRUSTED_ORIGINS ?? '')
     .split(',')
     .map((o) => o.trim())

@@ -44,7 +44,7 @@ export interface AppOptions {
   maxUploadBytes?: number;
   /** Off in tests so repeated sign-ins are not throttled. */
   rateLimit?: boolean;
-  /** Off only for `npm run dev:no-codes`; see server/config.ts. */
+  /** Two-step sign-in; see server/config.ts for when it is off. */
   signInCodes?: boolean;
 }
 

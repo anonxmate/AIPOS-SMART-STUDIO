@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "dev:no-codes": "tsx server.ts --no-sign-in-codes",
+    "dev:codes": "tsx server.ts --sign-in-codes",
     "build": "vite build",
     "build:vercel": "vite build && tsx scripts/build-vercel.ts",
     "start": "NODE_ENV=production tsx server.ts",
