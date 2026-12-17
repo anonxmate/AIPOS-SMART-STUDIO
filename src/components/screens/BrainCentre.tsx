@@ -498,7 +498,7 @@ export function BrainCentre({
                 <motion.button
                   whileTap={{ scale: 0.98 }}
                   type="button"
-                  disabled={feedLoading || !feedTitle.trim() || feedContent.trim().length < 10}
+                  disabled={!workspace.geminiServerConfigured || feedLoading || !feedTitle.trim() || feedContent.trim().length < 10}
                   onClick={() => handleFeedSubmit('gemini')}
                   className="inline-flex items-center gap-1.5 rounded-md bg-blue-700 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-40 dark:bg-blue-600 dark:hover:bg-blue-500"
                 >
@@ -754,7 +754,7 @@ export function BrainCentre({
                     </div>
                     <p className="mt-1 text-[#3F3F46] dark:text-slate-300">{item.summary}</p>
                     <p className="mt-1 text-[11px] text-[#52525B] dark:text-[#A1A1AA]">
-                      Source: <span className="font-mono">{item.sourceUrl}</span> · {item.verificationNote}
+                      Source: <span className="font-mono break-all">{item.sourceUrl}</span> · {item.verificationNote}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">

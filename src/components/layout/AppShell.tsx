@@ -255,6 +255,7 @@ export function AppShell({
   const currentFolio = currentGroup ? splitFolio(currentGroup.label) : null;
   const pendingApprovals = workspace.approvals.filter((a) => a.status === 'pending');
   const unreadNotifications = workspace.notifications.filter((n) => !n.read);
+  const redProjects = workspace.projects.filter((p) => p.rightsState === 'Red').length;
   const totalSpent = workspace.projects.reduce((sum, p) => sum + p.spentUsd, 0);
   const totalCap = workspace.projects.reduce((sum, p) => sum + p.budgetCapUsd, 0);
   const activeProject: ProjectSummary | undefined = selectedProjectId
@@ -638,14 +639,14 @@ export function AppShell({
                 Rights Gate:{' '}
                 <strong
                   className={
-                    activeProject?.rightsState === 'Red'
+                    activeProject?.rightsState === 'Red' || (!activeProject && redProjects > 0)
                       ? 'text-rose-600 dark:text-rose-400'
                       : activeProject?.rightsState === 'Amber'
                         ? 'text-amber-600 dark:text-amber-400'
                         : 'text-emerald-700 dark:text-emerald-400'
                   }
                 >
-                  {activeProject ? activeProject.rightsState : 'Enforced'}
+                  {activeProject ? activeProject.rightsState : redProjects ? `${redProjects} on hold` : 'No holds'}
                 </strong>
               </span>
             </div>

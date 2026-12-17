@@ -38,7 +38,7 @@ const FEATURE_MATURITY_MATRIX: {
     capability: 'Global Command Centre, 3D Orchestration Stage, Command Palette & Resource Telemetry',
     pillar: 'Core Shell',
     status: 'Implemented (Demo)',
-    boundaryNote: 'Backed by local Express in-memory store with DEMO isolation namespaces, Cmd+K palette, and tabular KPIs.',
+    boundaryNote: 'Content is stored in PostgreSQL (a local copy while developing). Sample projects and figures are demo data.',
   },
   {
     capability: 'Script Kitchen & Story Intelligence Engine (5 Verticals, Multi-AI Routing, Viral Fine-Tune & Director Takeover)',
@@ -80,7 +80,7 @@ const FEATURE_MATURITY_MATRIX: {
     capability: 'Durable Queue Workers (BullMQ/Cloud Tasks) & PostgreSQL Persistence',
     pillar: 'Infrastructure',
     status: 'Partially Implemented',
-    boundaryNote: 'Content, files, accounts and audit log are stored. Background workers, cloud file storage and tested backups are not built.',
+    boundaryNote: 'Content, files, accounts and the audit log are stored, with encrypted backups run by hand. Background workers are not built.',
   },
   {
     capability: 'Video & Voice Provider Generation (Google Flow, VidoGrid.ai, Kling, HunyuanVideo, Fish Audio, ElevenLabs)',

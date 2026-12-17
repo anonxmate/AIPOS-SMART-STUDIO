@@ -67,6 +67,9 @@ export async function signInWithPassword(email: string, password: string): Promi
 export async function verifySignInCode(code: string, kind: 'totp' | 'backup'): Promise<void> {
   const url = kind === 'totp' ? '/api/auth/two-factor/verify-totp' : '/api/auth/two-factor/verify-backup-code';
   const res = await postJson(url, { code: code.trim() });
+  if (res.status === 429) {
+    throw new Error('Too many tries, so this code was not checked. Wait 15 minutes, then try once with a fresh code.');
+  }
   if (!res.ok) {
     throw new Error(kind === 'totp' ? 'That code did not work. Check your authenticator and try again.' : 'That backup code did not work.');
   }

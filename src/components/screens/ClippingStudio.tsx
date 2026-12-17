@@ -428,7 +428,7 @@ export function ClippingStudio({
               <motion.button
                 whileTap={{ scale: 0.98 }}
                 type="button"
-                disabled={srcAnalyzing || srcTitle.trim().length < 3 || srcTranscript.trim().length < 30}
+                disabled={!workspace.geminiServerConfigured || srcAnalyzing || srcTitle.trim().length < 3 || srcTranscript.trim().length < 30}
                 onClick={() => handleAnalyzeSubmit('gemini')}
                 className="rounded-md bg-blue-700 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-40 dark:bg-blue-600 dark:hover:bg-blue-500"
               >
