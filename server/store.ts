@@ -15,6 +15,8 @@ import type {
   RightsRiskState,
   ScriptLengthCategory,
   ScriptPackage,
+  ShotRecord,
+  VideoTool,
   SkillTeachingPlan,
   TrailerCutPackage,
   TrailerLifecycleState,
@@ -40,6 +42,15 @@ import {
 import { currentPrincipal } from './access/requestContext.ts';
 import { currentWorkspace, type AuditSinkEvent } from './persistence/requestWorkspace.ts';
 import type { StoredFile } from './storage/fileStorage.ts';
+import {
+  isScriptApproved,
+  shotsForScript,
+  withNewTake,
+  withShotPlan,
+  withTakeReview,
+  type Refusal,
+  type TakeReview,
+} from './production/shots.ts';
 
 /** Kinds of stored record that belong to a project, for access checks. */
 export type ProjectScopedKind =
@@ -47,6 +58,7 @@ export type ProjectScopedKind =
   | 'clipCandidate'
   | 'task'
   | 'rightsRecord'
+  | 'shot'
   | 'trailerCut'
   | 'campaignItem'
   | 'facelessTopic';
@@ -131,6 +143,7 @@ class AiposStore {
       clipCandidate: this.state.clipCandidates,
       task: this.state.tasks,
       rightsRecord: this.state.rightsRecords,
+      shot: this.state.shots,
       trailerCut: this.state.trailerCuts,
       campaignItem: this.state.campaignItems,
       facelessTopic: this.state.facelessTopics,
@@ -1711,6 +1724,64 @@ class AiposStore {
       `Uploaded "${asset.name}" ${asset.version} (${asset.durationOrSize}, sha256 ${input.file.sha256.slice(0, 12)}) to ${project.code}.`
     );
     return asset;
+  }
+
+  /** Prepares one shot for each scene of an approved script that has none yet. */
+  public prepareShots(scriptId: string): { added: number } | Refusal {
+    const pkg = this.state.scriptPackages.find((s) => s.id === scriptId);
+    if (!pkg) return { error: 'Script not found.' };
+    if (!isScriptApproved(pkg)) return { error: 'Approve this script in the Script Production Engine first.' };
+    const added = shotsForScript(pkg, this.state.shots, this.state.characters);
+    if (added.length === 0) return { error: 'Every scene of this script already has a shot.' };
+    this.state.shots = [...this.state.shots, ...added];
+    this.auditShot(pkg.projectId, 'SHOTS_PREPARED', `Prepared ${added.length} shots from "${pkg.title}" (${pkg.version}).`);
+    return { added: added.length };
+  }
+
+  public updateShotPlan(shotId: string, plan: Pick<ShotRecord, 'prompt' | 'durationSec' | 'aspectRatio'>) {
+    return this.changeShot(shotId, 'SHOT_PLAN_CHANGED', 'Changed the prompt or format', (shot) => withShotPlan(shot, plan));
+  }
+
+  public addShotTake(shotId: string, input: { assetId: string; tool: VideoTool; creditsUsed?: number }) {
+    const asset = this.state.assets.find((a) => a.id === input.assetId);
+    const result = this.changeShot(shotId, 'TAKE_ADDED', `Added a take made with ${input.tool}`, (shot) =>
+      withNewTake(shot, this.state.shots, asset, { ...input, addedBy: actorName() })
+    );
+    if ('error' in result) return result;
+    // The file itself never changes; only what is known about where it came from.
+    const provenanceLabel = `AI video made with ${input.tool} · uploaded by ${actorName()} · rights not reviewed`;
+    this.state.assets = this.state.assets.map((a) =>
+      a.id === input.assetId ? { ...a, isSyntheticOrProposed: true, provenanceLabel } : a
+    );
+    return result;
+  }
+
+  public reviewShotTake(shotId: string, takeId: string, review: TakeReview) {
+    const action = { approved: 'TAKE_APPROVED', rejected: 'TAKE_REJECTED', candidate: 'TAKE_REVIEW_WITHDRAWN' }[review.decision];
+    const number = this.state.shots.find((s) => s.id === shotId)?.takes.find((t) => t.id === takeId)?.number;
+    return this.changeShot(shotId, action, `Reviewed take ${number}: ${review.decision}`, (shot) =>
+      withTakeReview(shot, takeId, { ...review, reviewedBy: actorName() })
+    );
+  }
+
+  private changeShot(
+    shotId: string,
+    action: string,
+    detail: string,
+    change: (shot: ShotRecord) => ShotRecord | Refusal
+  ): { shot: ShotRecord } | Refusal {
+    const current = this.state.shots.find((s) => s.id === shotId);
+    if (!current) return { error: 'Shot not found.' };
+    const next = change(current);
+    if ('error' in next) return next;
+    this.state.shots = this.state.shots.map((s) => (s.id === shotId ? next : s));
+    this.auditShot(next.projectId, action, `${detail} (shot ${next.number}, ${next.sceneHeading}).`);
+    return { shot: next };
+  }
+
+  private auditShot(projectId: string, action: string, detail: string) {
+    const namespace = this.state.projects.find((p) => p.id === projectId)?.isolationNamespace ?? `project:${projectId}`;
+    this.logAudit(actorName(), 'Unknown', action, namespace, 'allowed', detail);
   }
 
   private logAudit(

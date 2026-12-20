@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { UPLOAD_TYPES } from '../../src/lib/uploadTypes.ts';
+import { VIDEO_TOOLS } from '../../src/types/aipos.ts';
 
 /**
  * Request-body contracts for every write route in server/routes/api.ts (M1: "Zod validation on
@@ -156,6 +157,23 @@ export const rightsDecisionBody = z.object({
 });
 
 export const approvalDecisionBody = z.object({ decision: z.enum(['approved', 'rejected', 'pending']) });
+
+export const shotPlanBody = z.object({
+  prompt: z.string().trim().min(10, 'Write at least 10 characters.').max(5000),
+  durationSec: z.number().int().min(1).max(60),
+  aspectRatio: z.enum(['16:9', '9:16']),
+});
+
+export const shotTakeBody = z.object({
+  assetId: id,
+  tool: z.enum(VIDEO_TOOLS),
+  creditsUsed: z.number().finite().min(0).max(1_000_000).nullish(),
+});
+
+export const takeReviewBody = z.object({
+  decision: z.enum(['candidate', 'approved', 'rejected']),
+  note: optionalText(1000),
+});
 
 export const trailerMomentBody = z.object({ momentId: id });
 

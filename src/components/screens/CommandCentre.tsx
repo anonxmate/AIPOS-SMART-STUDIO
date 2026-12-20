@@ -189,7 +189,7 @@ export function CommandCentre({
 
       <SectionCard
         title="How every production is made"
-        meta="The AI departments are set up stage by stage; video and voice generation are not connected yet. You approve the script, the budget and the release."
+        meta="The AI departments are set up stage by stage; video is made by hand in Google Flow for now, and voice is not connected yet. You approve the script, the budget and the release."
         action={
           <button
             type="button"

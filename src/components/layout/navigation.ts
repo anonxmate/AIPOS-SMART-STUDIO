@@ -92,7 +92,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'production-script-engine', label: 'Script Production Engine', icon: PenTool },
       { id: 'character-universe', label: 'Characters & Worlds', icon: Users },
       plan('storyboard', Image),
-      plan('video-generation', Wand2),
+      { id: 'video-generation', label: 'Video Generation', icon: Wand2 },
       plan('sound-library', Mic),
       plan('subtitle-studio', Captions),
       plan('design-edit', Wrench),

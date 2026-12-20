@@ -12,6 +12,8 @@ import { ProjectWorkspaceLoader } from './components/screens/ProjectWorkspaceLoa
 import { ScriptProductionEngine, SCRIPT_ENGINE_LISTS } from './components/screens/ScriptProductionEngine';
 import { TrailerAndCampaignStudio, TRAILER_CAMPAIGN_LISTS } from './components/screens/TrailerAndCampaignStudio';
 import { PlanPageScreen } from './components/screens/PlanPageScreen';
+import type { ShotPlan } from './components/screens/ShotEditor';
+import { VideoGenerationScreen, VIDEO_GENERATION_LISTS } from './components/screens/VideoGenerationScreen';
 import { StudioScreens, STUDIO_SCREEN_LISTS } from './components/screens/StudioScreens';
 import { ToastNotice } from './components/ui/Primitives';
 import { aiposApi, type VersionedWorkspace, type WriteReply } from './lib/api';
@@ -37,6 +39,9 @@ import type {
   TrailerLifecycleState,
   TrailerSpoilerCeiling,
   WorkspaceSnapshot,
+  ShotRecord,
+  ShotTake,
+  VideoTool,
 } from './types/aipos';
 
 export default function App() {
@@ -622,6 +627,37 @@ export default function App() {
     }
   };
 
+  /** Runs one shot change and reports it. Answers whether it worked. */
+  const runShotChange = async (change: () => Promise<WriteReply>, done: string): Promise<boolean> => {
+    try {
+      applyChanges(await change());
+      showNotice(done);
+      return true;
+    } catch (err) {
+      showNotice(err instanceof Error ? err.message : 'The change could not be saved.', 'error');
+      return false;
+    }
+  };
+
+  const handlePrepareShots = async (scriptId: string) => {
+    await runShotChange(() => aiposApi.prepareShots(scriptId), 'Shots are ready. Open one to see its prompt.');
+  };
+
+  const handleSaveShotPlan = (shotId: string, plan: ShotPlan) =>
+    runShotChange(() => aiposApi.saveShotPlan(shotId, plan), 'Shot saved.');
+
+  const handleAddTake = (shot: ShotRecord, file: File, tool: VideoTool, creditsUsed?: number) =>
+    runShotChange(async () => {
+      const uploaded = await aiposApi.uploadProjectFile(shot.projectId, file);
+      applyChanges(uploaded);
+      return aiposApi.addShotTake(shot.id, { assetId: uploaded.asset.id, tool, creditsUsed });
+    }, 'Take added. Watch it, then approve or reject it.');
+
+  const handleReviewTake = async (shotId: string, takeId: string, decision: ShotTake['status'], note?: string) => {
+    const done = { approved: 'Take approved.', rejected: 'Take rejected.', candidate: 'Take is back in review.' }[decision];
+    await runShotChange(() => aiposApi.reviewShotTake(shotId, takeId, decision, note), done);
+  };
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F7F7F8] p-6 dark:bg-[#0A0A0A]">
@@ -789,6 +825,17 @@ export default function App() {
             workspace={pickLists(workspace, STUDIO_SCREEN_LISTS)}
             onNavigate={setActiveScreen}
             onOpenProject={handleOpenProject}
+          />
+        )}
+
+        {activeScreen === 'video-generation' && (
+          <VideoGenerationScreen
+            workspace={pickLists(workspace, VIDEO_GENERATION_LISTS)}
+            onNavigate={setActiveScreen}
+            onPrepareShots={handlePrepareShots}
+            onSavePlan={handleSaveShotPlan}
+            onAddTake={handleAddTake}
+            onReview={handleReviewTake}
           />
         )}
 

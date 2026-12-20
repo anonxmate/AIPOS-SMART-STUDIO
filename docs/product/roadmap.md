@@ -7,7 +7,7 @@ Follows blueprint v3.0 §34 (ADR 0007) and replaces the M/L order in §24 of the
 | 0 | Repository audit and baseline | Owner-approved audit | Done (M0), updated 15 Dec 2026 |
 | 1 | Secure platform foundation | Secure login, isolation tests, project creation, file upload with metadata, audit events, verified restore | **Active.** M1 and file upload are built. Restore and separate environments are left |
 | 2 | Orchestration and provider control | A job can run, fail and resume safely, record usage and show its state. A retry never pays twice | Not started |
-| 3 | First media slice | One short documentary or faceless episode, from idea to approved export | Not started |
+| 3 | First media slice | One short documentary or faceless episode, from idea to approved export | Started: shots and takes, made by hand in Google Flow. Voice, assembly and export are left |
 | 4 | Core Brain, research, creative intelligence | Approved knowledge informs a script, with its source and version recorded | Not started; demo screens exist |
 | 5 | Music Entertainment | One test song and music video package, with rights recorded | Not started |
 | 6 | Clipping | One authorised source gives several rights-checked clips | Not started; text-only candidates exist |

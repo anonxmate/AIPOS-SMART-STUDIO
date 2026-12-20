@@ -89,7 +89,7 @@ export const AI_DEPARTMENTS: AiDepartment[] = [
     name: 'Generation & Sound',
     scope: 'Creates video, voice and sound with approved tools. No generation tool is connected yet.',
     agents: [
-      { id: 'AGT-VID', name: 'Video Generation Agent', purpose: 'Adapts prompts to each tool, records every take and watches failures.', tools: 'Google Flow first, then VidoGrid.ai, Kling, HunyuanVideo.org', status: 'Unavailable', screen: 'video-generation' },
+      { id: 'AGT-VID', name: 'Video Generation Agent', purpose: 'Adapts prompts to each tool, records every take and watches failures.', tools: 'Google Flow first, then VidoGrid.ai, Kling, HunyuanVideo.org', status: 'Partially Implemented', screen: 'video-generation' },
       { id: 'AGT-VOC', name: 'Voice Director Agent', purpose: 'Narration, dialogue, delivery and voice continuity.', tools: 'Fish Audio first, then ElevenLabs', status: 'Unavailable', screen: 'sound-library' },
       { id: 'AGT-SND', name: 'Sound & Music Agent', purpose: 'Ambience, effects, music cues and licensed sources.', tools: 'Not chosen', status: 'Planned', screen: 'sound-library' },
     ],

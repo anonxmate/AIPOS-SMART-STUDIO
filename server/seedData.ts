@@ -1327,6 +1327,7 @@ export function createInitialSeedData(
         status: 'staged_for_review',
       },
     ],
+    shots: [],
     trailerCuts: [
       {
         id: 'trl-01',

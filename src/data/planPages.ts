@@ -199,19 +199,7 @@ export const PLAN_PAGES: Record<PlanScreenId, PlanPage> = {
     ],
     rules: ['A generated take is only a candidate until it is reviewed and approved.'],
     needs: 'Reference images and shot records that can be edited.',
-    today: { text: 'Each project has Storyboard and Shot List tabs.', label: 'Open the project library', screen: 'library' },
-  },
-  'video-generation': {
-    name: 'Video Generation',
-    intro: 'Where approved shots will be made into video. No video tool is connected yet.',
-    status: 'Unavailable',
-    sections: [
-      { title: 'Tools in order', items: ['1. Google Flow', '2. VidoGrid.ai', '3. Kling AI', '4. HunyuanVideo.org'] },
-      { title: 'What it covers', items: ['Text to video', 'Image to video', 'A prompt for each tool', 'Every take recorded', 'Failed takes and retries', 'Cost of each take'] },
-    ],
-    rules: ['No tool is called live until its account, terms, price and tests are approved.', 'A retry never pays twice.'],
-    needs: 'Your Google Flow account, a spending limit and the first episode’s topic.',
-    today: { text: 'The status of every tool is in the registry.', label: 'Open Provider Registry', screen: 'provider-registry' },
+    today: { text: 'Scenes of an approved script can already become shots with their own prompts.', label: 'Open Video Generation', screen: 'video-generation' },
   },
   'sound-library': {
     name: 'Voice, Sound & Music',

@@ -74,6 +74,11 @@ v.post('/approvals/:id/decision', validate(body.approvalDecisionBody));
 v.post('/providers/:id/toggle', validate(body.enabledBody));
 v.post('/notifications/:id/read', validate(body.emptyBody));
 
+v.post('/production/scripts/:id/shots', validate(body.emptyBody));
+v.post('/production/shots/:id/plan', validate(body.shotPlanBody));
+v.post('/production/shots/:id/takes', validate(body.shotTakeBody));
+v.post('/production/shots/:id/takes/:takeId/review', validate(body.takeReviewBody));
+
 v.post('/production/trailers/:id/toggle-moment', validate(body.trailerMomentBody));
 v.post('/production/trailers/:id/spoiler-ceiling', validate(body.spoilerCeilingBody));
 v.post('/production/trailers/:id/lifecycle', validate(body.trailerLifecycleBody));

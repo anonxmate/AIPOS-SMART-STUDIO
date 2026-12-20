@@ -1,4 +1,4 @@
-import { Router, type RequestHandler } from 'express';
+import { Router, type RequestHandler, type Response } from 'express';
 import { aiposStore } from '../store.ts';
 import { projectRecords, scopeSnapshot, scopedSnapshot } from '../access/scopeSnapshot.ts';
 import { currentPrincipal } from '../access/requestContext.ts';
@@ -792,6 +792,28 @@ apiRouter.post('/notifications/:id/read', (req, res) => {
   const id = String(req.params.id || '').trim();
   aiposStore.markNotificationRead(id);
   res.json({ ok: true, workspace: scopedSnapshot() });
+});
+
+/** Answers with the new view, or with the rule that refused the change. */
+function sendShotResult(res: Response, result: object) {
+  if ('error' in result) res.status(400).json(result);
+  else res.json({ ...result, workspace: scopedSnapshot() });
+}
+
+apiRouter.post('/production/scripts/:id/shots', (req, res) => {
+  sendShotResult(res, aiposStore.prepareShots(req.params.id));
+});
+
+apiRouter.post('/production/shots/:id/plan', (req, res) => {
+  sendShotResult(res, aiposStore.updateShotPlan(req.params.id, req.body));
+});
+
+apiRouter.post('/production/shots/:id/takes', (req, res) => {
+  sendShotResult(res, aiposStore.addShotTake(req.params.id, req.body));
+});
+
+apiRouter.post('/production/shots/:id/takes/:takeId/review', (req, res) => {
+  sendShotResult(res, aiposStore.reviewShotTake(req.params.id, req.params.takeId, req.body));
 });
 
 apiRouter.post('/production/trailers/:id/toggle-moment', (req, res) => {

@@ -16,7 +16,6 @@ export type PlanScreenId =
   | 'future-studios'
   | 'ideation'
   | 'storyboard'
-  | 'video-generation'
   | 'sound-library'
   | 'subtitle-studio'
   | 'ad-insertion'
@@ -24,6 +23,7 @@ export type PlanScreenId =
 
 export type ScreenId =
   | PlanScreenId
+  | 'video-generation'
   | 'command-centre'
   | 'production-home'
   | 'production-script-engine'
@@ -593,6 +593,47 @@ export interface ScriptPackage {
   createdAt: string;
 }
 
+/** Outside tools a video take may come from, in the Owner's order. None is connected; a person uses them. */
+export const VIDEO_TOOLS = ['Google Flow', 'VidoGrid.ai', 'Kling AI', 'HunyuanVideo.org'] as const;
+
+export type VideoTool = (typeof VIDEO_TOOLS)[number];
+
+/** One video made for a shot. Takes are never deleted or replaced. */
+export interface ShotTake {
+  id: string;
+  number: number;
+  tool: VideoTool;
+  /** The shot's prompt when this take was added. */
+  prompt: string;
+  assetId: string;
+  status: 'candidate' | 'approved' | 'rejected';
+  /** Credits the tool charged, as entered by the person. Not a cost calculated by AIPOS. */
+  creditsUsed?: number;
+  addedBy: string;
+  addedAt: string;
+  reviewNote?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+}
+
+export interface ShotRecord {
+  id: string;
+  projectId: string;
+  scriptPackageId: string;
+  /** Script version the shot was prepared from. */
+  scriptVersion: string;
+  sceneId: string;
+  number: number;
+  sceneHeading: string;
+  direction: string;
+  dialogue: string;
+  prompt: string;
+  durationSec: number;
+  aspectRatio: '16:9' | '9:16';
+  takes: ShotTake[];
+  updatedAt: string;
+}
+
 export type TrailerType =
   | 'Mystery Teaser'
   | 'Official Main Trailer'
@@ -776,6 +817,7 @@ export interface ProjectRecords {
   characters: WorkspaceSnapshot['characters'];
   scripts: WorkspaceSnapshot['scripts'];
   scriptPackages: WorkspaceSnapshot['scriptPackages'];
+  shots: WorkspaceSnapshot['shots'];
   trailerCuts: WorkspaceSnapshot['trailerCuts'];
   campaignItems: WorkspaceSnapshot['campaignItems'];
   facelessTopics: WorkspaceSnapshot['facelessTopics'];
@@ -797,6 +839,7 @@ export interface WorkspaceSnapshot {
   characters: CharacterOrSpeaker[];
   scripts: ScriptOrTranscriptLine[];
   scriptPackages: ScriptPackage[];
+  shots: ShotRecord[];
   trailerCuts: TrailerCutPackage[];
   campaignItems: CampaignItem[];
   facelessChannels: FacelessChannelProfile[];

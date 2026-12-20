@@ -17,6 +17,9 @@ import type {
   TrailerSpoilerCeiling,
   ProjectRecords,
   ProjectSummary,
+  ShotRecord,
+  ShotTake,
+  VideoTool,
   WorkspaceSnapshot,
 } from '../types/aipos';
 import { MFA_REQUIRED_EVENT, SESSION_EXPIRED_EVENT } from './authClient';
@@ -332,6 +335,23 @@ export const aiposApi = {
         method: 'POST',
         body: JSON.stringify({ momentId }),
       }
+    ),
+  prepareShots: (scriptId: string) =>
+    request<{ added: number } & WriteReply>(`/api/production/scripts/${encodeURIComponent(scriptId)}/shots`, { method: 'POST' }),
+  saveShotPlan: (shotId: string, plan: Pick<ShotRecord, 'prompt' | 'durationSec' | 'aspectRatio'>) =>
+    request<{ shot: ShotRecord } & WriteReply>(`/api/production/shots/${encodeURIComponent(shotId)}/plan`, {
+      method: 'POST',
+      body: JSON.stringify(plan),
+    }),
+  addShotTake: (shotId: string, take: { assetId: string; tool: VideoTool; creditsUsed?: number }) =>
+    request<{ shot: ShotRecord } & WriteReply>(`/api/production/shots/${encodeURIComponent(shotId)}/takes`, {
+      method: 'POST',
+      body: JSON.stringify(take),
+    }),
+  reviewShotTake: (shotId: string, takeId: string, decision: ShotTake['status'], note?: string) =>
+    request<{ shot: ShotRecord } & WriteReply>(
+      `/api/production/shots/${encodeURIComponent(shotId)}/takes/${encodeURIComponent(takeId)}/review`,
+      { method: 'POST', body: JSON.stringify({ decision, note }) }
     ),
   setTrailerSpoilerCeiling: (trailerId: string, ceiling: TrailerSpoilerCeiling) =>
     request<{ trailer: unknown} & WriteReply>(
