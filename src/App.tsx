@@ -41,6 +41,9 @@ import type {
   TrailerSpoilerCeiling,
   WorkspaceSnapshot,
   ShotRecord,
+  EditTool,
+  ScriptPackage,
+  VoiceTool,
   ShotTake,
   VideoTool,
 } from './types/aipos';
@@ -659,6 +662,25 @@ export default function App() {
     await runShotChange(() => aiposApi.reviewShotTake(shotId, takeId, decision, note), done);
   };
 
+  /** Uploads a file to the script's project, then records it on the episode. */
+  const addEpisodeFile = (script: ScriptPackage, file: File, record: (assetId: string) => Promise<WriteReply>, done: string) =>
+    runShotChange(async () => {
+      const uploaded = await aiposApi.uploadProjectFile(script.projectId, file);
+      applyChanges(uploaded);
+      return record(uploaded.asset.id);
+    }, done);
+
+  const handleAddVoice = (script: ScriptPackage, file: File, tool: VoiceTool) =>
+    addEpisodeFile(script, file, (assetId) => aiposApi.addVoiceTrack(script.id, { assetId, tool }), 'Voice track added.');
+
+  const handleAddCut = (script: ScriptPackage, file: File, tool: EditTool) =>
+    addEpisodeFile(script, file, (assetId) => aiposApi.addEpisodeCut(script.id, { assetId, tool }), 'Cut added. Watch it, then approve or reject it.');
+
+  const handleReviewCut = async (episodeId: string, cutId: string, decision: ShotTake['status'], note?: string) => {
+    const done = { approved: 'Cut approved. It is the episode export.', rejected: 'Cut rejected.', candidate: 'Cut is back in review.' }[decision];
+    await runShotChange(() => aiposApi.reviewEpisodeCut(episodeId, cutId, decision, note), done);
+  };
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F7F7F8] p-6 dark:bg-[#0A0A0A]">
@@ -837,6 +859,9 @@ export default function App() {
             onSavePlan={handleSaveShotPlan}
             onAddTake={handleAddTake}
             onReview={handleReviewTake}
+            onAddVoice={handleAddVoice}
+            onAddCut={handleAddCut}
+            onReviewCut={handleReviewCut}
           />
         )}
 

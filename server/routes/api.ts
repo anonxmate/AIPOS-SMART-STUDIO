@@ -821,6 +821,18 @@ apiRouter.post('/production/shots/:id/takes/:takeId/review', (req, res) => {
   sendShotResult(res, aiposStore.reviewShotTake(req.params.id, req.params.takeId, req.body));
 });
 
+apiRouter.post('/production/scripts/:id/episode/voice', (req, res) => {
+  sendShotResult(res, aiposStore.addVoiceTrack(req.params.id, req.body));
+});
+
+apiRouter.post('/production/scripts/:id/episode/cuts', (req, res) => {
+  sendShotResult(res, aiposStore.addEpisodeCut(req.params.id, req.body));
+});
+
+apiRouter.post('/production/episodes/:id/cuts/:cutId/review', (req, res) => {
+  sendShotResult(res, aiposStore.reviewEpisodeCut(req.params.id, req.params.cutId, req.body));
+});
+
 apiRouter.post('/production/trailers/:id/toggle-moment', (req, res) => {
   const id = String(req.params.id || '').trim();
   const { momentId } = req.body ?? {};

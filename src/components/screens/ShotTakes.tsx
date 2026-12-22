@@ -53,14 +53,22 @@ function TakePlayer({ asset }: { asset: AssetRecord }) {
   return <video controls src={url} onError={() => setFailed(true)} className="mt-3 max-h-[420px] w-full bg-black" />;
 }
 
+/** A take of a shot, or a cut of the whole episode: both are reviewed the same way. */
+type ReviewItem = Pick<ShotTake, 'id' | 'number' | 'status' | 'addedBy' | 'addedAt' | 'reviewNote' | 'creditsUsed'> & {
+  tool: string;
+  prompt?: string;
+};
+
 type TakeRowProps = {
-  shot: ShotRecord;
-  take: ShotTake;
+  noun?: 'Take' | 'Cut';
+  /** The shot's prompt now, to show when a take was made from an earlier one. */
+  currentPrompt?: string;
+  take: ReviewItem;
   asset: AssetRecord | undefined;
   onReview: (takeId: string, decision: ShotTake['status'], note?: string) => Promise<void>;
 };
 
-function TakeRow({ shot, take, asset, onReview }: TakeRowProps) {
+export function TakeRow({ noun = 'Take', currentPrompt, take, asset, onReview }: TakeRowProps) {
   const [watching, setWatching] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [note, setNote] = useState('');
@@ -78,7 +86,7 @@ function TakeRow({ shot, take, asset, onReview }: TakeRowProps) {
   return (
     <li className="border-t border-[#E4E4E7] py-4 dark:border-[#2A2A2A]">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <h4 className="text-[15px] font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">Take {take.number}</h4>
+        <h4 className="text-[15px] font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">{noun} {take.number}</h4>
         <StatusText tone={STATUS[take.status].tone} label={STATUS[take.status].label} />
       </div>
       <p className="mt-1 text-[13px] break-words text-[#52525B] dark:text-[#A1A1AA]">
@@ -87,7 +95,7 @@ function TakeRow({ shot, take, asset, onReview }: TakeRowProps) {
         {asset && `, ${asset.name} (${asset.durationOrSize})`}
       </p>
       {take.reviewNote && <p className="mt-1 text-[13px] text-[#0A0A0A] dark:text-slate-200">Note: {take.reviewNote}</p>}
-      {take.prompt !== shot.prompt && (
+      {take.prompt && currentPrompt !== undefined && take.prompt !== currentPrompt && (
         <details className="mt-1 text-[13px] text-[#52525B] dark:text-[#A1A1AA]">
           <summary className="cursor-pointer">Made from a different prompt</summary>
           <p className="mt-1 whitespace-pre-wrap">{take.prompt}</p>
@@ -145,7 +153,7 @@ function TakeRow({ shot, take, asset, onReview }: TakeRowProps) {
             />
           </div>
           <button type="submit" className={SMALL_BUTTON} disabled={busy || !note.trim()}>
-            Reject take {take.number}
+            Reject {noun.toLowerCase()} {take.number}
           </button>
         </form>
       )}
@@ -168,7 +176,7 @@ export function ShotTakes({ shot, assets, onReview }: Props) {
   return (
     <ol>
       {[...shot.takes].reverse().map((take) => (
-        <TakeRow key={take.id} shot={shot} take={take} asset={assets.find((a) => a.id === take.assetId)} onReview={onReview} />
+        <TakeRow key={take.id} currentPrompt={shot.prompt} take={take} asset={assets.find((a) => a.id === take.assetId)} onReview={onReview} />
       ))}
     </ol>
   );

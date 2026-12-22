@@ -144,6 +144,9 @@ policyRouter.post('/production/scripts/:id/shots', guard(write(record('scriptPac
 policyRouter.post('/production/shots/:id/plan', guard(write(record('shot'))));
 policyRouter.post('/production/shots/:id/takes', guard(write(record('shot'))));
 policyRouter.post('/production/shots/:id/takes/:takeId/review', guard(write(record('shot'))));
+policyRouter.post('/production/scripts/:id/episode/voice', guard(write(record('scriptPackage'))));
+policyRouter.post('/production/scripts/:id/episode/cuts', guard(write(record('scriptPackage'))));
+policyRouter.post('/production/episodes/:id/cuts/:cutId/review', guard(write(record('episode'))));
 
 policyRouter.post('/production/trailers/:id/toggle-moment', guard(write(record('trailerCut'))));
 policyRouter.post('/production/trailers/:id/spoiler-ceiling', guard(write(record('trailerCut'))));

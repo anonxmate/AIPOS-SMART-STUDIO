@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { UPLOAD_TYPES } from '../../src/lib/uploadTypes.ts';
-import { VIDEO_TOOLS } from '../../src/types/aipos.ts';
+import { EDIT_TOOLS, VIDEO_TOOLS, VOICE_TOOLS } from '../../src/types/aipos.ts';
 
 /**
  * Request-body contracts for every write route in server/routes/api.ts (M1: "Zod validation on
@@ -174,6 +174,10 @@ export const takeReviewBody = z.object({
   decision: z.enum(['candidate', 'approved', 'rejected']),
   note: optionalText(1000),
 });
+
+export const voiceTrackBody = z.object({ assetId: id, tool: z.enum(VOICE_TOOLS) });
+
+export const episodeCutBody = z.object({ assetId: id, tool: z.enum(EDIT_TOOLS) });
 
 export const trailerMomentBody = z.object({ momentId: id });
 

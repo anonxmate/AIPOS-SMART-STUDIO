@@ -14,6 +14,7 @@ export const FIRST_EPISODE: { screen: ScreenId; text: string }[] = [
   { screen: 'command-centre', text: 'Press New Project at the top of any page. Choose Production, pick the kind of video (for a faceless channel, Faceless), give it a title and a budget cap.' },
   { screen: 'production-script-engine', text: 'Open the Script Production Engine, choose the same kind and your project, describe the idea, choose the length and press Cook Full Script. Then run the viral check and approve the script.' },
   { screen: 'video-generation', text: 'Open Video Generation, pick the approved script and press Prepare shots. For each shot, copy the prompt, make the video in Google Flow, then add it and approve or reject it.' },
+  { screen: 'video-generation', text: 'Still in Video Generation, under Finish the episode: add the voice track, download the edit list, edit the episode in your editor, then add the finished cut and approve it. The approved cut is the export.' },
   { screen: 'quality-rights', text: 'Record the rights review for what you used. Nothing is cleared for release until a person has reviewed it.' },
   { screen: 'cost-usage', text: 'Check what the project has spent against its cap.' },
 ];
@@ -102,15 +103,18 @@ export const GUIDE: Partial<Record<ScreenId, GuideEntry>> = {
     limits: 'Characters cannot be added or edited here yet.',
   },
   'video-generation': {
-    about: 'Turns an approved script into shots and keeps every video made for them.',
+    about: 'Turns an approved script into shots, keeps every video made for them, and finishes the episode: voice track, edit list and the approved cut.',
     steps: [
       'Pick an approved script and press Prepare shots.',
       'Open a shot, check the prompt and press Copy prompt.',
       'Make the video in Google Flow with your own account and download it.',
       'Press Add video, watch it, then Approve or Reject it with a reason.',
+      'Under Finish the episode, press Add voice track with the narration you recorded or generated.',
+      'Press Download edit list, edit the approved takes and voice in your editor, then press Add cut.',
+      'Watch the cut and approve it. The approved cut is the episode export; press Download the approved export.',
     ],
     status: 'Partially Implemented',
-    limits: 'AIPOS does not connect to Google Flow or spend your credits. Approving a take accepts the picture, not its rights.',
+    limits: 'AIPOS does not connect to Google Flow, voice tools or editors, and spends no credits. Approving accepts the picture, not its rights, and nothing is published.',
   },
   'production-trailer': {
     about: 'Plans trailers and teasers from the scenes of a production, with a limit on spoilers.',

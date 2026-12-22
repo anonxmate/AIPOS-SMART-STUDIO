@@ -3,13 +3,15 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { ScreenId, ScriptPackage, ShotRecord, WorkspaceSnapshot } from '../../types/aipos';
 import { PageHeader, SectionCard, StatusText } from '../ui/Primitives';
 import { ShotEditor, type ShotEditorProps } from './ShotEditor';
+import { EpisodePanel, type EpisodeActions } from './EpisodePanel';
 
 /** Workspace lists this screen reads. */
-export const VIDEO_GENERATION_LISTS = ['assets', 'scriptPackages', 'shots'] as const;
+export const VIDEO_GENERATION_LISTS = ['assets', 'scriptPackages', 'shots', 'episodes'] as const;
 
 type ShotActions = Pick<ShotEditorProps, 'onSavePlan' | 'onAddTake' | 'onReview'>;
 
-type Props = ShotActions & {
+type Props = ShotActions &
+  EpisodeActions & {
   workspace: Pick<WorkspaceSnapshot, (typeof VIDEO_GENERATION_LISTS)[number]>;
   onPrepareShots: (scriptId: string) => Promise<void>;
   onNavigate: (screen: ScreenId) => void;
@@ -64,7 +66,7 @@ function ShotList({ shots, assets, ...actions }: ShotListProps) {
 }
 
 /** Scenes of an approved script become shots; each shot collects takes until one is approved. */
-export function VideoGenerationScreen({ workspace, onPrepareShots, onNavigate, ...actions }: Props) {
+export function VideoGenerationScreen({ workspace, onPrepareShots, onNavigate, onAddVoice, onAddCut, onReviewCut, ...actions }: Props) {
   const scripts = workspace.scriptPackages;
   const [chosenScriptId, setChosenScriptId] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
@@ -159,6 +161,19 @@ export function VideoGenerationScreen({ workspace, onPrepareShots, onNavigate, .
             )}
             <ShotList key={script.id} shots={shots} assets={workspace.assets} {...actions} />
           </SectionCard>
+
+          {isApproved(script) && shots.length > 0 && (
+            <EpisodePanel
+              key={`episode-${script.id}`}
+              script={script}
+              shots={shots}
+              episode={workspace.episodes.find((e) => e.scriptPackageId === script.id)}
+              assets={workspace.assets}
+              onAddVoice={onAddVoice}
+              onAddCut={onAddCut}
+              onReviewCut={onReviewCut}
+            />
+          )}
         </>
       )}
     </div>

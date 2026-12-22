@@ -78,6 +78,9 @@ v.post('/production/scripts/:id/shots', validate(body.emptyBody));
 v.post('/production/shots/:id/plan', validate(body.shotPlanBody));
 v.post('/production/shots/:id/takes', validate(body.shotTakeBody));
 v.post('/production/shots/:id/takes/:takeId/review', validate(body.takeReviewBody));
+v.post('/production/scripts/:id/episode/voice', validate(body.voiceTrackBody));
+v.post('/production/scripts/:id/episode/cuts', validate(body.episodeCutBody));
+v.post('/production/episodes/:id/cuts/:cutId/review', validate(body.takeReviewBody));
 
 v.post('/production/trailers/:id/toggle-moment', validate(body.trailerMomentBody));
 v.post('/production/trailers/:id/spoiler-ceiling', validate(body.spoilerCeilingBody));

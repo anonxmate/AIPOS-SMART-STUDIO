@@ -16,6 +16,9 @@ import type {
   ScriptLengthCategory,
   ScriptPackage,
   ShotRecord,
+  EpisodeRecord,
+  EditTool,
+  VoiceTool,
   VideoTool,
   SkillTeachingPlan,
   TrailerCutPackage,
@@ -51,6 +54,7 @@ import {
   type Refusal,
   type TakeReview,
 } from './production/shots.ts';
+import { newEpisode, takeHeldByApprovedCut, withCutReview, withNewCut, withVoiceTrack } from './production/episodes.ts';
 
 /** Kinds of stored record that belong to a project, for access checks. */
 export type ProjectScopedKind =
@@ -59,6 +63,7 @@ export type ProjectScopedKind =
   | 'task'
   | 'rightsRecord'
   | 'shot'
+  | 'episode'
   | 'trailerCut'
   | 'campaignItem'
   | 'facelessTopic';
@@ -148,6 +153,7 @@ class AiposStore {
       task: this.state.tasks,
       rightsRecord: this.state.rightsRecords,
       shot: this.state.shots,
+      episode: this.state.episodes,
       trailerCut: this.state.trailerCuts,
       campaignItem: this.state.campaignItems,
       facelessTopic: this.state.facelessTopics,
@@ -1761,6 +1767,8 @@ class AiposStore {
   }
 
   public reviewShotTake(shotId: string, takeId: string, review: TakeReview) {
+    const holder = review.decision !== 'approved' && takeHeldByApprovedCut(this.state.episodes, takeId);
+    if (holder) return { error: `Cut ${holder.number} of the episode is approved and was made from this take. Withdraw that approval first.` };
     const action = { approved: 'TAKE_APPROVED', rejected: 'TAKE_REJECTED', candidate: 'TAKE_REVIEW_WITHDRAWN' }[review.decision];
     const number = this.state.shots.find((s) => s.id === shotId)?.takes.find((t) => t.id === takeId)?.number;
     return this.changeShot(shotId, action, `Reviewed take ${number}: ${review.decision}`, (shot) =>
@@ -1781,6 +1789,60 @@ class AiposStore {
     this.state.shots = this.state.shots.map((s) => (s.id === shotId ? next : s));
     this.auditShot(next.projectId, action, `${detail} (shot ${next.number}, ${next.sceneHeading}).`);
     return { shot: next };
+  }
+
+  public addVoiceTrack(scriptId: string, input: { assetId: string; tool: VoiceTool }) {
+    const asset = this.state.assets.find((a) => a.id === input.assetId);
+    const result = this.changeEpisode(scriptId, 'VOICE_TRACK_ADDED', `Added a voice track made with ${input.tool}`, (episode) =>
+      withVoiceTrack(episode, this.state, asset, { ...input, addedBy: actorName() })
+    );
+    if ('error' in result) return result;
+    const madeByAi = input.tool !== 'Own recording';
+    this.labelAsset(input.assetId, madeByAi, `Voice track made with ${input.tool} · uploaded by ${actorName()} · rights not reviewed`);
+    return result;
+  }
+
+  public addEpisodeCut(scriptId: string, input: { assetId: string; tool: EditTool }) {
+    const asset = this.state.assets.find((a) => a.id === input.assetId);
+    const result = this.changeEpisode(scriptId, 'EPISODE_CUT_ADDED', `Added a cut edited in ${input.tool}`, (episode) =>
+      withNewCut(episode, this.state, asset, { ...input, addedBy: actorName() })
+    );
+    if ('error' in result) return result;
+    this.labelAsset(input.assetId, true, `Episode cut edited in ${input.tool} from approved AI takes · uploaded by ${actorName()} · rights not reviewed`);
+    return result;
+  }
+
+  public reviewEpisodeCut(episodeId: string, cutId: string, review: TakeReview) {
+    const episode = this.state.episodes.find((e) => e.id === episodeId);
+    if (!episode) return { error: 'Episode not found.' };
+    const action = { approved: 'EPISODE_CUT_APPROVED', rejected: 'EPISODE_CUT_REJECTED', candidate: 'EPISODE_CUT_REVIEW_WITHDRAWN' }[review.decision];
+    const number = episode.cuts.find((c) => c.id === cutId)?.number;
+    return this.changeEpisode(episode.scriptPackageId, action, `Reviewed cut ${number}: ${review.decision}`, (e) =>
+      withCutReview(e, cutId, this.state.shots, { ...review, reviewedBy: actorName() })
+    );
+  }
+
+  /** The file itself never changes; only what is known about where it came from. */
+  private labelAsset(assetId: string, isSyntheticOrProposed: boolean, provenanceLabel: string) {
+    this.state.assets = this.state.assets.map((a) => (a.id === assetId ? { ...a, isSyntheticOrProposed, provenanceLabel } : a));
+  }
+
+  /** Changes the episode of an approved script, making it on first use. */
+  private changeEpisode(
+    scriptId: string,
+    action: string,
+    detail: string,
+    change: (episode: EpisodeRecord) => EpisodeRecord | Refusal
+  ): { episode: EpisodeRecord } | Refusal {
+    const pkg = this.state.scriptPackages.find((s) => s.id === scriptId);
+    if (!pkg) return { error: 'Script not found.' };
+    if (!isScriptApproved(pkg)) return { error: 'Approve this script in the Script Production Engine first.' };
+    const current = this.state.episodes.find((e) => e.scriptPackageId === scriptId);
+    const next = change(current ?? newEpisode(pkg));
+    if ('error' in next) return next;
+    this.state.episodes = current ? this.state.episodes.map((e) => (e.id === current.id ? next : e)) : [...this.state.episodes, next];
+    this.auditShot(next.projectId, action, `${detail} (episode of "${pkg.title}").`);
+    return { episode: next };
   }
 
   private auditShot(projectId: string, action: string, detail: string) {
