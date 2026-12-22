@@ -23,6 +23,7 @@
     "backup:restore": "tsx scripts/backup.ts restore",
     "files:unlisted": "tsx scripts/backup.ts unlisted",
     "storage:check": "tsx scripts/check-storage.ts",
+    "data:remove-samples": "tsx scripts/remove-sample-data.ts",
     "auth:reset-mfa": "tsx scripts/reset-two-factor.ts",
     "test:e2e": "playwright test"
   },

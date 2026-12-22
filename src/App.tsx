@@ -266,7 +266,7 @@ export default function App() {
       const res = await aiposApi.createProject(payload);
       applyChanges(res);
       handleOpenProject(res.project.id);
-      showNotice(`Created isolated project "${payload.title}" (DEMO).`);
+      showNotice(`Created isolated project "${payload.title}".`);
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to create project.', 'error');
     }
@@ -485,7 +485,7 @@ export default function App() {
     try {
       workspaceVersion.current = null;
       adoptWorkspace(await aiposApi.resetWorkspace());
-      showNotice('Reset workspace to clean DEMO baseline.', 'info');
+      showNotice('Workspace reset to the sample data.', 'info');
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to reset demo data.', 'error');
     }
@@ -561,7 +561,7 @@ export default function App() {
     try {
       const res = await aiposApi.createFacelessChannel(payload);
       applyChanges(res);
-      showNotice(`Created faceless channel profile "${payload.name}" (DEMO).`);
+      showNotice(`Created faceless channel profile "${payload.name}".`);
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to create channel.', 'error');
     }
@@ -577,7 +577,7 @@ export default function App() {
     try {
       const res = await aiposApi.createFacelessTopic(payload);
       applyChanges(res);
-      showNotice(`Added faceless topic "${payload.title}" to backlog (DEMO).`);
+      showNotice(`Added faceless topic "${payload.title}" to the backlog.`);
     } catch (err) {
       showNotice(err instanceof Error ? err.message : 'Failed to create topic.', 'error');
     }
@@ -705,7 +705,7 @@ export default function App() {
             onNavigate={setActiveScreen}
             onOpenProject={handleOpenProject}
             onControlProject={handleControlProject}
-            onResetDemo={handleResetDemo}
+            onResetDemo={workspace.environmentMode === 'DEMO_PROTOTYPE' ? handleResetDemo : undefined}
           />
         )}
 

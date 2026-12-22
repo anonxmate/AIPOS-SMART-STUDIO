@@ -127,7 +127,7 @@ export interface ProjectSummary {
   activeTasksCount: number;
   blockedReason?: string;
   summary: string;
-  isDemo: true;
+  isDemo: boolean;
   // Production-specific metadata
   targetDuration?: string;
   characterCount?: number;
@@ -830,7 +830,8 @@ export interface ProjectRecords {
 }
 
 export interface WorkspaceSnapshot {
-  environmentMode: 'DEMO_PROTOTYPE';
+  /** DEMO_PROTOTYPE: a workspace filled with sample projects. REAL_WORK: the Owner's own. */
+  environmentMode: 'DEMO_PROTOTYPE' | 'REAL_WORK';
   geminiServerConfigured: boolean;
   aiProviders: ConfiguredAiProviderStatus[];
   projects: ProjectSummary[];

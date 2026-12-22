@@ -1,5 +1,5 @@
 import { Router, type RequestHandler, type Response } from 'express';
-import { aiposStore } from '../store.ts';
+import { aiposStore, isSampleDataOn } from '../store.ts';
 import { projectRecords, scopeSnapshot, scopedSnapshot } from '../access/scopeSnapshot.ts';
 import { currentPrincipal } from '../access/requestContext.ts';
 import { roleHas } from '../access/roles.ts';
@@ -42,7 +42,7 @@ export const apiRouter = Router();
 export const healthHandler: RequestHandler = (_req, res) => {
   res.json({
     ok: true,
-    mode: 'DEMO_PROTOTYPE',
+    mode: isSampleDataOn() ? 'DEMO_PROTOTYPE' : 'REAL_WORK',
     geminiServerConfigured: isGeminiConfigured(),
     timestamp: new Date().toISOString(),
   });
@@ -72,6 +72,11 @@ apiRouter.get('/workspace', (_req, res) => {
 });
 
 apiRouter.post('/workspace/reset', (_req, res) => {
+  // Reset puts back the starting content; on real work that would erase it.
+  if (!isSampleDataOn()) {
+    res.status(403).json({ error: 'Reset only works on a sample workspace. Your work was not changed.' });
+    return;
+  }
   aiposStore.resetDemoState();
   res.json(scopedSnapshot());
 });

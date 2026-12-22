@@ -36,7 +36,7 @@ async function signOut(page: Page) {
 test('a fresh workspace asks for the Owner account first', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Create the Owner account' })).toBeVisible();
-  await expect(page.getByText('DEMO prototype.')).toBeVisible();
+  await expect(page.getByText('Prototype. Video and voice tools are not connected')).toBeVisible();
 });
 
 test('a weak Owner password is refused before anything is created', async ({ page }) => {

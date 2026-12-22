@@ -39,6 +39,7 @@ export default defineConfig({
       AIPOS_MAX_UPLOAD_MB: '',
       BETTER_AUTH_SECRET: 'e2e-only-secret-that-is-at-least-32-characters',
       AIPOS_HMR: 'off',
+      AIPOS_SAMPLE_DATA: 'on', // the tests use the sample projects
       NODE_ENV: 'development',
     },
   },

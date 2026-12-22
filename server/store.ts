@@ -29,7 +29,7 @@ import type {
   WorkspaceSnapshot,
   AiScriptProviderId,
 } from '../src/types/aipos.ts';
-import { createInitialSeedData } from './seedData.ts';
+import { createInitialSeedData, withoutSampleWork } from './seedData.ts';
 import {
   applyFineTuneToScriptPackage,
   buildCostEstimateForScript,
@@ -70,9 +70,13 @@ function actorName(): string {
   return currentPrincipal()?.name ?? 'System (no signed-in user)';
 }
 
-/** A clean copy of the DEMO workspace content. */
+/** Sample projects and records go in only with AIPOS_SAMPLE_DATA=on (tests and demonstrations). */
+export const isSampleDataOn = () => process.env.AIPOS_SAMPLE_DATA === 'on';
+
+/** Content for a new workspace: empty, or the sample workspace when sample data is on. */
 export function createFreshSeed(): WorkspaceSnapshot {
-  return createInitialSeedData(isGeminiConfigured(), getConfiguredAiProviders());
+  const seed = createInitialSeedData(isGeminiConfigured(), getConfiguredAiProviders());
+  return isSampleDataOn() ? seed : { ...withoutSampleWork(seed), environmentMode: 'REAL_WORK' };
 }
 
 const OVER_BUDGET = 'Over remaining project budget cap — Owner approval gate queued.';
@@ -84,7 +88,7 @@ class AiposStore {
   private auditSink: AuditSink | null = null;
 
   constructor() {
-    this.startupState = createInitialSeedData(isGeminiConfigured(), getConfiguredAiProviders());
+    this.startupState = createFreshSeed();
   }
 
   private get state(): WorkspaceSnapshot {
@@ -216,7 +220,7 @@ class AiposStore {
       rightsState: 'Green',
       activeTasksCount: 1,
       summary: input.summary,
-      isDemo: true,
+      isDemo: false,
       languageTracks: input.division === 'production' ? ['English'] : undefined,
       targetPlatforms: input.division === 'clipping' ? ['YouTube Shorts', 'TikTok'] : undefined,
     };

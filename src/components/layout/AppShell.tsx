@@ -144,7 +144,7 @@ export function AppShell({
         genreOrCategory: formGenre.trim() || 'General',
         format: formFormat.trim() || 'Standard',
         budgetCapUsd: Number(formBudget) || 0,
-        summary: formSummary.trim() || 'Isolated project workspace created in DEMO mode.',
+        summary: formSummary.trim() || 'Isolated project workspace.',
       });
       setNewProjectOpen(false);
       setFormTitle('');
@@ -251,7 +251,7 @@ export function AppShell({
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <div className="truncate font-medium text-[#0A0A0A] dark:text-[#F5F5F5]">{session.user.name}</div>
-            <div className="truncate">{session.user.roleLabel} · DEMO data</div>
+            <div className="truncate">{session.user.roleLabel}{workspace.environmentMode === 'DEMO_PROTOTYPE' && ' · sample data'}</div>
           </div>
           <button
             type="button"
@@ -395,9 +395,9 @@ export function AppShell({
                 type="button"
                 onClick={() => onNavigate('cost-usage')}
                 className="hidden items-center gap-1.5 rounded-md border border-[#E4E4E7] px-3 py-1.5 text-xs font-medium text-[#0A0A0A] transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 md:inline-flex dark:border-[#2A2A2A] dark:text-slate-200 dark:hover:bg-[#1A1A1A]"
-                title="View DEMO cost ledger and budget caps"
+                title="View the cost ledger and budget caps"
               >
-                <span className="text-slate-500 dark:text-slate-400">DEMO Cost:</span>
+                <span className="text-slate-500 dark:text-slate-400">Cost:</span>
                 <span className="font-mono tabular-nums font-semibold">
                   ${totalSpent.toFixed(0)} / ${totalCap.toFixed(0)}
                 </span>
@@ -453,7 +453,7 @@ export function AppShell({
           {/* Persistent Context Ribbon */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E4E7] bg-[#FAFAFA]/90 px-4 py-1.5 text-[11px] text-[#52525B] sm:px-6 dark:border-[#2A2A2A] dark:bg-[#0E0E0E]/90 dark:text-[#A1A1AA]">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
-              <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">DEMO Workspace</span>
+              <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">{workspace.environmentMode === 'DEMO_PROTOTYPE' ? 'Sample workspace' : 'Workspace'}</span>
               <span aria-hidden="true">·</span>
               <span className="truncate font-mono">
                 {activeProject ? `${activeProject.code} (${activeProject.isolationNamespace})` : 'global://studio-operations'}
@@ -705,7 +705,7 @@ export function AppShell({
               <div className="flex items-start justify-between border-b border-[#E4E4E7] pb-3 dark:border-[#2A2A2A]">
                 <div>
                   <h2 id="new-project-modal-title" className="text-lg font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">
-                    Create Isolated Project (DEMO)
+                    Create Isolated Project
                   </h2>
                   <p className="text-xs text-[#52525B] dark:text-[#A1A1AA]">
                     Each project receives an isolated namespace, cost cap, and rights register.
