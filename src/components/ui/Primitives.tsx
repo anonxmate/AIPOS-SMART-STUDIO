@@ -34,9 +34,11 @@ export function PageHeader({
     >
       <div className="min-w-0">
         <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-          <span className="border border-amber-600 px-1.5 py-px text-[11px] font-semibold tracking-[0.08em] text-amber-700 dark:border-amber-400 dark:text-amber-400">
-            DEMO
-          </span>
+          {maturity.includes('Demo') && (
+            <span className="border border-amber-600 px-1.5 py-px text-[11px] font-semibold tracking-[0.08em] text-amber-700 dark:border-amber-400 dark:text-amber-400">
+              DEMO
+            </span>
+          )}
           <span>{maturity}</span>
           <span aria-hidden="true" className="h-3 w-px bg-slate-300 dark:bg-slate-600" />
           <span>No live billing or external publishing</span>

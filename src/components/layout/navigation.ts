@@ -68,6 +68,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Command',
     items: [
       { id: 'command-centre', label: 'Studio Command Centre', icon: Gauge },
+      { id: 'guide', label: 'How to use AIPOS', icon: BookOpen },
       { id: 'studio-divisions', label: 'All 31 Divisions', icon: LayoutGrid },
       plan('asset-marketplace', Store),
       { id: 'team-tasks', label: 'AI Departments & Agents', icon: Cpu },
@@ -92,7 +93,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'production-script-engine', label: 'Script Production Engine', icon: PenTool },
       { id: 'character-universe', label: 'Characters & Worlds', icon: Users },
       plan('storyboard', Image),
-      plan('video-generation', Wand2),
+      { id: 'video-generation', label: 'Video Generation', icon: Wand2 },
       plan('sound-library', Mic),
       plan('subtitle-studio', Captions),
       plan('design-edit', Wrench),

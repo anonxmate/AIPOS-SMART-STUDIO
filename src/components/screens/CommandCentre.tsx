@@ -68,7 +68,8 @@ export function CommandCentre({
     projectId: string,
     payload: { status?: ProjectStatus; priority?: 'high' | 'normal' | 'low' }
   ) => void;
-  onResetDemo: () => void;
+  /** Only for a sample workspace; reset would erase real work. */
+  onResetDemo?: () => void;
 }) {
   const [divisionFilter, setDivisionFilter] = useState<'all' | 'production' | 'clipping'>('all');
   const [verticalFilter, setVerticalFilter] = useState<string>('all');
@@ -137,6 +138,7 @@ export function CommandCentre({
             >
               Feed Brain Centre
             </motion.button>
+            {onResetDemo && (
             <motion.button
               whileTap={{ scale: 0.98 }}
               type="button"
@@ -147,11 +149,12 @@ export function CommandCentre({
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Reset Demo Data</span>
             </motion.button>
+            )}
           </div>
         }
       />
 
-      {/* Explicit DEMO & Authority Disclaimer */}
+      {/* What is real here and what is not */}
       <motion.div
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
@@ -159,8 +162,17 @@ export function CommandCentre({
         role="note"
         className="max-w-4xl border-l-2 border-amber-600 py-1 pl-4 text-[13px] leading-relaxed text-[#52525B] dark:border-amber-400 dark:text-[#A1A1AA]"
       >
-        <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">Sample data.</span>{' '}
-        All project counts, cost estimates, queue depths, and provider records shown below use sample demonstration data and mock adapters. External providers are explicitly marked unverified until credentials, terms, and Owner approvals are recorded.
+        {onResetDemo ? (
+          <>
+            <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">Sample data.</span>{' '}
+            All project counts, cost estimates, queue depths, and provider records shown below use sample demonstration data and mock adapters. External providers are explicitly marked unverified until credentials, terms, and Owner approvals are recorded.
+          </>
+        ) : (
+          <>
+            <span className="font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">Your workspace.</span>{' '}
+            Projects, costs and approvals below are your own. Video is made by hand in Google Flow; voice tools and publishing are not connected yet. Parts still being built are marked DEMO.
+          </>
+        )}
       </motion.div>
 
       <section aria-labelledby="choose-route">
@@ -189,7 +201,7 @@ export function CommandCentre({
 
       <SectionCard
         title="How every production is made"
-        meta="The AI departments are set up stage by stage; video and voice generation are not connected yet. You approve the script, the budget and the release."
+        meta="The AI departments are set up stage by stage; video is made by hand in Google Flow for now, and voice is not connected yet. You approve the script, the budget and the release."
         action={
           <button
             type="button"
@@ -235,7 +247,7 @@ export function CommandCentre({
             content: (
               <>
                 <div className="text-xs font-medium text-[#52525B] dark:text-[#A1A1AA]">
-                  Active Projects by Vertical (DEMO)
+                  Active Projects by Vertical
                 </div>
                 <div className="mt-2.5 grid grid-cols-3 gap-x-3 gap-y-1.5 text-xs">
                   <div>
@@ -271,7 +283,7 @@ export function CommandCentre({
             content: (
               <>
                 <div className="text-xs font-medium text-[#52525B] dark:text-[#A1A1AA]">
-                  Task Queue States (DEMO)
+                  Task Queue States
                 </div>
                 <div className="mt-2 grid grid-cols-4 gap-1.5 text-center">
                   <div>
@@ -302,7 +314,7 @@ export function CommandCentre({
             content: (
               <>
                 <div className="text-xs font-medium text-[#52525B] dark:text-[#A1A1AA]">
-                  Cost Snapshot (DEMO)
+                  Cost Snapshot
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="font-mono text-2xl font-semibold tabular-nums text-[#0A0A0A] dark:text-[#F5F5F5]">

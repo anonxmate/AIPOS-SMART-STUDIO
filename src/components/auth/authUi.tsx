@@ -40,7 +40,7 @@ export function AuthLayout({ icon: Icon, title, intro, children, footer, wide }:
           <div className="mt-8 h-[3px] w-16 bg-[var(--studio-accent)]" aria-hidden="true" />
         </div>
         <p className="max-w-xs text-[13px] leading-relaxed text-[var(--studio-ink-muted)]">
-          DEMO prototype. External providers are not connected and nothing is published.
+          Prototype. Video and voice tools are not connected, and nothing is published.
         </p>
       </aside>
 

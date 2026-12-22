@@ -1,5 +1,5 @@
-import { Router, type RequestHandler } from 'express';
-import { aiposStore } from '../store.ts';
+import { Router, type RequestHandler, type Response } from 'express';
+import { aiposStore, isSampleDataOn } from '../store.ts';
 import { projectRecords, scopeSnapshot, scopedSnapshot } from '../access/scopeSnapshot.ts';
 import { currentPrincipal } from '../access/requestContext.ts';
 import { roleHas } from '../access/roles.ts';
@@ -42,7 +42,7 @@ export const apiRouter = Router();
 export const healthHandler: RequestHandler = (_req, res) => {
   res.json({
     ok: true,
-    mode: 'DEMO_PROTOTYPE',
+    mode: isSampleDataOn() ? 'DEMO_PROTOTYPE' : 'REAL_WORK',
     geminiServerConfigured: isGeminiConfigured(),
     timestamp: new Date().toISOString(),
   });
@@ -72,6 +72,11 @@ apiRouter.get('/workspace', (_req, res) => {
 });
 
 apiRouter.post('/workspace/reset', (_req, res) => {
+  // Reset puts back the starting content; on real work that would erase it.
+  if (!isSampleDataOn()) {
+    res.status(403).json({ error: 'Reset only works on a sample workspace. Your work was not changed.' });
+    return;
+  }
   aiposStore.resetDemoState();
   res.json(scopedSnapshot());
 });
@@ -792,6 +797,28 @@ apiRouter.post('/notifications/:id/read', (req, res) => {
   const id = String(req.params.id || '').trim();
   aiposStore.markNotificationRead(id);
   res.json({ ok: true, workspace: scopedSnapshot() });
+});
+
+/** Answers with the new view, or with the rule that refused the change. */
+function sendShotResult(res: Response, result: object) {
+  if ('error' in result) res.status(400).json(result);
+  else res.json({ ...result, workspace: scopedSnapshot() });
+}
+
+apiRouter.post('/production/scripts/:id/shots', (req, res) => {
+  sendShotResult(res, aiposStore.prepareShots(req.params.id));
+});
+
+apiRouter.post('/production/shots/:id/plan', (req, res) => {
+  sendShotResult(res, aiposStore.updateShotPlan(req.params.id, req.body));
+});
+
+apiRouter.post('/production/shots/:id/takes', (req, res) => {
+  sendShotResult(res, aiposStore.addShotTake(req.params.id, req.body));
+});
+
+apiRouter.post('/production/shots/:id/takes/:takeId/review', (req, res) => {
+  sendShotResult(res, aiposStore.reviewShotTake(req.params.id, req.params.takeId, req.body));
 });
 
 apiRouter.post('/production/trailers/:id/toggle-moment', (req, res) => {

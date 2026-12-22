@@ -1,5 +1,22 @@
 import type { ConfiguredAiProviderStatus, WorkspaceSnapshot } from '../src/types/aipos.ts';
 
+/** Lists that describe the tools and roles, not sample work. A real workspace keeps them. */
+const NOT_SAMPLE_WORK = new Set(['providers', 'roles', 'aiProviders']);
+
+/** Names of the lists that hold sample work. */
+export function sampleLists(seed: WorkspaceSnapshot): string[] {
+  return Object.entries(seed)
+    .filter(([name, value]) => Array.isArray(value) && !NOT_SAMPLE_WORK.has(name))
+    .map(([name]) => name);
+}
+
+/** The same workspace with every piece of sample work and every sample figure taken out. */
+export function withoutSampleWork(seed: WorkspaceSnapshot): WorkspaceSnapshot {
+  const empty = Object.fromEntries(sampleLists(seed).map((name) => [name, []]));
+  const zeros = Object.fromEntries(Object.keys(seed.resourceTelemetry).map((name) => [name, 0]));
+  return { ...seed, ...empty, resourceTelemetry: zeros as unknown as WorkspaceSnapshot['resourceTelemetry'] };
+}
+
 export function createInitialSeedData(
   geminiServerConfigured: boolean,
   aiProviders: ConfiguredAiProviderStatus[] = []
@@ -1327,6 +1344,7 @@ export function createInitialSeedData(
         status: 'staged_for_review',
       },
     ],
+    shots: [],
     trailerCuts: [
       {
         id: 'trl-01',

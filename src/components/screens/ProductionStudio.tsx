@@ -184,7 +184,7 @@ export function ProductionStudio({
   const titles: Record<typeof screen, { title: string; subtitle: string }> = {
     'production-home': {
       title: 'Full Media Production Studio',
-      subtitle: 'Realistic, cinematic content made entirely with AI. Scripting works today. Video and voice tools are not connected yet.',
+      subtitle: 'Realistic, cinematic content made entirely with AI. Scripting works today. Video is made by hand in Google Flow for now, and voice tools are not connected yet.',
     },
     'production-movies': {
       title: 'Movies Studio',

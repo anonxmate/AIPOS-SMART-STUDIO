@@ -9,6 +9,8 @@ coverage/
 
 # Local PGlite database and dev auth secret
 .data/
+# Copies of it made before risky changes
+.data-*/
 
 # Vercel build and project link
 .vercel/
