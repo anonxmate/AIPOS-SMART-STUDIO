@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildVercelOutput } from '../../scripts/build-vercel.ts';
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
@@ -65,7 +65,8 @@ it('says it could not start, without the reason, when settings are missing or wr
 
 /** The built function against a real PostgreSQL: CI only. */
 describe.skipIf(!process.env.TEST_DATABASE_URL)('the built function', () => {
-  beforeAll(() => useSettings({ ...SETTINGS, DATABASE_URL: process.env.TEST_DATABASE_URL! }));
+  // Settings are reset after every test (unstubEnvs), so each test sets them again.
+  beforeEach(() => useSettings({ ...SETTINGS, DATABASE_URL: process.env.TEST_DATABASE_URL! }));
 
   it('starts after an earlier failed start and answers', async () => {
     expect((await request(server).get('/api/health')).status).toBe(200);
