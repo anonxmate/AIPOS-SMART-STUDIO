@@ -24,6 +24,7 @@ export type PlanScreenId =
 export type ScreenId =
   | PlanScreenId
   | 'video-generation'
+  | 'guide'
   | 'command-centre'
   | 'production-home'
   | 'production-script-engine'

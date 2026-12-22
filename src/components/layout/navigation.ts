@@ -68,6 +68,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Command',
     items: [
       { id: 'command-centre', label: 'Studio Command Centre', icon: Gauge },
+      { id: 'guide', label: 'How to use AIPOS', icon: BookOpen },
       { id: 'studio-divisions', label: 'All 31 Divisions', icon: LayoutGrid },
       plan('asset-marketplace', Store),
       { id: 'team-tasks', label: 'AI Departments & Agents', icon: Cpu },

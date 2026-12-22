@@ -13,6 +13,7 @@ import { ScriptProductionEngine, SCRIPT_ENGINE_LISTS } from './components/screen
 import { TrailerAndCampaignStudio, TRAILER_CAMPAIGN_LISTS } from './components/screens/TrailerAndCampaignStudio';
 import { PlanPageScreen } from './components/screens/PlanPageScreen';
 import type { ShotPlan } from './components/screens/ShotEditor';
+import { GuideScreen } from './components/screens/GuideScreen';
 import { VideoGenerationScreen, VIDEO_GENERATION_LISTS } from './components/screens/VideoGenerationScreen';
 import { StudioScreens, STUDIO_SCREEN_LISTS } from './components/screens/StudioScreens';
 import { ToastNotice } from './components/ui/Primitives';
@@ -838,6 +839,8 @@ export default function App() {
             onReview={handleReviewTake}
           />
         )}
+
+        {activeScreen === 'guide' && <GuideScreen onNavigate={setActiveScreen} />}
 
         {isPlanScreen(activeScreen) && <PlanPageScreen screen={activeScreen} onNavigate={setActiveScreen} />}
 

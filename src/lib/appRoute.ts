@@ -61,6 +61,7 @@ const SCREEN_IDS = [
   'ideation',
   'storyboard',
   'video-generation',
+  'guide',
   'sound-library',
   'subtitle-studio',
   'ad-insertion',
