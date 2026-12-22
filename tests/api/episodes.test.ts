@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AssetRecord, EpisodeRecord, ShotRecord } from '../../src/types/aipos.ts';
+import type { AssetRecord, EpisodeRecord, RightsRecord, ShotRecord } from '../../src/types/aipos.ts';
 import { createMember, createTestApp, setUpOwner, type TestContext } from '../helpers/testApp.ts';
 
 type Agent = Awaited<ReturnType<typeof setUpOwner>>;
@@ -92,6 +92,26 @@ describe('episode cuts', () => {
     expect(added.body.episode.cuts[0].shotTakeIds).toEqual(shots.map((s) => s.takes[0].id));
     expect(approved.status).toBe(200);
     expect(approved.body.episode.cuts[0].status).toBe('approved');
+  });
+
+  it('opens one rights review for an approved export, which only a person clears', async () => {
+    await approveEveryShot();
+    const added = await addCut();
+    const episode = added.body.episode as EpisodeRecord;
+    const before = (await list<RightsRecord>('rightsRecords')).length;
+
+    await reviewCut(episode, 0, 'approved');
+    await reviewCut(episode, 0, 'candidate');
+    await reviewCut(episode, 0, 'approved');
+    const opened = (await list<RightsRecord>('rightsRecords')).filter((r) => r.assetId === episode.cuts[0].assetId);
+
+    expect((await list<RightsRecord>('rightsRecords')).length).toBe(before + 1);
+    expect(opened).toHaveLength(1);
+    expect(opened[0]).toMatchObject({ riskState: 'Amber', humanReviewRequired: true, publicationHeld: false });
+    expect(opened[0].reviewedAt).toBeUndefined();
+
+    const cleared = await owner.post(`/api/rights/${opened[0].id}/decision`).send({ riskState: 'Green', publicationHeld: false });
+    expect(cleared.body.rightsRecord).toMatchObject({ riskState: 'Green', reviewerName: 'Test Owner' });
   });
 
   it('keeps the takes of an approved cut approved', async () => {

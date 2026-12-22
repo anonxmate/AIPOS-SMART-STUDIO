@@ -17,6 +17,7 @@ import type {
   ScriptPackage,
   ShotRecord,
   EpisodeRecord,
+  RightsRecord,
   EditTool,
   VoiceTool,
   VideoTool,
@@ -1817,9 +1818,43 @@ class AiposStore {
     if (!episode) return { error: 'Episode not found.' };
     const action = { approved: 'EPISODE_CUT_APPROVED', rejected: 'EPISODE_CUT_REJECTED', candidate: 'EPISODE_CUT_REVIEW_WITHDRAWN' }[review.decision];
     const number = episode.cuts.find((c) => c.id === cutId)?.number;
-    return this.changeEpisode(episode.scriptPackageId, action, `Reviewed cut ${number}: ${review.decision}`, (e) =>
+    const result = this.changeEpisode(episode.scriptPackageId, action, `Reviewed cut ${number}: ${review.decision}`, (e) =>
       withCutReview(e, cutId, this.state.shots, { ...review, reviewedBy: actorName() })
     );
+    if (!('error' in result) && review.decision === 'approved') this.openExportRightsReview(result.episode, cutId);
+    return result;
+  }
+
+  /** An approved export needs a person's rights review before release. Opened once per file, never removed. */
+  private openExportRightsReview(episode: EpisodeRecord, cutId: string) {
+    const cut = episode.cuts.find((c) => c.id === cutId);
+    if (!cut || this.state.rightsRecords.some((r) => r.assetId === cut.assetId)) return;
+    const project = this.state.projects.find((p) => p.id === episode.projectId);
+    const pkg = this.state.scriptPackages.find((s) => s.id === episode.scriptPackageId);
+    const file = this.state.assets.find((a) => a.id === cut.assetId)?.name ?? cut.assetId;
+    const takes = this.state.shots.flatMap((s) => s.takes).filter((t) => cut.shotTakeIds.includes(t.id));
+    const madeWith = [
+      `video: ${[...new Set(takes.map((t) => t.tool))].join(', ') || 'none'}`,
+      `voice: ${[...new Set(episode.voiceTracks.map((v) => v.tool))].join(', ') || 'none'}`,
+      `edited in ${cut.tool}`,
+    ].join('; ');
+    const record: RightsRecord = {
+      id: `rgt-${crypto.randomUUID()}`,
+      projectId: episode.projectId,
+      projectTitle: project?.title ?? episode.projectId,
+      assetOrClaim: `Episode export: ${pkg?.title ?? 'episode'}, cut ${cut.number} (${file})`,
+      sourceOwnership: `Made with AI tools and uploaded by ${cut.addedBy} (${madeWith}). Each tool's terms decide who may use the output.`,
+      licenceEvidence: 'Not reviewed yet.',
+      permittedUse: 'Not decided yet.',
+      territoryAndTerm: 'Not decided yet.',
+      riskState: 'Amber',
+      humanReviewRequired: true,
+      publicationHeld: false,
+      notes: 'Opened when the cut was approved. Check each tool’s terms, the script’s facts and any real names, places or music before release.',
+      assetId: cut.assetId,
+    };
+    this.state.rightsRecords = [...this.state.rightsRecords, record];
+    this.auditShot(episode.projectId, 'RIGHTS_REVIEW_OPENED', `Opened a rights review for "${record.assetOrClaim}".`);
   }
 
   /** The file itself never changes; only what is known about where it came from. */

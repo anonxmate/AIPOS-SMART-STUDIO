@@ -6,7 +6,7 @@ import { ShotEditor, type ShotEditorProps } from './ShotEditor';
 import { EpisodePanel, type EpisodeActions } from './EpisodePanel';
 
 /** Workspace lists this screen reads. */
-export const VIDEO_GENERATION_LISTS = ['assets', 'scriptPackages', 'shots', 'episodes'] as const;
+export const VIDEO_GENERATION_LISTS = ['assets', 'scriptPackages', 'shots', 'episodes', 'rightsRecords'] as const;
 
 type ShotActions = Pick<ShotEditorProps, 'onSavePlan' | 'onAddTake' | 'onReview'>;
 
@@ -169,6 +169,8 @@ export function VideoGenerationScreen({ workspace, onPrepareShots, onNavigate, o
               shots={shots}
               episode={workspace.episodes.find((e) => e.scriptPackageId === script.id)}
               assets={workspace.assets}
+              rightsRecords={workspace.rightsRecords}
+              onNavigate={onNavigate}
               onAddVoice={onAddVoice}
               onAddCut={onAddCut}
               onReviewCut={onReviewCut}

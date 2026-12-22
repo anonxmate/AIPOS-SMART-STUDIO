@@ -391,6 +391,8 @@ export interface RightsRecord {
   notes: string;
   reviewerName?: string;
   reviewedAt?: string;
+  /** The file this review is about, for a record opened by AIPOS (an approved episode export). */
+  assetId?: string;
 }
 
 export interface CostLedgerEntry {

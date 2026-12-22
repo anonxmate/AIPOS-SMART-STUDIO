@@ -10,10 +10,12 @@ import {
   type EpisodeRecord,
   type ScriptPackage,
   type ShotRecord,
+  type RightsRecord,
+  type ScreenId,
   type ShotTake,
   type VoiceTool,
 } from '../../types/aipos';
-import { SectionCard } from '../ui/Primitives';
+import { SectionCard, StatusText } from '../ui/Primitives';
 import { TakeRow } from './ShotTakes';
 
 const filesOf = (type: AssetRecord['type']) =>
@@ -44,7 +46,17 @@ type Props = EpisodeActions & {
   shots: ShotRecord[];
   episode: EpisodeRecord | undefined;
   assets: AssetRecord[];
+  rightsRecords: RightsRecord[];
+  onNavigate: (screen: ScreenId) => void;
 };
+
+/** Where the export stands: a person's rights decision, not the picture approval, clears it for release. */
+function rightsStatus(record: RightsRecord | undefined) {
+  if (!record) return { tone: 'slate', label: 'Rights review not opened' } as const;
+  if (record.riskState === 'Red' || record.publicationHeld) return { tone: 'red', label: 'Held: not cleared for release' } as const;
+  if (record.riskState === 'Green' && record.reviewedAt) return { tone: 'green', label: `Cleared for release by ${record.reviewerName}` } as const;
+  return { tone: 'amber', label: 'Waiting for a rights review' } as const;
+}
 
 /** The order to edit in: each shot's approved video and its line. Made in the browser, from what is on screen. */
 function editList(script: ScriptPackage, shots: ShotRecord[], voices: AssetRecord[], assets: AssetRecord[]): string {
@@ -88,13 +100,14 @@ function UploadButton({ label, accept, onFile }: { label: string; accept: string
 }
 
 /** Voice, assembly and the finished cut. The tools are outside AIPOS; what comes back is recorded and reviewed here. */
-export function EpisodePanel({ script, shots, episode, assets, onAddVoice, onAddCut, onReviewCut }: Props) {
+export function EpisodePanel({ script, shots, episode, assets, rightsRecords, onNavigate, onAddVoice, onAddCut, onReviewCut }: Props) {
   const [voiceTool, setVoiceTool] = useState<VoiceTool>(VOICE_TOOLS[0]);
   const [editTool, setEditTool] = useState<EditTool>(EDIT_TOOLS[0]);
 
   const voices = (episode?.voiceTracks ?? []).flatMap((v) => assets.filter((a) => a.id === v.assetId));
   const waiting = shots.filter((s) => !s.takes.some((t) => t.status === 'approved')).map((s) => s.number);
   const approvedCut = episode?.cuts.find((c) => c.status === 'approved');
+  const rights = rightsStatus(rightsRecords.find((r) => approvedCut && r.assetId === approvedCut.assetId));
   const fileName = `${script.title.replace(/[^\p{L}\p{N}]+/gu, '-')}-edit-list.txt`;
 
   return (
@@ -102,7 +115,7 @@ export function EpisodePanel({ script, shots, episode, assets, onAddVoice, onAdd
       title="Finish the episode"
       meta={
         approvedCut
-          ? `Cut ${approvedCut.number} is approved: this is the episode's export. Its rights are still reviewed before release, and nothing is published.`
+          ? `Cut ${approvedCut.number} is approved: this is the episode's export. Nothing is published.`
           : 'Voice and editing tools are not connected. Make the voice track and the edit yourself, then add them here.'
       }
     >
@@ -195,6 +208,16 @@ export function EpisodePanel({ script, shots, episode, assets, onAddVoice, onAdd
                 />
               ))}
             </ol>
+          )}
+          {approvedCut && (
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <StatusText tone={rights.tone} label={rights.label} />
+              {rights.tone !== 'green' && (
+                <button type="button" className="text-[13px] font-medium text-blue-700 hover:underline dark:text-blue-400" onClick={() => onNavigate('quality-rights')}>
+                  Review rights in Quality & Rights
+                </button>
+              )}
+            </div>
           )}
           {approvedCut && (
             <a className={`mt-3 ${SECONDARY}`} href={aiposApi.projectFileUrl(script.projectId, approvedCut.assetId)} download>

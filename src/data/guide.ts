@@ -112,6 +112,7 @@ export const GUIDE: Partial<Record<ScreenId, GuideEntry>> = {
       'Under Finish the episode, press Add voice track with the narration you recorded or generated.',
       'Press Download edit list, edit the approved takes and voice in your editor, then press Add cut.',
       'Watch the cut and approve it. The approved cut is the episode export; press Download the approved export.',
+      'Press Review rights in Quality & Rights and record the rights decision. Only a Green decision clears the export for release.',
     ],
     status: 'Partially Implemented',
     limits: 'AIPOS does not connect to Google Flow, voice tools or editors, and spends no credits. Approving accepts the picture, not its rights, and nothing is published.',
