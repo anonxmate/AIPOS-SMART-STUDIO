@@ -25,7 +25,7 @@ test('an Editor takes their own script to an approved export', async ({ page }) 
   await expect(page.getByText(/approved/i).first()).toBeVisible();
 
   await page.goto('/video-generation');
-  await page.getByLabel('Script', { exact: true }).selectOption({ label: 'The Loudest Sound Ever Recorded (approved)' });
+  await page.getByLabel('Script', { exact: true }).selectOption({ label: 'The Explosion Heard 3,000 Miles Away (approved)' });
 
   await page.getByLabel('Episode format').selectOption('9:16');
   await page.getByRole('button', { name: /^Prepare \d+ shots?$/ }).click();
@@ -56,11 +56,11 @@ test('an Editor takes their own script to an approved export', async ({ page }) 
     return { name: download.suggestedFilename(), content: Buffer.concat(chunks).toString() };
   };
   const zip = await save(`Download approved takes (${count})`);
-  expect(zip.name).toBe('The-Loudest-Sound-Ever-Recorded-takes.zip');
-  expect(zip.content).toContain('001-The-island-hears-it.mp4');
+  expect(zip.name).toBe('The-Explosion-Heard-3-000-Miles-Away-takes.zip');
+  expect(zip.content).toContain('001-Guns-in-the-night.mp4');
   expect(zip.content).toContain('bytes of flow 10.mp4');
-  expect((await save('Download narration')).content).toMatch(/^August 1883\./);
-  expect((await save('Download edit list')).content).toContain('Video: 010-Still-growing.mp4');
+  expect((await save('Download narration')).content).toMatch(/^A police chief hears/);
+  expect((await save('Download edit list')).content).toContain('Video: 010-Still-active.mp4');
   expect((await save('Download draft captions')).name).toMatch(/-captions-draft\.srt$/);
 
   await page.getByLabel('Add cut').setInputFiles(video('episode.mp4'));

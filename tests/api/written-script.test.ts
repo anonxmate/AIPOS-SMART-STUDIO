@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readScriptText } from '../../server/production/scriptText.ts';
+import { speechSeconds } from '../../src/lib/episodeFiles.ts';
 import { createMember, createTestApp, setUpOwner, type TestContext } from '../helpers/testApp.ts';
 
 const PROJECT = 'proj-doc-01';
@@ -11,10 +12,11 @@ describe('reading a written script', () => {
     const script = readScriptText(KRAKATOA);
     if ('error' in script) throw new Error(script.error);
 
-    expect(script.title).toBe('The Loudest Sound Ever Recorded');
+    expect(script.title).toBe('The Explosion Heard 3,000 Miles Away');
     expect(script.output.scenes).toHaveLength(10);
     expect(script.output.scenes.every((s) => s.dialogueOrNarration && s.videoGenerationPrompt && s.continuityOrFactNote)).toBe(true);
-    expect(script.output.researchDossier.researchInsights).toHaveLength(4);
+    expect(script.output.scenes.every((s) => speechSeconds(s.dialogueOrNarration) <= 8)).toBe(true); // each line fits its shot
+    expect(script.output.researchDossier.researchInsights).toHaveLength(6);
   });
 
   it('joins wrapped lines, and names a speaker who is not the narrator', () => {
