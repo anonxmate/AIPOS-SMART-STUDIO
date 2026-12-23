@@ -141,6 +141,7 @@ policyRouter.post('/providers/:id/toggle', guard({ permission: 'provider:manage'
 // Notifications are workspace-wide and only shown to all-project roles (scopeSnapshot.ts).
 policyRouter.post('/notifications/:id/read', guard({ permission: 'project:all' }));
 
+policyRouter.post('/production/scripts/:id/text', guard(write(record('scriptPackage'))));
 policyRouter.post('/production/scripts/:id/shots', guard(write(record('scriptPackage'))));
 policyRouter.post('/production/shots/:id/plan', guard(write(record('shot'))));
 policyRouter.post('/production/shots/:id/takes', guard(write(record('shot'))));

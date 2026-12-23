@@ -809,6 +809,10 @@ apiRouter.post('/production/scripts/written', (req, res) => {
   sendShotResult(res, aiposStore.addWrittenScript(req.body.projectId, req.body.text));
 });
 
+apiRouter.post('/production/scripts/:id/text', (req, res) => {
+  sendShotResult(res, aiposStore.correctWrittenScript(req.params.id, req.body.text));
+});
+
 apiRouter.post('/production/scripts/:id/shots', (req, res) => {
   sendShotResult(res, aiposStore.prepareShots(req.params.id, req.body.aspectRatio));
 });

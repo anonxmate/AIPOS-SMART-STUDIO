@@ -20,7 +20,7 @@ Prompt: A colossal volcanic explosion tears apart a large tropical volcano, seen
 Fact: The Royal Society report says two-thirds of the island disappeared, so say most, not all. No clock time is given, because sources differ. Add any camera shake in the edit.
 
 Scene: The needle jumps
-Say: Barometers across the world felt the shock wave pass. Then it came back. Some recorded it seven times.
+Say: Barometers across the world felt the shock wave pass. Some recorded it seven times.
 Show: Close-up of an old recording barometer. The pen jumps.
 Prompt: Extreme close-up of an 1880s brass recording barometer in lamplight. The thin pen draws a steady line on a turning paper drum, then jumps sharply. Shallow focus, still camera. Modern digital cinema image, clean picture filling the frame to every edge, tall vertical composition, subject in the centre third, muted slate and ash palette, photorealistic, no text.
 Fact: The Royal Society report says seven passages at many stations: four of the wave coming from Krakatoa and three of it returning from the far side of the Earth. That is not seven trips around the world.
@@ -38,25 +38,25 @@ Prompt: A quiet ash-covered shore after a disaster, 1883. A single empty wooden 
 Fact: The Royal Society report gives 36,380 deaths, and the official count is 36,417. NOAA attributes more than 34,000 to the tsunamis. No music sting here.
 
 Scene: His own harbour
-Say: That same afternoon, on the police chief's island, the sea seemed to boil. Boats were torn from their moorings.
+Say: That same afternoon, on the police chief's island, the sea seemed to boil. Boats broke from their moorings.
 Show: A small harbour, water churning, moored boats dragged sideways.
 Prompt: A small island harbour in the afternoon, 1883. The water suddenly churns and swirls. Wooden boats swing hard on their ropes, and one rope snaps tight and breaks. High angle looking down, no people. Modern digital cinema image, clean picture filling the frame to every edge, tall vertical composition, subject in the centre third, muted slate and ash palette, photorealistic, no text.
 Fact: Wallis's account, Royal Society report, pages 128 and 129. He gave a rise of 5 feet 11 inches, but the report doubts that figure, so do not use it.
 
 Scene: Red skies
-Say: Three months later, fire engines were called out in Connecticut. It was only the sky, glowing with volcanic haze.
+Say: Three months later, fire engines were called out in Connecticut. It was only the sky, glowing red.
 Show: A New Haven street after sunset, a horse-drawn fire engine halted under a red sky.
 Prompt: A brick street in New Haven, Connecticut, 1883, just after sunset. A horse-drawn steam fire engine stands halted, its crew seen from behind, looking up. A deep red glow fills the tall sky above the rooftops. No flames, no smoke. Slow tilt up. Modern digital cinema image, clean picture filling the frame to every edge, tall vertical composition, subject in the centre third, muted slate and ash palette, photorealistic, no text.
 Fact: New Haven, 27 November 1883: bright after-glow, fire engines called out (Royal Society report, page 302).
 
 Scene: The child
-Say: In 1927, a new volcano began to rise from the same water. Anak Krakatau. Child of Krakatoa.
+Say: In 1927, a new volcano rose here. Anak Krakatau, child of Krakatoa.
 Show: Steam and black rock breaking the surface of the sea.
 Prompt: The late 1920s. Black volcanic rock breaks the surface of a calm tropical sea, steam and dark jets of ash rising straight up from it. Waves hiss on fresh rock. Slow aerial descent. Modern digital cinema image, clean picture filling the frame to every edge, tall vertical composition, subject in the centre third, muted slate and ash palette, photorealistic, no text.
 Fact: It first broke the surface in late December 1927, washed away more than once, and has been permanent since 1930. Voice: AH-nahk krah-kah-TOW, with tow as in town.
 
 Scene: Still active
-Say: In 2018, part of it collapsed. The wave killed more than four hundred people. It is still active.
+Say: In 2018 it partly collapsed, and the wave killed over four hundred people. It is still active.
 Show: The volcano today, at night, with the lights of a coast in front of it.
 Prompt: Present day, night. A dark volcanic island glows faintly red at its crater across a calm strait. In the foreground, the small warm lights of a quiet coastal village. Stars above. Slow pull back. Modern digital cinema image, clean picture filling the frame to every edge, tall vertical composition, subject in the centre third, muted slate and ash palette, photorealistic, no text.
 Fact: 22 December 2018. Counts run from 426 (the later official figure) to 437. Check that it is still active on the day of release: https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas

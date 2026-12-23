@@ -90,7 +90,7 @@ export const GUIDE: Partial<Record<ScreenId, GuideEntry>> = {
       'Choose the kind of production and your project.',
       'Describe the idea, or press Give Me 4 Story Ideas.',
       'Pick the length and press Cook Full Script, Hooks, Viral Test & Costing!',
-      'Already have a script? Paste it under Use your own script, near the bottom of the page. It is kept word for word.',
+      'Already have a script? Paste it under Use your own script, near the bottom of the page. It is kept word for word. To change it later, paste the corrected text there and choose the script to correct.',
       'Read the viral check, then press Approve Suggestions & Auto Fine-Tune Script, or Approve As-Is & Skip to Costing.',
       'Check the cost, then hand the script to the director.',
     ],

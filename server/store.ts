@@ -1132,6 +1132,46 @@ class AiposStore {
     return scriptPackage ? { scriptPackage } : { error: 'Project not found.' };
   }
 
+  /** Makes a new version of a written script from its corrected text. Scenes keep their ids, so shots and takes stay with them. */
+  public correctWrittenScript(scriptId: string, text: string): { scriptPackage: ScriptPackage } | Refusal {
+    const current = this.state.scriptPackages.find((s) => s.id === scriptId);
+    const project = this.state.projects.find((p) => p.id === current?.projectId);
+    if (!current || !project) return { error: 'Script not found.' };
+    if (current.providerId !== 'custom') return { error: 'Only a script written outside AIPOS can be corrected this way.' };
+    const script = readScriptText(text);
+    if ('error' in script) return script;
+    const { scenes, ...output } = script.output;
+    const sameScenes =
+      scenes.length === current.scenes.length && scenes.every((s, i) => s.sceneHeading === current.scenes[i].sceneHeading);
+    if (!sameScenes) return { error: 'Keep the same scenes, with the same names, in the same order. Otherwise add it as a new script.' };
+
+    const [, major, minor] = current.version.match(/v(\d+)\.(\d+)/) ?? ['', '1', '0'];
+    const draft: ScriptPackage = {
+      ...current,
+      ...output,
+      title: script.title,
+      targetLength: `About ${script.durationSeconds} seconds`,
+      durationSeconds: script.durationSeconds,
+      version: `v${major}.${Number(minor) + 1}`,
+      scenes: scenes.map((s, i) => ({ ...current.scenes[i], ...s })),
+    };
+    const updated = { ...draft, viralCheck: evaluateScriptViralPotential(draft), costEstimate: buildCostEstimateForScript(draft, project) };
+    this.state.scriptPackages = this.state.scriptPackages.map((s) => (s.id === scriptId ? updated : s));
+    // The earlier version's lines stay in the project's transcript.
+    const lines = updated.scenes.map((s) => ({
+      id: `scr-${crypto.randomUUID()}`,
+      projectId: project.id,
+      timecodeOrScene: `${s.sceneHeading} [${updated.version}]`,
+      speakerOrCharacter: s.speakerOrCharacter,
+      text: s.dialogueOrNarration,
+      contextTag: s.contextTag,
+      sourceVerified: false,
+    }));
+    this.state.scripts = [...lines, ...this.state.scripts];
+    this.auditShot(project.id, 'SCRIPT_CORRECTED', `Corrected "${updated.title}": ${current.version} is now ${updated.version} and needs approval.`);
+    return { scriptPackage: updated };
+  }
+
   public evaluateScriptPackage(scriptId: string): ScriptPackage | null {
     const idx = this.state.scriptPackages.findIndex((s) => s.id === scriptId);
     if (idx === -1) return null;

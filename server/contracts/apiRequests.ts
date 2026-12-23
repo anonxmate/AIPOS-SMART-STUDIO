@@ -84,6 +84,7 @@ export const scriptGenerateBody = z.object({
 });
 
 export const writtenScriptBody = z.object({ projectId: id, text: text(100_000) });
+export const scriptTextBody = writtenScriptBody.pick({ text: true });
 
 export const fineTuneBody = z.object({
   acceptedSuggestionIds: idList.nullish(),

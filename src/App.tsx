@@ -643,8 +643,10 @@ export default function App() {
     }
   };
 
-  const handleAddWrittenScript = (projectId: string, text: string) =>
-    runShotChange(() => aiposApi.addWrittenScript(projectId, text), 'Script added. Read it, then approve it.');
+  const handleAddWrittenScript = (projectId: string, text: string, scriptId?: string) =>
+    scriptId
+      ? runShotChange(() => aiposApi.correctWrittenScript(scriptId, text), 'Script corrected. Approve it, then update its shots in Video Generation.')
+      : runShotChange(() => aiposApi.addWrittenScript(projectId, text), 'Script added. Read it, then approve it.');
 
   const handlePrepareShots = async (scriptId: string, aspectRatio: ShotRecord['aspectRatio']) => {
     await runShotChange(() => aiposApi.prepareShots(scriptId, aspectRatio), 'Shots match the script. Open one to check its prompt.');

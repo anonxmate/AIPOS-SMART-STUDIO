@@ -407,7 +407,7 @@ export function ScriptProductionEngine({
   onEstimateCost: (scriptId: string) => Promise<void>;
   onToggleCostSaving: (scriptId: string, savingId: string) => Promise<void>;
   onDirectorTakeover: (scriptId: string) => Promise<void>;
-  onAddWrittenScript: (projectId: string, text: string) => Promise<boolean>;
+  onAddWrittenScript: (projectId: string, text: string, scriptId?: string) => Promise<boolean>;
   onAppendScene: (payload: {
     projectId: string;
     sceneHeading: string;
@@ -580,10 +580,10 @@ export function ScriptProductionEngine({
     }
   };
 
-  const handleAddWritten = async (targetId: string, text: string) => {
-    const added = await onAddWrittenScript(targetId, text);
+  const handleAddWritten = async (targetId: string, text: string, scriptId?: string) => {
+    const added = await onAddWrittenScript(targetId, text, scriptId);
     if (added) {
-      setSelectedPackageId(''); // the newest script comes first
+      setSelectedPackageId(scriptId ?? ''); // the newest script comes first
       setOutputTab('script');
     }
     return added;
@@ -1974,7 +1974,7 @@ export function ScriptProductionEngine({
         </SectionCard>
       </div>
 
-      <OwnScriptCard projects={prodProjects} onAdd={handleAddWritten} />
+      <OwnScriptCard projects={prodProjects} scripts={workspace.scriptPackages} onAdd={handleAddWritten} />
 
       {/* Quick scene composer */}
       <SectionCard
