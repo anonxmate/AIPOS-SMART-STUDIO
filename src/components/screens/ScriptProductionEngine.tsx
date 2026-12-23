@@ -40,6 +40,7 @@ import type {
   WorkspaceSnapshot,
 } from '../../types/aipos';
 import { AnimatedProgressBar, PageHeader, STUDIO_EASE, SectionCard, StatusText } from '../ui/Primitives';
+import { OwnScriptCard } from './OwnScriptCard';
 import { TiltCard3D } from '../ui/TiltCard3D';
 
 type OutputRoomTab = 'script' | 'viral' | 'costing' | 'director';
@@ -368,6 +369,7 @@ export function ScriptProductionEngine({
   onEstimateCost,
   onToggleCostSaving,
   onDirectorTakeover,
+  onAddWrittenScript,
   onAppendScene,
 }: {
   /** Only the lists named in SCRIPT_ENGINE_LISTS plus geminiServerConfigured. */
@@ -405,6 +407,7 @@ export function ScriptProductionEngine({
   onEstimateCost: (scriptId: string) => Promise<void>;
   onToggleCostSaving: (scriptId: string, savingId: string) => Promise<void>;
   onDirectorTakeover: (scriptId: string) => Promise<void>;
+  onAddWrittenScript: (projectId: string, text: string) => Promise<boolean>;
   onAppendScene: (payload: {
     projectId: string;
     sceneHeading: string;
@@ -575,6 +578,15 @@ export function ScriptProductionEngine({
     } finally {
       setGenerating(false);
     }
+  };
+
+  const handleAddWritten = async (targetId: string, text: string) => {
+    const added = await onAddWrittenScript(targetId, text);
+    if (added) {
+      setSelectedPackageId(''); // the newest script comes first
+      setOutputTab('script');
+    }
+    return added;
   };
 
   const handleRunViralTest = async () => {
@@ -1961,6 +1973,8 @@ export function ScriptProductionEngine({
           )}
         </SectionCard>
       </div>
+
+      <OwnScriptCard projects={prodProjects} onAdd={handleAddWritten} />
 
       {/* Quick scene composer */}
       <SectionCard

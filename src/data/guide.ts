@@ -12,7 +12,7 @@ export interface GuideEntry {
 /** The order to follow for a first real episode. Each step names the menu item to open. */
 export const FIRST_EPISODE: { screen: ScreenId; text: string }[] = [
   { screen: 'command-centre', text: 'Press New Project at the top of any page. Choose Production, pick the kind of video (for a faceless channel, Faceless), give it a title and a budget cap.' },
-  { screen: 'production-script-engine', text: 'Open the Script Production Engine, choose the same kind and your project, describe the idea, choose the length and press Cook Full Script. Then run the viral check and approve the script.' },
+  { screen: 'production-script-engine', text: 'Open the Script Production Engine, choose the same kind and your project, describe the idea, choose the length and press Cook Full Script. If you already have a script, paste it under Use your own script instead. Then read it and approve it.' },
   { screen: 'video-generation', text: 'Open Video Generation, pick the approved script, choose wide or tall, and press Prepare shots. For each shot, copy the prompt, make the video in Google Flow, then add it and approve or reject it.' },
   { screen: 'video-generation', text: 'Still in Video Generation, under Finish the episode: copy the narration to record it, add the voice track, download the approved takes and the edit list, edit the episode in your editor, then add the finished cut and approve it. The approved cut is the export.' },
   { screen: 'quality-rights', text: 'Record the rights review for what you used. Nothing is cleared for release until a person has reviewed it.' },
@@ -90,6 +90,7 @@ export const GUIDE: Partial<Record<ScreenId, GuideEntry>> = {
       'Choose the kind of production and your project.',
       'Describe the idea, or press Give Me 4 Story Ideas.',
       'Pick the length and press Cook Full Script, Hooks, Viral Test & Costing!',
+      'Already have a script? Paste it under Use your own script, near the bottom of the page. It is kept word for word.',
       'Read the viral check, then press Approve Suggestions & Auto Fine-Tune Script, or Approve As-Is & Skip to Costing.',
       'Check the cost, then hand the script to the director.',
     ],

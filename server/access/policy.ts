@@ -117,6 +117,7 @@ policyRouter.get('/projects/:id/assets/:assetId/file', guard({ project: param })
 
 policyRouter.post('/production/scripts/suggest', guard(write()));
 policyRouter.post('/production/scripts/generate', guard(write(body)));
+policyRouter.post('/production/scripts/written', guard(write(body)));
 policyRouter.post('/production/scripts/scene', guard(write(body)));
 policyRouter.post(
   '/production/scripts/:id/:action(evaluate|fine-tune|estimate-cost|toggle-saving|director-takeover)',

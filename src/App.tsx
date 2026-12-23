@@ -643,6 +643,9 @@ export default function App() {
     }
   };
 
+  const handleAddWrittenScript = (projectId: string, text: string) =>
+    runShotChange(() => aiposApi.addWrittenScript(projectId, text), 'Script added. Read it, then approve it.');
+
   const handlePrepareShots = async (scriptId: string, aspectRatio: ShotRecord['aspectRatio']) => {
     await runShotChange(() => aiposApi.prepareShots(scriptId, aspectRatio), 'Shots match the script. Open one to check its prompt.');
   };
@@ -790,6 +793,7 @@ export default function App() {
             onEstimateCost={handleEstimateCost}
             onToggleCostSaving={handleToggleCostSaving}
             onDirectorTakeover={handleDirectorTakeover}
+            onAddWrittenScript={handleAddWrittenScript}
             onAppendScene={handleAppendScene}
           />
         )}

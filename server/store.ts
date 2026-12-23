@@ -56,6 +56,7 @@ import {
   type Refusal,
   type TakeReview,
 } from './production/shots.ts';
+import { readScriptText } from './production/scriptText.ts';
 import { newEpisode, takeHeldByApprovedCut, withCutReview, withNewCut, withVoiceTrack, withVoiceTrackUse } from './production/episodes.ts';
 
 /** Kinds of stored record that belong to a project, for access checks. */
@@ -1090,7 +1091,7 @@ class AiposStore {
         speakerOrCharacter: sc.speakerOrCharacter,
         text: sc.dialogueOrNarration,
         contextTag: sc.contextTag,
-        sourceVerified: input.vertical !== 'documentary' && input.vertical !== 'real-estate',
+        sourceVerified: input.vertical !== 'documentary' && input.vertical !== 'real-estate' && input.providerId !== 'custom',
       });
     });
 
@@ -1104,6 +1105,31 @@ class AiposStore {
     );
 
     return draftPkg;
+  }
+
+  /** Adds a script a person wrote outside AIPOS, word for word. It still needs approval like any other. */
+  public addWrittenScript(projectId: string, text: string): { scriptPackage: ScriptPackage } | Refusal {
+    const project = this.state.projects.find((p) => p.id === projectId);
+    if (!project || project.vertical === 'universal-clipping') return { error: 'Choose a production project for this script.' };
+    const script = readScriptText(text);
+    if ('error' in script) return script;
+    const scriptPackage = this.generateScriptPackage({
+      projectId,
+      vertical: project.vertical,
+      title: script.title,
+      genreOrStyle: project.genreOrCategory,
+      format: project.format,
+      tone: 'As written',
+      targetLength: `About ${script.durationSeconds} seconds`,
+      lengthCategory: script.durationSeconds <= 180 ? 'short' : script.durationSeconds <= 1200 ? 'medium' : 'long',
+      durationSeconds: script.durationSeconds,
+      flavoursApplied: [],
+      leadAgentTeam: actorName(),
+      output: script.output,
+      providerId: 'custom',
+      providerLabel: 'Written outside AIPOS',
+    });
+    return scriptPackage ? { scriptPackage } : { error: 'Project not found.' };
   }
 
   public evaluateScriptPackage(scriptId: string): ScriptPackage | null {

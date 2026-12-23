@@ -40,6 +40,7 @@ Baseline: tag `prototype-baseline-v0` (commit `93a9e46`). Evidence: `docs/audit/
 | Platform | Media pipeline (proxies, thumbnails, rendering) | Planned | — |
 | Platform | Cost ledger (reserve/settle/release) | Partially Implemented (Demo) | Reserve only, formula estimates. Budgets stay as given ($0 by default); Owner approval, refusal and undo of extra budget are tested (`tests/api/budget-and-gates.test.ts`) |
 | Scripting | AI script package generation (Gemini/Anthropic/OpenAI/custom) | Tested (Gemini path, mocked) | `tests/scripting/golden-fixtures.test.ts`; Anthropic/OpenAI paths untested |
+| Scripting | Paste your own script | Tested | A script written elsewhere, in labelled plain text, becomes a script package word for word. It needs approval like any other, and its facts are listed as unchecked. `tests/api/written-script.test.ts` |
 | Scripting | Demo story engine (offline) | Tested | Golden fixtures for all five verticals |
 | Scripting | Viral readiness check | Implemented (Demo) — heuristic | ADR 0005 |
 | Scripting | Fine-tune | Implemented (Demo) — string edits, overwrites | ADR 0005 |

@@ -2,6 +2,7 @@ import { useState, type ChangeEvent } from 'react';
 import { Captions, Copy, Download, FileText, Film, Upload } from 'lucide-react';
 import { aiposApi } from '../../lib/api';
 import { captionsDraft, editList, narrationText, takeFiles } from '../../lib/episodeFiles';
+import { zipFiles } from '../../lib/zip';
 import { UPLOAD_TYPES } from '../../lib/uploadTypes';
 import {
   EDIT_TOOLS,
@@ -152,15 +153,20 @@ export function EpisodePanel({ script, shots, episode, assets, rightsRecords, on
     }
   };
 
-  /** One at a time, so only one video is held in memory. */
   const saveTakes = async () => {
     try {
-      for (const [index, { name, asset }] of files.entries()) {
-        setSaving(`Downloading ${index + 1} of ${files.length}…`);
-        const res = await fetch(aiposApi.projectFileUrl(asset.projectId, asset.id));
-        if (!res.ok) throw new Error(`${name} could not be downloaded (${res.status}).`);
-        save(name, await res.blob());
-      }
+      const zip = await zipFiles(
+        files.map(({ name, asset }, index) => ({
+          name,
+          read: async () => {
+            setSaving(`Collecting ${index + 1} of ${files.length}…`);
+            const res = await fetch(aiposApi.projectFileUrl(asset.projectId, asset.id));
+            if (!res.ok) throw new Error(`${name} could not be downloaded (${res.status}).`);
+            return res.blob();
+          },
+        }))
+      );
+      save(`${baseName}-takes.zip`, zip);
       setSaving(`Downloaded ${files.length} ${files.length === 1 ? 'video' : 'videos'}.`);
     } catch (err) {
       setSaving(err instanceof Error ? err.message : 'The download failed. Try again.');
@@ -229,7 +235,7 @@ export function EpisodePanel({ script, shots, episode, assets, rightsRecords, on
         <div>
           <h3 className={STEP}>2. Put it together</h3>
           <p className={`mt-1 ${HINT}`}>
-            Download the approved takes, numbered in order, and the edit list, which gives each shot’s video and line. Edit them with the
+            Download the approved takes in one zip, numbered in order, and the edit list, which gives each shot’s video and line. Edit them with the
             voice track in your editor. The captions are a draft: their timing is worked out from the shot lengths, so line them up with the voice.
           </p>
           {mixedFormats && (

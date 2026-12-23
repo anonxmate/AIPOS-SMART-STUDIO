@@ -805,6 +805,10 @@ function sendShotResult(res: Response, result: object) {
   else res.json({ ...result, workspace: scopedSnapshot() });
 }
 
+apiRouter.post('/production/scripts/written', (req, res) => {
+  sendShotResult(res, aiposStore.addWrittenScript(req.body.projectId, req.body.text));
+});
+
 apiRouter.post('/production/scripts/:id/shots', (req, res) => {
   sendShotResult(res, aiposStore.prepareShots(req.params.id, req.body.aspectRatio));
 });

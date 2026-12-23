@@ -339,6 +339,11 @@ export const aiposApi = {
         body: JSON.stringify({ momentId }),
       }
     ),
+  addWrittenScript: (projectId: string, text: string) =>
+    request<{ scriptPackage: unknown } & WriteReply>('/api/production/scripts/written', {
+      method: 'POST',
+      body: JSON.stringify({ projectId, text }),
+    }),
   prepareShots: (scriptId: string, aspectRatio?: ShotRecord['aspectRatio']) =>
     request<{ added: number; updated: number } & WriteReply>(`/api/production/scripts/${encodeURIComponent(scriptId)}/shots`, {
       method: 'POST',

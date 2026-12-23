@@ -83,6 +83,8 @@ export const scriptGenerateBody = z.object({
   mode: aiMode.nullish(),
 });
 
+export const writtenScriptBody = z.object({ projectId: id, text: text(100_000) });
+
 export const fineTuneBody = z.object({
   acceptedSuggestionIds: idList.nullish(),
   customNote: optionalText(2000),

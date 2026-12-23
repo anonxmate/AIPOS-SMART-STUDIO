@@ -74,6 +74,7 @@ v.post('/approvals/:id/decision', validate(body.approvalDecisionBody));
 v.post('/providers/:id/toggle', validate(body.enabledBody));
 v.post('/notifications/:id/read', validate(body.emptyBody));
 
+v.post('/production/scripts/written', validate(body.writtenScriptBody));
 v.post('/production/scripts/:id/shots', validate(body.prepareShotsBody));
 v.post('/production/shots/:id/plan', validate(body.shotPlanBody));
 v.post('/production/shots/:id/takes', validate(body.shotTakeBody));

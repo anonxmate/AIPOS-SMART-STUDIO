@@ -1,0 +1,68 @@
+Title: The Loudest Sound Ever Recorded
+Logline: In 1883 a volcano exploded so violently that people heard it almost 3,000 miles away.
+
+Scene: The island hears it
+Say: August 1883. On a quiet island in the Indian Ocean, a police chief hears what sounds like heavy guns.
+Show: Empty tropical shoreline at dawn, a small colonial-era lookout hut, birds lifting off all at once.
+Prompt: Cinematic wide shot of a quiet Indian Ocean island shoreline at dawn, 1880s, a small wooden lookout hut above the beach, seabirds suddenly taking flight, calm sea, slow push-in, soft natural light, photorealistic, no people, no text.
+Fact: James Wallis, chief of police on Rodrigues, logged reports like distant heavy guns (Royal Society report, 1888). Paraphrased, not quoted.
+
+Scene: No ships
+Say: But there is no battle. The sound has crossed almost three thousand miles of open sea.
+Show: Slow aerial over endless empty ocean, faint smudge on the horizon.
+Prompt: Slow high aerial shot over a vast empty ocean, early morning haze, no ships, a faint dark smudge on the far horizon, long gentle swell, photorealistic, cinematic, no text.
+Fact: The distance is given as 2,968 or 3,080 miles in the Royal Society report and 4,653 km by Guinness. Say "almost three thousand miles".
+
+Scene: The volcano wakes
+Say: It came from Krakatoa, a volcano between Java and Sumatra. It had been erupting, on and off, since May.
+Show: Volcanic island in a narrow strait, ash column rising, small sailing ships far off for scale.
+Prompt: Wide cinematic shot of a steep volcanic island in a tropical sea strait, 1883, a tall grey ash column rising, two tiny distant sailing ships for scale, heavy sky, slow drift forward, photorealistic, no text.
+Fact: Check: activity began in May 1883.
+
+Scene: The explosion
+Say: On the twenty-seventh of August, it tore itself apart.
+Show: The largest explosion, a visible pressure wave spreading over the sea.
+Prompt: Massive volcanic explosion on a tropical island seen from far out at sea, colossal ash cloud bursting upward, a visible pressure wave racing across the water toward the camera, dark sky lit from within, handheld shake as it arrives, photorealistic, no text.
+Fact: The climax was on 27 August 1883. Sources differ on the exact minute, so no time is given.
+
+Scene: Around the world
+Say: The blast sent a wave of pressure through the air. Instruments tracked it circling the Earth more than three times.
+Show: Earth from space with a faint ring of cloud spreading out from Indonesia.
+Prompt: Realistic view of Earth from orbit centred on Indonesia, a thin faint ring of disturbed cloud expanding outward across the globe, slow rotation, deep black space, photorealistic, no text, no labels.
+Fact: Sources range from "more than three" to seven passes. Say "more than three". Label this shot as an illustration.
+
+Scene: The sea
+Say: Then the sea rose. Giant waves struck the coasts of Java and Sumatra.
+Show: A dark wall of water approaching an empty palm coast. No people and no harm shown.
+Prompt: Dark towering tsunami wave approaching an empty tropical coast lined with palm trees, ash falling like snow, dim midday light, low wide angle, slow motion, photorealistic, no people, no text.
+Fact: NOAA attributes more than 34,000 of the deaths to the tsunamis.
+
+Scene: The loss
+Say: At least thirty-six thousand people died. Most were killed by the waves, not the fire.
+Show: Still, ash-covered shoreline with one empty wooden boat. Respectful and quiet.
+Prompt: Quiet ash-covered tropical shoreline after a disaster, a single empty wooden fishing boat resting on grey sand, still water, muted light, very slow dolly, respectful mood, photorealistic, no people, no bodies, no text.
+Fact: NOAA gives about 36,000 deaths; another count is 36,417.
+
+Scene: Red skies
+Say: Ash and gas spread around the world. For months, sunsets burned so red that some people thought a city was on fire.
+Show: 1880s American river town under a blazing red sunset.
+Prompt: 1880s American river town at dusk under an intense blood-red and orange sunset, rooftops and church spire in silhouette, smoke-like glowing sky, slow pan, photorealistic, cinematic, no text.
+Fact: Fire crews in Poughkeepsie, New York, were reported to have been sent out to a sunset. Keep it as "some people thought".
+
+Scene: The child
+Say: Most of Krakatoa was gone. But decades later, a new volcano rose from the same water.
+Show: Small black volcanic cone steaming in the sea.
+Prompt: Small black volcanic cone emerging from a calm tropical sea, steam rising from its crater, waves breaking on fresh dark rock, golden morning light, slow aerial orbit, photorealistic, no text.
+Fact: Activity began in 1927 and the island appeared by 1928. Sources differ, so say "decades later".
+
+Scene: Still growing
+Say: Its name is Anak Krakatau. Child of Krakatoa. And it is still active.
+Show: The young volcano at night, a faint red glow, stars above.
+Prompt: Young volcanic island at night in a calm sea, faint red glow at the crater, thin plume of steam, bright stars and reflections on the water, slow pull back, photorealistic, cinematic, no text.
+Fact: Check its current activity on the day of release.
+
+Sources:
+- NOAA NCEI, On This Day: Historic Krakatau Eruption of 1883: https://www.ncei.noaa.gov/news/day-historic-krakatau-eruption-1883
+- Wikipedia, 1883 eruption of Krakatoa: https://en.wikipedia.org/wiki/1883_eruption_of_Krakatoa
+- Guinness World Records, farthest distance an eruption was heard: https://www.guinnessworldrecords.com/world-records/74129-farthest-distance-from-which-a-volcanic-eruption-has-been-heard
+- Nautilus, The Sound So Loud That It Circled the Earth Four Times: https://nautil.us/the-sound-so-loud-that-it-circled-the-earth-four-times-235101/

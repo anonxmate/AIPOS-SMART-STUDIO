@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { expectSignedIn, MEMBER, signIn } from './helpers';
 
@@ -7,19 +8,31 @@ import { expectSignedIn, MEMBER, signIn } from './helpers';
  */
 const video = (name: string) => ({ name, mimeType: 'video/mp4', buffer: Buffer.from(`bytes of ${name}`) });
 
-test('an Editor takes an approved script to an approved export', async ({ page }) => {
+test('an Editor takes their own script to an approved export', async ({ page }) => {
   test.setTimeout(120_000);
   // The file before this one ends by using up the sign-in limit.
   await new Promise((r) => setTimeout(r, 10_500));
   await signIn(page, MEMBER.email, MEMBER.password);
   await expectSignedIn(page);
+
+  await page.goto('/production-script-engine');
+  await page.getByLabel('Script text').fill(readFileSync('docs/episodes/krakatoa-1883.txt', 'utf8'));
+  await page.getByRole('button', { name: 'Add this script' }).click();
+  await expect(page.getByText('Script added. Read it, then approve it.')).toBeVisible();
+  await expect(page.getByLabel('Script text')).toHaveValue('');
+  await page.getByRole('button', { name: /Viral/ }).last().click();
+  await page.getByRole('button', { name: /Approve As-Is/ }).click();
+  await expect(page.getByText(/approved/i).first()).toBeVisible();
+
   await page.goto('/video-generation');
+  await page.getByLabel('Script', { exact: true }).selectOption({ label: 'The Loudest Sound Ever Recorded (approved)' });
 
   await page.getByLabel('Episode format').selectOption('9:16');
   await page.getByRole('button', { name: /^Prepare \d+ shots?$/ }).click();
   const rows = page.getByRole('button', { name: /No video yet|Approved/ });
   await expect(rows.first()).toBeVisible();
   const count = await rows.count();
+  expect(count).toBe(10);
 
   for (let i = 0; i < count; i += 1) {
     await rows.nth(i).click();
@@ -36,16 +49,19 @@ test('an Editor takes an approved script to an approved export', async ({ page }
   await page.getByRole('button', { name: 'Use again' }).click();
   await expect(page.getByRole('button', { name: 'Set aside' })).toBeVisible();
 
-  const names: string[] = [];
-  page.on('download', (d) => names.push(d.suggestedFilename()));
-  await page.getByRole('button', { name: `Download approved takes (${count})` }).click();
-  await expect(page.getByText(/^Downloaded \d+ videos?\.$/)).toBeVisible();
-  await page.getByRole('button', { name: 'Download narration' }).click();
-  await page.getByRole('button', { name: 'Download edit list' }).click();
-  await page.getByRole('button', { name: 'Download draft captions' }).click();
-  await expect.poll(() => names.length).toBe(count + 3);
-  expect(names[0]).toMatch(/^001-.+\.mp4$/);
-  expect(names.at(-1)).toMatch(/-captions-draft\.srt$/);
+  const save = async (button: string) => {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: button }).click()]);
+    const chunks: Buffer[] = [];
+    for await (const chunk of await download.createReadStream()) chunks.push(chunk as Buffer);
+    return { name: download.suggestedFilename(), content: Buffer.concat(chunks).toString() };
+  };
+  const zip = await save(`Download approved takes (${count})`);
+  expect(zip.name).toBe('The-Loudest-Sound-Ever-Recorded-takes.zip');
+  expect(zip.content).toContain('001-The-island-hears-it.mp4');
+  expect(zip.content).toContain('bytes of flow 10.mp4');
+  expect((await save('Download narration')).content).toMatch(/^August 1883\./);
+  expect((await save('Download edit list')).content).toContain('Video: 010-Still-growing.mp4');
+  expect((await save('Download draft captions')).name).toMatch(/-captions-draft\.srt$/);
 
   await page.getByLabel('Add cut').setInputFiles(video('episode.mp4'));
   await page.getByRole('button', { name: 'Approve', exact: true }).click();
