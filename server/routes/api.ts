@@ -805,8 +805,16 @@ function sendShotResult(res: Response, result: object) {
   else res.json({ ...result, workspace: scopedSnapshot() });
 }
 
+apiRouter.post('/production/scripts/written', (req, res) => {
+  sendShotResult(res, aiposStore.addWrittenScript(req.body.projectId, req.body.text));
+});
+
+apiRouter.post('/production/scripts/:id/text', (req, res) => {
+  sendShotResult(res, aiposStore.correctWrittenScript(req.params.id, req.body.text));
+});
+
 apiRouter.post('/production/scripts/:id/shots', (req, res) => {
-  sendShotResult(res, aiposStore.prepareShots(req.params.id));
+  sendShotResult(res, aiposStore.prepareShots(req.params.id, req.body.aspectRatio));
 });
 
 apiRouter.post('/production/shots/:id/plan', (req, res) => {
@@ -819,6 +827,22 @@ apiRouter.post('/production/shots/:id/takes', (req, res) => {
 
 apiRouter.post('/production/shots/:id/takes/:takeId/review', (req, res) => {
   sendShotResult(res, aiposStore.reviewShotTake(req.params.id, req.params.takeId, req.body));
+});
+
+apiRouter.post('/production/scripts/:id/episode/voice', (req, res) => {
+  sendShotResult(res, aiposStore.addVoiceTrack(req.params.id, req.body));
+});
+
+apiRouter.post('/production/episodes/:id/voice/:trackId/use', (req, res) => {
+  sendShotResult(res, aiposStore.setVoiceTrackUse(req.params.id, req.params.trackId, req.body.inUse));
+});
+
+apiRouter.post('/production/scripts/:id/episode/cuts', (req, res) => {
+  sendShotResult(res, aiposStore.addEpisodeCut(req.params.id, req.body));
+});
+
+apiRouter.post('/production/episodes/:id/cuts/:cutId/review', (req, res) => {
+  sendShotResult(res, aiposStore.reviewEpisodeCut(req.params.id, req.params.cutId, req.body));
 });
 
 apiRouter.post('/production/trailers/:id/toggle-moment', (req, res) => {

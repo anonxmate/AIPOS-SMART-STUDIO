@@ -32,6 +32,7 @@ export const PERSISTED_COLLECTIONS = [
   'scripts',
   'scriptPackages',
   'shots',
+  'episodes',
   'trailerCuts',
   'campaignItems',
   'facelessChannels',

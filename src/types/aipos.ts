@@ -391,6 +391,8 @@ export interface RightsRecord {
   notes: string;
   reviewerName?: string;
   reviewedAt?: string;
+  /** The file this review is about, for a record opened by AIPOS (an approved episode export). */
+  assetId?: string;
 }
 
 export interface CostLedgerEntry {
@@ -635,6 +637,54 @@ export interface ShotRecord {
   updatedAt: string;
 }
 
+/** Where a voice track was made. AIPOS is not connected to any of these tools. */
+export const VOICE_TOOLS = ['ElevenLabs', 'Fish Audio', 'Own recording', 'Other voice tool'] as const;
+
+export type VoiceTool = (typeof VOICE_TOOLS)[number];
+
+/** Where the finished cut was edited. AIPOS is not connected to any of these tools. */
+export const EDIT_TOOLS = ['CapCut', 'DaVinci Resolve', 'Adobe Premiere Pro', 'Other editor'] as const;
+
+export type EditTool = (typeof EDIT_TOOLS)[number];
+
+export interface EpisodeVoiceTrack {
+  id: string;
+  assetId: string;
+  tool: VoiceTool;
+  addedBy: string;
+  addedAt: string;
+  /** Kept, but not used in new cuts. */
+  setAside?: boolean;
+}
+
+/** A finished, edited video of the whole episode. Only an approved cut counts as the export. */
+export interface EpisodeCut {
+  id: string;
+  number: number;
+  tool: EditTool;
+  assetId: string;
+  /** The approved take of every shot when the cut was added: what it was edited from. */
+  shotTakeIds: string[];
+  /** The voice tracks in use when the cut was added. Missing on cuts added before this was recorded. */
+  voiceTrackIds?: string[];
+  status: 'candidate' | 'approved' | 'rejected';
+  addedBy: string;
+  addedAt: string;
+  reviewNote?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+}
+
+/** One per approved script: its voice tracks and the edited cuts of the whole episode. */
+export interface EpisodeRecord {
+  id: string;
+  projectId: string;
+  scriptPackageId: string;
+  voiceTracks: EpisodeVoiceTrack[];
+  cuts: EpisodeCut[];
+  updatedAt: string;
+}
+
 export type TrailerType =
   | 'Mystery Teaser'
   | 'Official Main Trailer'
@@ -819,6 +869,7 @@ export interface ProjectRecords {
   scripts: WorkspaceSnapshot['scripts'];
   scriptPackages: WorkspaceSnapshot['scriptPackages'];
   shots: WorkspaceSnapshot['shots'];
+  episodes: WorkspaceSnapshot['episodes'];
   trailerCuts: WorkspaceSnapshot['trailerCuts'];
   campaignItems: WorkspaceSnapshot['campaignItems'];
   facelessTopics: WorkspaceSnapshot['facelessTopics'];
@@ -842,6 +893,7 @@ export interface WorkspaceSnapshot {
   scripts: ScriptOrTranscriptLine[];
   scriptPackages: ScriptPackage[];
   shots: ShotRecord[];
+  episodes: EpisodeRecord[];
   trailerCuts: TrailerCutPackage[];
   campaignItems: CampaignItem[];
   facelessChannels: FacelessChannelProfile[];

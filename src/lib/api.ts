@@ -18,6 +18,9 @@ import type {
   ProjectRecords,
   ProjectSummary,
   ShotRecord,
+  EpisodeRecord,
+  EditTool,
+  VoiceTool,
   ShotTake,
   VideoTool,
   WorkspaceSnapshot,
@@ -336,8 +339,21 @@ export const aiposApi = {
         body: JSON.stringify({ momentId }),
       }
     ),
-  prepareShots: (scriptId: string) =>
-    request<{ added: number } & WriteReply>(`/api/production/scripts/${encodeURIComponent(scriptId)}/shots`, { method: 'POST' }),
+  addWrittenScript: (projectId: string, text: string) =>
+    request<{ scriptPackage: unknown } & WriteReply>('/api/production/scripts/written', {
+      method: 'POST',
+      body: JSON.stringify({ projectId, text }),
+    }),
+  correctWrittenScript: (scriptId: string, text: string) =>
+    request<{ scriptPackage: unknown } & WriteReply>(`/api/production/scripts/${encodeURIComponent(scriptId)}/text`, {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    }),
+  prepareShots: (scriptId: string, aspectRatio?: ShotRecord['aspectRatio']) =>
+    request<{ added: number; updated: number } & WriteReply>(`/api/production/scripts/${encodeURIComponent(scriptId)}/shots`, {
+      method: 'POST',
+      body: JSON.stringify({ aspectRatio }),
+    }),
   saveShotPlan: (shotId: string, plan: Pick<ShotRecord, 'prompt' | 'durationSec' | 'aspectRatio'>) =>
     request<{ shot: ShotRecord } & WriteReply>(`/api/production/shots/${encodeURIComponent(shotId)}/plan`, {
       method: 'POST',
@@ -351,6 +367,26 @@ export const aiposApi = {
   reviewShotTake: (shotId: string, takeId: string, decision: ShotTake['status'], note?: string) =>
     request<{ shot: ShotRecord } & WriteReply>(
       `/api/production/shots/${encodeURIComponent(shotId)}/takes/${encodeURIComponent(takeId)}/review`,
+      { method: 'POST', body: JSON.stringify({ decision, note }) }
+    ),
+  addVoiceTrack: (scriptId: string, track: { assetId: string; tool: VoiceTool }) =>
+    request<{ episode: EpisodeRecord } & WriteReply>(`/api/production/scripts/${encodeURIComponent(scriptId)}/episode/voice`, {
+      method: 'POST',
+      body: JSON.stringify(track),
+    }),
+  setVoiceTrackUse: (episodeId: string, trackId: string, inUse: boolean) =>
+    request<{ episode: EpisodeRecord } & WriteReply>(
+      `/api/production/episodes/${encodeURIComponent(episodeId)}/voice/${encodeURIComponent(trackId)}/use`,
+      { method: 'POST', body: JSON.stringify({ inUse }) }
+    ),
+  addEpisodeCut: (scriptId: string, cut: { assetId: string; tool: EditTool }) =>
+    request<{ episode: EpisodeRecord } & WriteReply>(`/api/production/scripts/${encodeURIComponent(scriptId)}/episode/cuts`, {
+      method: 'POST',
+      body: JSON.stringify(cut),
+    }),
+  reviewEpisodeCut: (episodeId: string, cutId: string, decision: ShotTake['status'], note?: string) =>
+    request<{ episode: EpisodeRecord } & WriteReply>(
+      `/api/production/episodes/${encodeURIComponent(episodeId)}/cuts/${encodeURIComponent(cutId)}/review`,
       { method: 'POST', body: JSON.stringify({ decision, note }) }
     ),
   setTrailerSpoilerCeiling: (trailerId: string, ceiling: TrailerSpoilerCeiling) =>

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { UPLOAD_TYPES } from '../../src/lib/uploadTypes.ts';
-import { VIDEO_TOOLS } from '../../src/types/aipos.ts';
+import { EDIT_TOOLS, VIDEO_TOOLS, VOICE_TOOLS } from '../../src/types/aipos.ts';
 
 /**
  * Request-body contracts for every write route in server/routes/api.ts (M1: "Zod validation on
@@ -83,6 +83,9 @@ export const scriptGenerateBody = z.object({
   mode: aiMode.nullish(),
 });
 
+export const writtenScriptBody = z.object({ projectId: id, text: text(100_000) });
+export const scriptTextBody = writtenScriptBody.pick({ text: true });
+
 export const fineTuneBody = z.object({
   acceptedSuggestionIds: idList.nullish(),
   customNote: optionalText(2000),
@@ -158,6 +161,8 @@ export const rightsDecisionBody = z.object({
 
 export const approvalDecisionBody = z.object({ decision: z.enum(['approved', 'rejected', 'pending']) });
 
+export const prepareShotsBody = z.object({ aspectRatio: z.enum(['16:9', '9:16']).optional() });
+
 export const shotPlanBody = z.object({
   prompt: z.string().trim().min(10, 'Write at least 10 characters.').max(5000),
   durationSec: z.number().int().min(1).max(60),
@@ -174,6 +179,12 @@ export const takeReviewBody = z.object({
   decision: z.enum(['candidate', 'approved', 'rejected']),
   note: optionalText(1000),
 });
+
+export const voiceTrackBody = z.object({ assetId: id, tool: z.enum(VOICE_TOOLS) });
+
+export const voiceTrackUseBody = z.object({ inUse: z.boolean() });
+
+export const episodeCutBody = z.object({ assetId: id, tool: z.enum(EDIT_TOOLS) });
 
 export const trailerMomentBody = z.object({ momentId: id });
 

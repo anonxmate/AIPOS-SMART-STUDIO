@@ -35,6 +35,7 @@ const LIST_SCOPE: Record<ListName, 'project' | 'projectId' | 'workspace'> = {
   scripts: 'project',
   scriptPackages: 'project',
   shots: 'project',
+  episodes: 'project',
   trailerCuts: 'project',
   campaignItems: 'project',
   facelessTopics: 'project',

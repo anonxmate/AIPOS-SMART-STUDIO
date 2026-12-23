@@ -3,15 +3,17 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { ScreenId, ScriptPackage, ShotRecord, WorkspaceSnapshot } from '../../types/aipos';
 import { PageHeader, SectionCard, StatusText } from '../ui/Primitives';
 import { ShotEditor, type ShotEditorProps } from './ShotEditor';
+import { EpisodePanel, type EpisodeActions } from './EpisodePanel';
 
 /** Workspace lists this screen reads. */
-export const VIDEO_GENERATION_LISTS = ['assets', 'scriptPackages', 'shots'] as const;
+export const VIDEO_GENERATION_LISTS = ['assets', 'scriptPackages', 'shots', 'episodes', 'rightsRecords'] as const;
 
 type ShotActions = Pick<ShotEditorProps, 'onSavePlan' | 'onAddTake' | 'onReview'>;
 
-type Props = ShotActions & {
+type Props = ShotActions &
+  EpisodeActions & {
   workspace: Pick<WorkspaceSnapshot, (typeof VIDEO_GENERATION_LISTS)[number]>;
-  onPrepareShots: (scriptId: string) => Promise<void>;
+  onPrepareShots: (scriptId: string, aspectRatio: ShotRecord['aspectRatio']) => Promise<void>;
   onNavigate: (screen: ScreenId) => void;
 };
 
@@ -64,19 +66,21 @@ function ShotList({ shots, assets, ...actions }: ShotListProps) {
 }
 
 /** Scenes of an approved script become shots; each shot collects takes until one is approved. */
-export function VideoGenerationScreen({ workspace, onPrepareShots, onNavigate, ...actions }: Props) {
+export function VideoGenerationScreen({ workspace, onPrepareShots, onNavigate, onAddVoice, onUseVoice, onAddCut, onReviewCut, ...actions }: Props) {
   const scripts = workspace.scriptPackages;
   const [chosenScriptId, setChosenScriptId] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
+  const [format, setFormat] = useState<ShotRecord['aspectRatio']>('16:9');
 
   const script = scripts.find((s) => s.id === chosenScriptId) ?? scripts.find(isApproved) ?? scripts[0];
   const shots = workspace.shots.filter((s) => s.scriptPackageId === script?.id).sort((a, b) => a.number - b.number);
   const missing = script ? script.scenes.filter((scene) => !shots.some((s) => s.sceneId === scene.id)).length : 0;
+  const outdated = shots.some((s) => s.scriptVersion !== script?.version);
   const approvedCount = shots.filter((s) => s.takes.some((t) => t.status === 'approved')).length;
 
   const prepare = async (scriptId: string) => {
     setPreparing(true);
-    await onPrepareShots(scriptId);
+    await onPrepareShots(scriptId, shots[0]?.aspectRatio ?? format);
     setPreparing(false);
   };
 
@@ -130,15 +134,28 @@ export function VideoGenerationScreen({ workspace, onPrepareShots, onNavigate, .
                 : undefined
             }
             action={
-              isApproved(script) && missing > 0 ? (
-                <button
-                  type="button"
-                  disabled={preparing}
-                  onClick={() => prepare(script.id)}
-                  className="min-h-10 rounded-md bg-blue-700 px-4 text-[13px] font-medium text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-50 dark:bg-blue-600"
-                >
-                  {preparing ? 'Preparing…' : `Prepare ${missing} ${missing === 1 ? 'shot' : 'shots'}`}
-                </button>
+              isApproved(script) && (missing > 0 || outdated) ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  {shots.length === 0 && (
+                    <select
+                      aria-label="Episode format"
+                      value={format}
+                      onChange={(e) => setFormat(e.target.value === '9:16' ? '9:16' : '16:9')}
+                      className="h-10 rounded-md border border-[#D4D4D8] bg-white px-2 text-[13px] text-[#0A0A0A] dark:border-[#3A3A3A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5]"
+                    >
+                      <option value="16:9">Wide, 16:9</option>
+                      <option value="9:16">Tall, 9:16</option>
+                    </select>
+                  )}
+                  <button
+                    type="button"
+                    disabled={preparing}
+                    onClick={() => prepare(script.id)}
+                    className="min-h-10 rounded-md bg-blue-700 px-4 text-[13px] font-medium text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-50 dark:bg-blue-600"
+                  >
+                    {preparing ? 'Preparing…' : missing > 0 ? `Prepare ${missing} ${missing === 1 ? 'shot' : 'shots'}` : 'Update shots from the script'}
+                  </button>
+                </div>
               ) : undefined
             }
           >
@@ -152,13 +169,30 @@ export function VideoGenerationScreen({ workspace, onPrepareShots, onNavigate, .
                 Each scene becomes one shot, with a prompt that keeps its characters looking the same.
               </p>
             )}
-            {shots.some((s) => s.scriptVersion !== script.version) && (
+            {outdated && (
               <p className="mb-4 text-[13px] text-amber-700 dark:text-amber-400">
-                The script is now {script.version}, and some shots were prepared from an earlier version. Check their prompts.
+                The script is now {script.version}, and some shots were prepared from an earlier version. Updating brings in its new lines and
+                directions. Prompts and takes stay as they are, so check the prompts yourself.
               </p>
             )}
             <ShotList key={script.id} shots={shots} assets={workspace.assets} {...actions} />
           </SectionCard>
+
+          {isApproved(script) && shots.length > 0 && (
+            <EpisodePanel
+              key={`episode-${script.id}`}
+              script={script}
+              shots={shots}
+              episode={workspace.episodes.find((e) => e.scriptPackageId === script.id)}
+              assets={workspace.assets}
+              rightsRecords={workspace.rightsRecords}
+              onNavigate={onNavigate}
+              onAddVoice={onAddVoice}
+              onUseVoice={onUseVoice}
+              onAddCut={onAddCut}
+              onReviewCut={onReviewCut}
+            />
+          )}
         </>
       )}
     </div>

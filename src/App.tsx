@@ -41,6 +41,9 @@ import type {
   TrailerSpoilerCeiling,
   WorkspaceSnapshot,
   ShotRecord,
+  EditTool,
+  ScriptPackage,
+  VoiceTool,
   ShotTake,
   VideoTool,
 } from './types/aipos';
@@ -640,8 +643,13 @@ export default function App() {
     }
   };
 
-  const handlePrepareShots = async (scriptId: string) => {
-    await runShotChange(() => aiposApi.prepareShots(scriptId), 'Shots are ready. Open one to see its prompt.');
+  const handleAddWrittenScript = (projectId: string, text: string, scriptId?: string) =>
+    scriptId
+      ? runShotChange(() => aiposApi.correctWrittenScript(scriptId, text), 'Script corrected. Approve it, then update its shots in Video Generation.')
+      : runShotChange(() => aiposApi.addWrittenScript(projectId, text), 'Script added. Read it, then approve it.');
+
+  const handlePrepareShots = async (scriptId: string, aspectRatio: ShotRecord['aspectRatio']) => {
+    await runShotChange(() => aiposApi.prepareShots(scriptId, aspectRatio), 'Shots match the script. Open one to check its prompt.');
   };
 
   const handleSaveShotPlan = (shotId: string, plan: ShotPlan) =>
@@ -657,6 +665,32 @@ export default function App() {
   const handleReviewTake = async (shotId: string, takeId: string, decision: ShotTake['status'], note?: string) => {
     const done = { approved: 'Take approved.', rejected: 'Take rejected.', candidate: 'Take is back in review.' }[decision];
     await runShotChange(() => aiposApi.reviewShotTake(shotId, takeId, decision, note), done);
+  };
+
+  /** Uploads a file to the script's project, then records it on the episode. */
+  const addEpisodeFile = (script: ScriptPackage, file: File, record: (assetId: string) => Promise<WriteReply>, done: string) =>
+    runShotChange(async () => {
+      const uploaded = await aiposApi.uploadProjectFile(script.projectId, file);
+      applyChanges(uploaded);
+      return record(uploaded.asset.id);
+    }, done);
+
+  const handleAddVoice = (script: ScriptPackage, file: File, tool: VoiceTool) =>
+    addEpisodeFile(script, file, (assetId) => aiposApi.addVoiceTrack(script.id, { assetId, tool }), 'Voice track added.');
+
+  const handleUseVoice = async (episodeId: string, trackId: string, inUse: boolean) => {
+    await runShotChange(
+      () => aiposApi.setVoiceTrackUse(episodeId, trackId, inUse),
+      inUse ? 'Voice track is in use again.' : 'Voice track set aside. New cuts will not list it.'
+    );
+  };
+
+  const handleAddCut = (script: ScriptPackage, file: File, tool: EditTool) =>
+    addEpisodeFile(script, file, (assetId) => aiposApi.addEpisodeCut(script.id, { assetId, tool }), 'Cut added. Watch it, then approve or reject it.');
+
+  const handleReviewCut = async (episodeId: string, cutId: string, decision: ShotTake['status'], note?: string) => {
+    const done = { approved: 'Cut approved. It is the episode export.', rejected: 'Cut rejected.', candidate: 'Cut is back in review.' }[decision];
+    await runShotChange(() => aiposApi.reviewEpisodeCut(episodeId, cutId, decision, note), done);
   };
 
   if (loading) {
@@ -761,6 +795,7 @@ export default function App() {
             onEstimateCost={handleEstimateCost}
             onToggleCostSaving={handleToggleCostSaving}
             onDirectorTakeover={handleDirectorTakeover}
+            onAddWrittenScript={handleAddWrittenScript}
             onAppendScene={handleAppendScene}
           />
         )}
@@ -837,6 +872,10 @@ export default function App() {
             onSavePlan={handleSaveShotPlan}
             onAddTake={handleAddTake}
             onReview={handleReviewTake}
+            onAddVoice={handleAddVoice}
+            onUseVoice={handleUseVoice}
+            onAddCut={handleAddCut}
+            onReviewCut={handleReviewCut}
           />
         )}
 

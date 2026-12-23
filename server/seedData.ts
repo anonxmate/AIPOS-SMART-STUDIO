@@ -1345,6 +1345,7 @@ export function createInitialSeedData(
       },
     ],
     shots: [],
+    episodes: [],
     trailerCuts: [
       {
         id: 'trl-01',

@@ -74,10 +74,16 @@ v.post('/approvals/:id/decision', validate(body.approvalDecisionBody));
 v.post('/providers/:id/toggle', validate(body.enabledBody));
 v.post('/notifications/:id/read', validate(body.emptyBody));
 
-v.post('/production/scripts/:id/shots', validate(body.emptyBody));
+v.post('/production/scripts/written', validate(body.writtenScriptBody));
+v.post('/production/scripts/:id/text', validate(body.scriptTextBody));
+v.post('/production/scripts/:id/shots', validate(body.prepareShotsBody));
 v.post('/production/shots/:id/plan', validate(body.shotPlanBody));
 v.post('/production/shots/:id/takes', validate(body.shotTakeBody));
 v.post('/production/shots/:id/takes/:takeId/review', validate(body.takeReviewBody));
+v.post('/production/scripts/:id/episode/voice', validate(body.voiceTrackBody));
+v.post('/production/episodes/:id/voice/:trackId/use', validate(body.voiceTrackUseBody));
+v.post('/production/scripts/:id/episode/cuts', validate(body.episodeCutBody));
+v.post('/production/episodes/:id/cuts/:cutId/review', validate(body.takeReviewBody));
 
 v.post('/production/trailers/:id/toggle-moment', validate(body.trailerMomentBody));
 v.post('/production/trailers/:id/spoiler-ceiling', validate(body.spoilerCeilingBody));

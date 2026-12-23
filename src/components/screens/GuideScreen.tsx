@@ -49,7 +49,7 @@ export function GuideScreen({ onNavigate }: Props) {
       <SectionCard title="Your first episode, step by step">
         <ol className="max-w-3xl space-y-4">
           {FIRST_EPISODE.map((step, index) => (
-            <li key={step.screen} className="flex gap-4">
+            <li key={step.text} className="flex gap-4">
               <span className="folio w-7 shrink-0 text-xl text-slate-400 dark:text-slate-500">{index + 1}</span>
               <div>
                 <p className="text-[15px] leading-relaxed text-[#0A0A0A] dark:text-slate-200">{step.text}</p>

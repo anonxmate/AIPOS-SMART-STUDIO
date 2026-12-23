@@ -117,6 +117,7 @@ policyRouter.get('/projects/:id/assets/:assetId/file', guard({ project: param })
 
 policyRouter.post('/production/scripts/suggest', guard(write()));
 policyRouter.post('/production/scripts/generate', guard(write(body)));
+policyRouter.post('/production/scripts/written', guard(write(body)));
 policyRouter.post('/production/scripts/scene', guard(write(body)));
 policyRouter.post(
   '/production/scripts/:id/:action(evaluate|fine-tune|estimate-cost|toggle-saving|director-takeover)',
@@ -140,10 +141,15 @@ policyRouter.post('/providers/:id/toggle', guard({ permission: 'provider:manage'
 // Notifications are workspace-wide and only shown to all-project roles (scopeSnapshot.ts).
 policyRouter.post('/notifications/:id/read', guard({ permission: 'project:all' }));
 
+policyRouter.post('/production/scripts/:id/text', guard(write(record('scriptPackage'))));
 policyRouter.post('/production/scripts/:id/shots', guard(write(record('scriptPackage'))));
 policyRouter.post('/production/shots/:id/plan', guard(write(record('shot'))));
 policyRouter.post('/production/shots/:id/takes', guard(write(record('shot'))));
 policyRouter.post('/production/shots/:id/takes/:takeId/review', guard(write(record('shot'))));
+policyRouter.post('/production/scripts/:id/episode/voice', guard(write(record('scriptPackage'))));
+policyRouter.post('/production/episodes/:id/voice/:trackId/use', guard(write(record('episode'))));
+policyRouter.post('/production/scripts/:id/episode/cuts', guard(write(record('scriptPackage'))));
+policyRouter.post('/production/episodes/:id/cuts/:cutId/review', guard(write(record('episode'))));
 
 policyRouter.post('/production/trailers/:id/toggle-moment', guard(write(record('trailerCut'))));
 policyRouter.post('/production/trailers/:id/spoiler-ceiling', guard(write(record('trailerCut'))));

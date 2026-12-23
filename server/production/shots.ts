@@ -55,11 +55,28 @@ function firstPrompt(scene: ScriptSceneBlock, characters: readonly CharacterOrSp
   return looks.length === 0 ? prompt : `${prompt}\n\nKeep the same in every shot:\n${looks.join('\n')}`;
 }
 
+const sceneText = (scene: ScriptSceneBlock) => ({
+  sceneHeading: scene.sceneHeading,
+  direction: scene.visualOrDirectionCue,
+  dialogue: scene.dialogueOrNarration ? `${scene.speakerOrCharacter}: ${scene.dialogueOrNarration}` : '',
+});
+
+/** The script's shots that came from an earlier version, with its current lines. Prompts and takes stay: a person may have edited them. */
+export function shotsToUpdate(pkg: ScriptPackage, existing: readonly ShotRecord[]): ShotRecord[] {
+  return existing
+    .filter((s) => s.scriptPackageId === pkg.id && s.scriptVersion !== pkg.version)
+    .map((shot) => {
+      const scene = pkg.scenes.find((s) => s.id === shot.sceneId);
+      return { ...shot, ...(scene && sceneText(scene)), scriptVersion: pkg.version, updatedAt: new Date().toISOString() };
+    });
+}
+
 /** Shots for the scenes that have none yet, numbered after the script's existing ones. */
 export function shotsForScript(
   pkg: ScriptPackage,
   existing: readonly ShotRecord[],
-  characters: readonly CharacterOrSpeaker[]
+  characters: readonly CharacterOrSpeaker[],
+  aspectRatio: ShotRecord['aspectRatio']
 ): ShotRecord[] {
   const own = existing.filter((s) => s.scriptPackageId === pkg.id);
   const covered = new Set(own.map((s) => s.sceneId));
@@ -74,12 +91,10 @@ export function shotsForScript(
       scriptVersion: pkg.version,
       sceneId: scene.id,
       number: lastNumber + index + 1,
-      sceneHeading: scene.sceneHeading,
-      direction: scene.visualOrDirectionCue,
-      dialogue: scene.dialogueOrNarration ? `${scene.speakerOrCharacter}: ${scene.dialogueOrNarration}` : '',
+      ...sceneText(scene),
       prompt: firstPrompt(scene, characters.filter((c) => c.projectId === pkg.projectId)),
       durationSec: DEFAULT_SHOT_SECONDS,
-      aspectRatio: '16:9' as const,
+      aspectRatio,
       takes: [],
       updatedAt: now,
     }));

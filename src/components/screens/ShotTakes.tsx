@@ -4,7 +4,14 @@ import { aiposApi } from '../../lib/api';
 import type { AssetRecord, ShotRecord, ShotTake } from '../../types/aipos';
 import { StatusText } from '../ui/Primitives';
 
-const VIDEO_MIME: Readonly<Record<string, string>> = { WEBM: 'video/webm', MKV: 'video/x-matroska' };
+const MIME: Readonly<Record<string, string>> = {
+  WEBM: 'video/webm',
+  MKV: 'video/x-matroska',
+  MP3: 'audio/mpeg',
+  WAV: 'audio/wav',
+  M4A: 'audio/mp4',
+  FLAC: 'audio/flac',
+};
 
 const STATUS = {
   candidate: { tone: 'amber', label: 'Waiting for your review' },
@@ -12,11 +19,11 @@ const STATUS = {
   rejected: { tone: 'red', label: 'Rejected' },
 } as const;
 
-const SMALL_BUTTON =
+export const SMALL_BUTTON =
   'inline-flex min-h-9 items-center gap-1.5 rounded-md border border-[#D4D4D8] bg-white px-3 text-[13px] font-medium text-[#0A0A0A] hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50 dark:border-[#3A3A3A] dark:bg-[#1A1A1A] dark:text-[#F5F5F5] dark:hover:bg-[#222222]';
 
 /** Plays the stored file from a copy in the browser: the server only ever hands files out as downloads. */
-function TakePlayer({ asset }: { asset: AssetRecord }) {
+export function MediaPlayer({ asset }: { asset: AssetRecord }) {
   const [url, setUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -30,7 +37,7 @@ function TakePlayer({ asset }: { asset: AssetRecord }) {
       })
       .then((bytes) => {
         if (controller.signal.aborted) return;
-        objectUrl = URL.createObjectURL(new Blob([bytes], { type: VIDEO_MIME[asset.format] ?? 'video/mp4' }));
+        objectUrl = URL.createObjectURL(new Blob([bytes], { type: MIME[asset.format] ?? 'video/mp4' }));
         setUrl(objectUrl);
       })
       .catch(() => {
@@ -45,22 +52,33 @@ function TakePlayer({ asset }: { asset: AssetRecord }) {
   if (failed) {
     return (
       <p role="alert" className="mt-3 text-[13px] text-rose-700 dark:text-rose-400">
-        This video cannot be played here. Download it to watch it.
+        This file cannot be played here. Download it to play it.
       </p>
     );
   }
-  if (!url) return <p className="mt-3 text-[13px] text-[#52525B] dark:text-[#A1A1AA]">Loading the video…</p>;
+  if (!url) return <p className="mt-3 text-[13px] text-[#52525B] dark:text-[#A1A1AA]">Loading…</p>;
+  if (asset.type === 'audio') {
+    return <audio controls src={url} aria-label={asset.name} onError={() => setFailed(true)} className="mt-3 w-full max-w-xl" />;
+  }
   return <video controls src={url} onError={() => setFailed(true)} className="mt-3 max-h-[420px] w-full bg-black" />;
 }
 
+/** A take of a shot, or a cut of the whole episode: both are reviewed the same way. */
+type ReviewItem = Pick<ShotTake, 'id' | 'number' | 'status' | 'addedBy' | 'addedAt' | 'reviewNote' | 'creditsUsed'> & {
+  tool: string;
+  prompt?: string;
+};
+
 type TakeRowProps = {
-  shot: ShotRecord;
-  take: ShotTake;
+  noun?: 'Take' | 'Cut';
+  /** The shot's prompt now, to show when a take was made from an earlier one. */
+  currentPrompt?: string;
+  take: ReviewItem;
   asset: AssetRecord | undefined;
   onReview: (takeId: string, decision: ShotTake['status'], note?: string) => Promise<void>;
 };
 
-function TakeRow({ shot, take, asset, onReview }: TakeRowProps) {
+export function TakeRow({ noun = 'Take', currentPrompt, take, asset, onReview }: TakeRowProps) {
   const [watching, setWatching] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [note, setNote] = useState('');
@@ -78,7 +96,7 @@ function TakeRow({ shot, take, asset, onReview }: TakeRowProps) {
   return (
     <li className="border-t border-[#E4E4E7] py-4 dark:border-[#2A2A2A]">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <h4 className="text-[15px] font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">Take {take.number}</h4>
+        <h4 className="text-[15px] font-semibold text-[#0A0A0A] dark:text-[#F5F5F5]">{noun} {take.number}</h4>
         <StatusText tone={STATUS[take.status].tone} label={STATUS[take.status].label} />
       </div>
       <p className="mt-1 text-[13px] break-words text-[#52525B] dark:text-[#A1A1AA]">
@@ -87,7 +105,7 @@ function TakeRow({ shot, take, asset, onReview }: TakeRowProps) {
         {asset && `, ${asset.name} (${asset.durationOrSize})`}
       </p>
       {take.reviewNote && <p className="mt-1 text-[13px] text-[#0A0A0A] dark:text-slate-200">Note: {take.reviewNote}</p>}
-      {take.prompt !== shot.prompt && (
+      {take.prompt && currentPrompt !== undefined && take.prompt !== currentPrompt && (
         <details className="mt-1 text-[13px] text-[#52525B] dark:text-[#A1A1AA]">
           <summary className="cursor-pointer">Made from a different prompt</summary>
           <p className="mt-1 whitespace-pre-wrap">{take.prompt}</p>
@@ -145,11 +163,11 @@ function TakeRow({ shot, take, asset, onReview }: TakeRowProps) {
             />
           </div>
           <button type="submit" className={SMALL_BUTTON} disabled={busy || !note.trim()}>
-            Reject take {take.number}
+            Reject {noun.toLowerCase()} {take.number}
           </button>
         </form>
       )}
-      {watching && asset && <TakePlayer asset={asset} />}
+      {watching && asset && <MediaPlayer asset={asset} />}
     </li>
   );
 }
@@ -168,7 +186,7 @@ export function ShotTakes({ shot, assets, onReview }: Props) {
   return (
     <ol>
       {[...shot.takes].reverse().map((take) => (
-        <TakeRow key={take.id} shot={shot} take={take} asset={assets.find((a) => a.id === take.assetId)} onReview={onReview} />
+        <TakeRow key={take.id} currentPrompt={shot.prompt} take={take} asset={assets.find((a) => a.id === take.assetId)} onReview={onReview} />
       ))}
     </ol>
   );
