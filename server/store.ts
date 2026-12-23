@@ -49,13 +49,14 @@ import type { StoredFile } from './storage/fileStorage.ts';
 import {
   isScriptApproved,
   shotsForScript,
+  shotsToUpdate,
   withNewTake,
   withShotPlan,
   withTakeReview,
   type Refusal,
   type TakeReview,
 } from './production/shots.ts';
-import { newEpisode, takeHeldByApprovedCut, withCutReview, withNewCut, withVoiceTrack } from './production/episodes.ts';
+import { newEpisode, takeHeldByApprovedCut, withCutReview, withNewCut, withVoiceTrack, withVoiceTrackUse } from './production/episodes.ts';
 
 /** Kinds of stored record that belong to a project, for access checks. */
 export type ProjectScopedKind =
@@ -1737,16 +1738,17 @@ class AiposStore {
     return asset;
   }
 
-  /** Prepares one shot for each scene of an approved script that has none yet. */
-  public prepareShots(scriptId: string): { added: number } | Refusal {
+  /** Prepares a shot for each scene of an approved script that has none, and gives older shots the script's current lines. */
+  public prepareShots(scriptId: string, aspectRatio: ShotRecord['aspectRatio'] = '16:9'): { added: number; updated: number } | Refusal {
     const pkg = this.state.scriptPackages.find((s) => s.id === scriptId);
     if (!pkg) return { error: 'Script not found.' };
     if (!isScriptApproved(pkg)) return { error: 'Approve this script in the Script Production Engine first.' };
-    const added = shotsForScript(pkg, this.state.shots, this.state.characters);
-    if (added.length === 0) return { error: 'Every scene of this script already has a shot.' };
-    this.state.shots = [...this.state.shots, ...added];
-    this.auditShot(pkg.projectId, 'SHOTS_PREPARED', `Prepared ${added.length} shots from "${pkg.title}" (${pkg.version}).`);
-    return { added: added.length };
+    const added = shotsForScript(pkg, this.state.shots, this.state.characters, aspectRatio);
+    const updated = shotsToUpdate(pkg, this.state.shots);
+    if (added.length + updated.length === 0) return { error: 'Every scene of this script already has a shot.' };
+    this.state.shots = [...this.state.shots.map((s) => updated.find((u) => u.id === s.id) ?? s), ...added];
+    this.auditShot(pkg.projectId, 'SHOTS_PREPARED', `Prepared ${added.length} and updated ${updated.length} shots from "${pkg.title}" (${pkg.version}).`);
+    return { added: added.length, updated: updated.length };
   }
 
   public updateShotPlan(shotId: string, plan: Pick<ShotRecord, 'prompt' | 'durationSec' | 'aspectRatio'>) {
@@ -1803,6 +1805,15 @@ class AiposStore {
     return result;
   }
 
+  public setVoiceTrackUse(episodeId: string, trackId: string, inUse: boolean) {
+    const episode = this.state.episodes.find((e) => e.id === episodeId);
+    if (!episode) return { error: 'Episode not found.' };
+    const action = inUse ? 'VOICE_TRACK_USED_AGAIN' : 'VOICE_TRACK_SET_ASIDE';
+    return this.changeEpisode(episode.scriptPackageId, action, inUse ? 'Brought back a voice track' : 'Set a voice track aside', (e) =>
+      withVoiceTrackUse(e, trackId, inUse)
+    );
+  }
+
   public addEpisodeCut(scriptId: string, input: { assetId: string; tool: EditTool }) {
     const asset = this.state.assets.find((a) => a.id === input.assetId);
     const result = this.changeEpisode(scriptId, 'EPISODE_CUT_ADDED', `Added a cut edited in ${input.tool}`, (episode) =>
@@ -1833,9 +1844,10 @@ class AiposStore {
     const pkg = this.state.scriptPackages.find((s) => s.id === episode.scriptPackageId);
     const file = this.state.assets.find((a) => a.id === cut.assetId)?.name ?? cut.assetId;
     const takes = this.state.shots.flatMap((s) => s.takes).filter((t) => cut.shotTakeIds.includes(t.id));
+    const voices = episode.voiceTracks.filter((v) => cut.voiceTrackIds?.includes(v.id) ?? true);
     const madeWith = [
       `video: ${[...new Set(takes.map((t) => t.tool))].join(', ') || 'none'}`,
-      `voice: ${[...new Set(episode.voiceTracks.map((v) => v.tool))].join(', ') || 'none'}`,
+      `voice: ${[...new Set(voices.map((v) => v.tool))].join(', ') || 'none'}`,
       `edited in ${cut.tool}`,
     ].join('; ');
     const record: RightsRecord = {

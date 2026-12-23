@@ -653,6 +653,8 @@ export interface EpisodeVoiceTrack {
   tool: VoiceTool;
   addedBy: string;
   addedAt: string;
+  /** Kept, but not used in new cuts. */
+  setAside?: boolean;
 }
 
 /** A finished, edited video of the whole episode. Only an approved cut counts as the export. */
@@ -663,6 +665,8 @@ export interface EpisodeCut {
   assetId: string;
   /** The approved take of every shot when the cut was added: what it was edited from. */
   shotTakeIds: string[];
+  /** The voice tracks in use when the cut was added. Missing on cuts added before this was recorded. */
+  voiceTrackIds?: string[];
   status: 'candidate' | 'approved' | 'rejected';
   addedBy: string;
   addedAt: string;

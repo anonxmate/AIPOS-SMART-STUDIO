@@ -60,6 +60,34 @@ describe('preparing shots', () => {
     expect(shots.map((s) => s.number)).toEqual(scenes.map((_: unknown, i: number) => i + 1));
   });
 
+  it('prepares every shot in the chosen format', async () => {
+    await owner.post(`/api/production/scripts/${APPROVED_SCRIPT}/shots`).send({ aspectRatio: '9:16' });
+
+    expect((await listShots()).every((s) => s.aspectRatio === '9:16')).toBe(true);
+    expect((await owner.post(`/api/production/scripts/${APPROVED_SCRIPT}/shots`).send({ aspectRatio: '1:1' })).status).toBe(400);
+  });
+
+  it('brings a changed script into its shots, and leaves prompts and takes alone', async () => {
+    const shot = await firstShot();
+    await addTake(shot.id, await uploadFile('one.mp4'));
+    await owner
+      .post(`/api/production/shots/${shot.id}/plan`)
+      .send({ prompt: 'My own prompt for this shot', durationSec: 6, aspectRatio: '16:9' });
+    await owner
+      .post(`/api/production/scripts/${APPROVED_SCRIPT}/fine-tune`)
+      .send({ acceptedSuggestionIds: [], customNote: 'Open on the rain', approveAsIs: false });
+
+    const res = await owner.post(`/api/production/scripts/${APPROVED_SCRIPT}/shots`).send({});
+    const [updated] = await listShots();
+
+    expect(res.body).toMatchObject({ added: 0 });
+    expect(res.body.updated).toBeGreaterThan(0);
+    expect(updated.direction).toContain('Open on the rain');
+    expect(updated.scriptVersion).not.toBe(shot.scriptVersion);
+    expect(updated).toMatchObject({ prompt: 'My own prompt for this shot', durationSec: 6 });
+    expect(updated.takes).toHaveLength(1);
+  });
+
   it('puts the fixed look of a character in the scene into the prompt', async () => {
     const shots = (await firstShot(), await listShots());
 

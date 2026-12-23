@@ -339,8 +339,11 @@ export const aiposApi = {
         body: JSON.stringify({ momentId }),
       }
     ),
-  prepareShots: (scriptId: string) =>
-    request<{ added: number } & WriteReply>(`/api/production/scripts/${encodeURIComponent(scriptId)}/shots`, { method: 'POST' }),
+  prepareShots: (scriptId: string, aspectRatio?: ShotRecord['aspectRatio']) =>
+    request<{ added: number; updated: number } & WriteReply>(`/api/production/scripts/${encodeURIComponent(scriptId)}/shots`, {
+      method: 'POST',
+      body: JSON.stringify({ aspectRatio }),
+    }),
   saveShotPlan: (shotId: string, plan: Pick<ShotRecord, 'prompt' | 'durationSec' | 'aspectRatio'>) =>
     request<{ shot: ShotRecord } & WriteReply>(`/api/production/shots/${encodeURIComponent(shotId)}/plan`, {
       method: 'POST',
@@ -361,6 +364,11 @@ export const aiposApi = {
       method: 'POST',
       body: JSON.stringify(track),
     }),
+  setVoiceTrackUse: (episodeId: string, trackId: string, inUse: boolean) =>
+    request<{ episode: EpisodeRecord } & WriteReply>(
+      `/api/production/episodes/${encodeURIComponent(episodeId)}/voice/${encodeURIComponent(trackId)}/use`,
+      { method: 'POST', body: JSON.stringify({ inUse }) }
+    ),
   addEpisodeCut: (scriptId: string, cut: { assetId: string; tool: EditTool }) =>
     request<{ episode: EpisodeRecord } & WriteReply>(`/api/production/scripts/${encodeURIComponent(scriptId)}/episode/cuts`, {
       method: 'POST',

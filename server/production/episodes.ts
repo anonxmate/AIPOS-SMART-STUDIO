@@ -60,6 +60,13 @@ export function withVoiceTrack(
   return { ...episode, voiceTracks: [...episode.voiceTracks, track], updatedAt: now };
 }
 
+/** Sets a voice track aside, or brings it back. Cuts already added keep the tracks they were made with. */
+export function withVoiceTrackUse(episode: EpisodeRecord, trackId: string, inUse: boolean): EpisodeRecord | Refusal {
+  if (!episode.voiceTracks.some((v) => v.id === trackId)) return { error: 'Voice track not found.' };
+  const voiceTracks = episode.voiceTracks.map((v) => (v.id === trackId ? { ...v, setAside: !inUse } : v));
+  return { ...episode, voiceTracks, updatedAt: new Date().toISOString() };
+}
+
 /** The approved take of every shot of the script, or the shots that still have none. */
 export function approvedTakes(shots: readonly ShotRecord[]): { takeIds: string[] } | { missing: number[] } {
   const ordered = [...shots].sort((a, b) => a.number - b.number);
@@ -88,6 +95,7 @@ export function withNewCut(
     tool: input.tool,
     assetId: asset!.id,
     shotTakeIds: takes.takeIds,
+    voiceTrackIds: episode.voiceTracks.filter((v) => !v.setAside).map((v) => v.id),
     status: 'candidate',
     addedBy: input.addedBy,
     addedAt: now,

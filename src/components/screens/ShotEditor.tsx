@@ -2,6 +2,7 @@ import { useState, type ChangeEvent } from 'react';
 import { Copy, ExternalLink, Upload } from 'lucide-react';
 import { UPLOAD_TYPES } from '../../lib/uploadTypes';
 import { VIDEO_TOOLS, type AssetRecord, type ShotRecord, type ShotTake, type VideoTool } from '../../types/aipos';
+import { lineOf, speechSeconds } from '../../lib/episodeFiles';
 import { ShotTakes } from './ShotTakes';
 
 const FLOW_URL = 'https://flow.google.com/';
@@ -37,6 +38,7 @@ export function ShotEditor({ shot, assets, onSavePlan, onAddTake, onReview }: Sh
   const [credits, setCredits] = useState('');
   const [busy, setBusy] = useState<'saving' | 'uploading' | null>(null);
 
+  const lineSeconds = speechSeconds(lineOf(shot).text);
   const locked = shot.takes.some((t) => t.status === 'approved');
   const changed = plan.prompt !== shot.prompt || plan.durationSec !== shot.durationSec || plan.aspectRatio !== shot.aspectRatio;
   const id = (name: string) => `${name}-${shot.id}`;
@@ -78,6 +80,12 @@ export function ShotEditor({ shot, assets, onSavePlan, onAddTake, onReview }: Sh
       <div className={`leading-relaxed ${HINT}`}>
         <p>{shot.direction}</p>
         {shot.dialogue && <p className="mt-1 italic">{shot.dialogue}</p>}
+        {lineSeconds > plan.durationSec && (
+          <p className="mt-1 text-amber-700 dark:text-amber-400">
+            This line takes about {lineSeconds} seconds to say, and the shot is {plan.durationSec}. Make the shot longer, or plan to slow or
+            extend it in the edit.
+          </p>
+        )}
       </div>
 
       <div>

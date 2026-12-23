@@ -75,6 +75,42 @@ describe('voice tracks', () => {
   });
 });
 
+describe('setting a voice track aside', () => {
+  const addVoice = async (name: string, tool: string) =>
+    (await owner.post(`/api/production/scripts/${SCRIPT}/episode/voice`).send({ assetId: await upload(name), tool })).body.episode as EpisodeRecord;
+  const use = (episode: EpisodeRecord, trackId: string, inUse: unknown, agent: Agent = owner) =>
+    agent.post(`/api/production/episodes/${episode.id}/voice/${trackId}/use`).send({ inUse });
+
+  it('leaves it out of new cuts and their rights review, and keeps the track', async () => {
+    await approveEveryShot();
+    await addVoice('wrong.mp3', 'Fish Audio');
+    const episode = await addVoice('right.mp3', 'ElevenLabs');
+    const [wrong, right] = episode.voiceTracks;
+
+    expect((await use(episode, wrong.id, false)).status).toBe(200);
+    const cut = (await addCut()).body.episode as EpisodeRecord;
+    await use(episode, wrong.id, true); // later changes do not touch the cut
+    await reviewCut(cut, 0, 'approved');
+
+    const rights = (await list<RightsRecord>('rightsRecords')).find((r) => r.assetId === cut.cuts[0].assetId)!;
+    expect(cut.voiceTracks).toHaveLength(2);
+    expect(cut.cuts[0].voiceTrackIds).toEqual([right.id]);
+    expect(rights.sourceOwnership).toContain('voice: ElevenLabs;');
+  });
+
+  it('refuses an unknown track, a bad request, and anyone without write access', async () => {
+    const episode = await addVoice('narration.mp3', 'ElevenLabs');
+    const trackId = episode.voiceTracks[0].id;
+    const viewer = await createMember(ctx, 'viewer@aipos.test', 'viewer', [PROJECT]);
+    const outsider = await createMember(ctx, 'outsider@aipos.test', 'editor', [OTHER_PROJECT]);
+
+    expect((await use(episode, 'voc-none', false)).status).toBe(400);
+    expect((await use(episode, trackId, 'no')).status).toBe(400);
+    expect((await use(episode, trackId, false, viewer)).status).toBe(403);
+    expect((await use(episode, trackId, false, outsider)).status).toBe(404);
+  });
+});
+
 describe('episode cuts', () => {
   it('refuses a cut until every shot has an approved take', async () => {
     await owner.post(`/api/production/scripts/${SCRIPT}/shots`).send({});

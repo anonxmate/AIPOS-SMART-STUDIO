@@ -643,8 +643,8 @@ export default function App() {
     }
   };
 
-  const handlePrepareShots = async (scriptId: string) => {
-    await runShotChange(() => aiposApi.prepareShots(scriptId), 'Shots are ready. Open one to see its prompt.');
+  const handlePrepareShots = async (scriptId: string, aspectRatio: ShotRecord['aspectRatio']) => {
+    await runShotChange(() => aiposApi.prepareShots(scriptId, aspectRatio), 'Shots match the script. Open one to check its prompt.');
   };
 
   const handleSaveShotPlan = (shotId: string, plan: ShotPlan) =>
@@ -672,6 +672,13 @@ export default function App() {
 
   const handleAddVoice = (script: ScriptPackage, file: File, tool: VoiceTool) =>
     addEpisodeFile(script, file, (assetId) => aiposApi.addVoiceTrack(script.id, { assetId, tool }), 'Voice track added.');
+
+  const handleUseVoice = async (episodeId: string, trackId: string, inUse: boolean) => {
+    await runShotChange(
+      () => aiposApi.setVoiceTrackUse(episodeId, trackId, inUse),
+      inUse ? 'Voice track is in use again.' : 'Voice track set aside. New cuts will not list it.'
+    );
+  };
 
   const handleAddCut = (script: ScriptPackage, file: File, tool: EditTool) =>
     addEpisodeFile(script, file, (assetId) => aiposApi.addEpisodeCut(script.id, { assetId, tool }), 'Cut added. Watch it, then approve or reject it.');
@@ -860,6 +867,7 @@ export default function App() {
             onAddTake={handleAddTake}
             onReview={handleReviewTake}
             onAddVoice={handleAddVoice}
+            onUseVoice={handleUseVoice}
             onAddCut={handleAddCut}
             onReviewCut={handleReviewCut}
           />

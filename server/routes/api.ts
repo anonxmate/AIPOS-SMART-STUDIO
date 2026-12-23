@@ -806,7 +806,7 @@ function sendShotResult(res: Response, result: object) {
 }
 
 apiRouter.post('/production/scripts/:id/shots', (req, res) => {
-  sendShotResult(res, aiposStore.prepareShots(req.params.id));
+  sendShotResult(res, aiposStore.prepareShots(req.params.id, req.body.aspectRatio));
 });
 
 apiRouter.post('/production/shots/:id/plan', (req, res) => {
@@ -823,6 +823,10 @@ apiRouter.post('/production/shots/:id/takes/:takeId/review', (req, res) => {
 
 apiRouter.post('/production/scripts/:id/episode/voice', (req, res) => {
   sendShotResult(res, aiposStore.addVoiceTrack(req.params.id, req.body));
+});
+
+apiRouter.post('/production/episodes/:id/voice/:trackId/use', (req, res) => {
+  sendShotResult(res, aiposStore.setVoiceTrackUse(req.params.id, req.params.trackId, req.body.inUse));
 });
 
 apiRouter.post('/production/scripts/:id/episode/cuts', (req, res) => {

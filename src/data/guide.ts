@@ -13,8 +13,8 @@ export interface GuideEntry {
 export const FIRST_EPISODE: { screen: ScreenId; text: string }[] = [
   { screen: 'command-centre', text: 'Press New Project at the top of any page. Choose Production, pick the kind of video (for a faceless channel, Faceless), give it a title and a budget cap.' },
   { screen: 'production-script-engine', text: 'Open the Script Production Engine, choose the same kind and your project, describe the idea, choose the length and press Cook Full Script. Then run the viral check and approve the script.' },
-  { screen: 'video-generation', text: 'Open Video Generation, pick the approved script and press Prepare shots. For each shot, copy the prompt, make the video in Google Flow, then add it and approve or reject it.' },
-  { screen: 'video-generation', text: 'Still in Video Generation, under Finish the episode: add the voice track, download the edit list, edit the episode in your editor, then add the finished cut and approve it. The approved cut is the export.' },
+  { screen: 'video-generation', text: 'Open Video Generation, pick the approved script, choose wide or tall, and press Prepare shots. For each shot, copy the prompt, make the video in Google Flow, then add it and approve or reject it.' },
+  { screen: 'video-generation', text: 'Still in Video Generation, under Finish the episode: copy the narration to record it, add the voice track, download the approved takes and the edit list, edit the episode in your editor, then add the finished cut and approve it. The approved cut is the export.' },
   { screen: 'quality-rights', text: 'Record the rights review for what you used. Nothing is cleared for release until a person has reviewed it.' },
   { screen: 'cost-usage', text: 'Check what the project has spent against its cap.' },
 ];
@@ -105,12 +105,12 @@ export const GUIDE: Partial<Record<ScreenId, GuideEntry>> = {
   'video-generation': {
     about: 'Turns an approved script into shots, keeps every video made for them, and finishes the episode: voice track, edit list and the approved cut.',
     steps: [
-      'Pick an approved script and press Prepare shots.',
+      'Pick an approved script, choose wide or tall, and press Prepare shots. If the script changes later, press Update shots from the script.',
       'Open a shot, check the prompt and press Copy prompt.',
       'Make the video in Google Flow with your own account and download it.',
       'Press Add video, watch it, then Approve or Reject it with a reason.',
-      'Under Finish the episode, press Add voice track with the narration you recorded or generated.',
-      'Press Download edit list, edit the approved takes and voice in your editor, then press Add cut.',
+      'Under Finish the episode, press Copy narration, record or generate it, then press Add voice track. Listen to it, and press Set aside if it is not the one to use.',
+      'Press Download approved takes, Download edit list and Download draft captions. Edit them with the voice in your editor, then press Add cut.',
       'Watch the cut and approve it. The approved cut is the episode export; press Download the approved export.',
       'Press Review rights in Quality & Rights and record the rights decision. Only a Green decision clears the export for release.',
     ],
